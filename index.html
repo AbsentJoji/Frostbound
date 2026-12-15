@@ -11,8 +11,8 @@ canvas{display:block;image-rendering:pixelated}
 .hidden{display:none!important}
 button{font-family:inherit}
 #title{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#0d1530 0%,#1d2f5c 55%,#9fc3e8 100%);z-index:20}
-#title .box{text-align:center;max-width:560px;padding:24px}
-#title h1{font-size:72px;margin:0;letter-spacing:4px;color:#e9f6ff;text-shadow:0 4px 0 #3c6fb0,0 8px 24px rgba(120,200,255,.5)}
+#title .box{text-align:center;max-width:560px;padding:24px;box-sizing:border-box;width:100%}
+#title h1{font-size:clamp(34px,12vw,72px);margin:0;letter-spacing:4px;color:#e9f6ff;text-shadow:0 4px 0 #3c6fb0,0 8px 24px rgba(120,200,255,.5)}
 #title p{color:#bcd3f0;font-size:18px;margin:8px 0 22px}
 .btn{display:block;width:280px;margin:10px auto;padding:12px 16px;font-size:22px;background:#2b4a80;color:#fff;border:3px solid #9cc7ff;border-radius:6px;cursor:pointer;box-shadow:0 4px 0 #142748}
 .btn:hover{background:#3a62a6}
@@ -82,6 +82,7 @@ button{font-family:inherit}
 #joy{position:absolute;left:calc(26px + env(safe-area-inset-left));bottom:calc(64px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:rgba(200,225,255,.14);border:2px solid rgba(200,225,255,.35);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(220,235,255,.55)}
 .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(200,225,255,.18);border:2px solid rgba(200,225,255,.45);color:#fff;font-family:inherit;font-size:15px;display:flex;align-items:center;justify-content:center}
+#tHit{right:calc(30px + env(safe-area-inset-right));bottom:calc(206px + env(safe-area-inset-bottom));width:70px;height:70px;font-size:17px;background:rgba(255,140,120,.25);border-color:rgba(255,170,150,.6)}
 #tJump{right:calc(22px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));width:84px;height:84px;font-size:18px}
 #tInv{right:calc(118px + env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));width:58px;height:58px}#tMap{right:calc(118px + env(safe-area-inset-right));bottom:calc(142px + env(safe-area-inset-bottom));width:58px;height:58px}
 body.mob #goal{font-size:13px;max-width:240px}
@@ -153,7 +154,7 @@ body.mob #goal{font-size:13px;max-width:240px}
 <div id="map" class="hidden"><div class="mc mapbox"><h3>Map <small>(explored areas, press M to close)</small></h3><canvas id="mapc"></canvas></div></div>
 <div id="held" class="hidden"></div>
 <button id="gear" class="hidden" title="Settings"><svg viewBox="0 0 24 24"><path fill="#dbe9ff" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.6.5v3.4l-2.6.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.6-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg></button>
-<div id="touch" class="hidden"><div id="joy"><div id="knob"></div></div><button class="tb" id="tJump">Jump</button><button class="tb" id="tInv">Bag</button><button class="tb" id="tMap">Map</button></div>
+<div id="touch" class="hidden"><div id="joy"><div id="knob"></div></div><button class="tb" id="tJump">Jump</button><button class="tb" id="tHit">Hit</button><button class="tb" id="tInv">Bag</button><button class="tb" id="tMap">Map</button></div>
 <div id="overlay" class="hidden"><div class="box" id="ovbox"></div></div>
 <div id="title"><div class="box">
  <h1>FROSTBOUND</h1>
@@ -510,7 +511,7 @@ const bio=new Uint8Array(W);{for(const dirn of [-1,1]){let x=sx+dirn*70,cur=0,gj
 // ---------- state ----------
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 let VW=0,VH=0,S=2;
-function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;S=SET.mobile?Math.max(2,Math.round(Math.min(VW/(21*TS),VH/(12*TS)))):Math.max(1,Math.round(Math.min(VW/(38*TS),VH/(22*TS))))}
+function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;S=SET.mobile?Math.max(2,Math.round(Math.min(VW/(16*TS),VH/(9.5*TS))*2)/2):Math.max(1,Math.round(Math.min(VW/(38*TS),VH/(22*TS))))}
 addEventListener('resize',resize);resize();
 let armor=[null,null,null],arrows=[],openBox=null,world=null,P=null,inv=null,got={},mobs=[],parts=[],time=.05,day=1,gameOn=false,paused=false,invOpen=false,sel=0,muted=false,goalIdx=0;
 let camX=0,camY=0,mining=null,atkCd=0,swingT=0,heat=0,heatT=0,freezeT=0,regenT=0,lightDirty=true,frame=0,saveT=0,spawnT=0,rT=0,nameT=0,warnCd=0,lastPhase='';
@@ -1387,6 +1388,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;frame++;
   const ph=time<.57?'day':time<.68?'dusk':time<.93?'night':'dawn';
   if(ph!==prevPhase&&prevPhase){if(ph==='dusk')toast('The sun is setting. Get inside before the snowstorm!','#ffb057');if(ph==='night')toast('Night: snowstorm! Stay sheltered and warm.','#9cd0ff');if(ph==='dawn')toast('Dawn breaks. The storm is fading.','#ffd66b')}
   lastPhase=ph;
+  if(hitHeld&&P.hp>0)aimHit();
   if(P.hp>0){updatePlayer(dt);updateWarmth(dt);updateMining(dt);revT-=dt;if(revT<=0){revT=.15;reveal()}
    if(mouse.r&&!invOpen){rT+=dt;const s=inv[sel];if(rT>.25){rT=0;if(s&&(IT[s.id].block!=null||s.id==='seeds'))useAt()}}
    if(P.draw>0&&!(inv[sel]&&inv[sel].id==='bow'))P.draw=0;}
@@ -1460,6 +1462,12 @@ joy.addEventListener('touchstart',e=>{e.preventDefault();ac();const t=e.changedT
 joy.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===joyId)joyMove(t)},{passive:false});
 const joyEnd=e=>{for(const t of e.changedTouches)if(t.identifier===joyId){joyId=null;keys.KeyA=keys.KeyD=keys.KeyS=keys.Run=false;touchJump=tJumpHeld;knob.style.left=knob.style.top='45px'}};
 joy.addEventListener('touchend',joyEnd);joy.addEventListener('touchcancel',joyEnd);
+let hitHeld=false;
+function aimHit(){const cx=P.x+P.w/2,cy=P.y+P.h/2;let best=null,bd=3.6;for(const m of mobs){const d=Math.hypot(m.x+m.w/2-cx,m.y+m.h/2-cy)-(Math.sign(m.x+m.w/2-cx)===P.face?.5:0);if(d<bd){bd=d;best=m}}
+ let wx,wy;if(best){wx=best.x+best.w/2;wy=best.y+best.h/2}else{const fx=Math.floor(cx+P.face*.9),ys=[Math.floor(P.y+.5),Math.floor(P.y+P.h-.2),Math.floor(P.y+P.h+.2)];let ty=ys[0];for(const y of ys)if(tileAt(fx,y)!==T.AIR){ty=y;break}
+  if(tileAt(fx,ty)===T.AIR&&tileAt(Math.floor(cx),Math.floor(P.y+P.h+.2))!==T.AIR&&keys.KeyS){wx=cx;wy=P.y+P.h+.5}else{wx=fx+.5;wy=ty+.5}}
+ mouse.x=(wx-camX)*S*TS;mouse.y=(wy-camY)*S*TS;mouse.l=true}
+const th=document.getElementById('tHit');th.addEventListener('touchstart',e=>{e.preventDefault();hitHeld=true;aimHit()},{passive:false});th.addEventListener('touchend',e=>{e.preventDefault();hitHeld=false;mouse.l=false},{passive:false});
 const tj=document.getElementById('tJump');tj.addEventListener('touchstart',e=>{e.preventDefault();tJumpHeld=true;touchJump=true;jumpQ=true;if(P&&P.hook)P.hook=null},{passive:false});tj.addEventListener('touchend',e=>{e.preventDefault();tJumpHeld=false;touchJump=false},{passive:false});
 document.getElementById('tInv').addEventListener('touchstart',e=>{e.preventDefault();if(P.hp>0){if(mapOpen)toggleMap(false);toggleInv()}},{passive:false});
 document.getElementById('tMap').addEventListener('touchstart',e=>{e.preventDefault();if(P.hp>0)toggleMap()},{passive:false});
