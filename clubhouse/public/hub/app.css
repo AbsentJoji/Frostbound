@@ -320,3 +320,9 @@ dialog input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(
 .btn:disabled{opacity:.45;cursor:default}
 .toast{pointer-events:auto}.toast a{color:var(--cyan);font-weight:600}
 @media(max-width:520px){#acct .chip>span:not(.av){display:none}#acct .chip{padding:3px}.cbal{padding:0 9px}}
+/* mobile: notifications panel fits the screen and scrolls */
+@media(max-width:620px){
+  .bellwrap{position:static}
+  .bellpanel{position:fixed;left:12px;right:12px;top:64px;width:auto;max-height:calc(100dvh - 80px);display:flex;flex-direction:column}
+  .bellpanel .belllist{flex:1;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+}
