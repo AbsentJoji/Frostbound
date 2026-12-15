@@ -50,3 +50,13 @@ input{background:#0e161d;color:#fff;border:1px solid var(--line);border-radius:1
 .lb img.th{width:52px;height:52px}
 input,.btn{font-size:16px}
 img{max-width:100%}
+.mk{width:100%;margin:8px 0 0;background:#2f6fa8}
+.mkr{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column}
+.mkr .bar{display:flex;gap:8px;padding:8px;background:#18232d;align-items:center;flex-wrap:wrap}
+.mkr .bar .btn{padding:10px 14px}
+.mkr .msg{flex:1 1 100%;font-weight:700;color:var(--y);font-size:16px}
+.mkr .view{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.mkr .stage{position:relative;display:inline-block;line-height:0}
+.mkr img{display:block;max-width:none;touch-action:manipulation;user-select:none;-webkit-user-drag:none}
+.mkr .dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;pointer-events:none;box-shadow:0 0 0 2px #000}
+.mkr .dot.c{background:rgba(255,210,63,.6)}.mkr .dot.e{background:rgba(80,160,255,.6)}.mkr .dot.h{background:rgba(255,60,60,.7)}

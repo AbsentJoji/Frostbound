@@ -211,17 +211,18 @@ Texas Hold'em for chips with friends. The server deals, runs the betting and pay
 
 ### Gun Range (`public/range.html`, code in `public/games/range/`)
 
-Sessions (which gun, typed free) with a target photo per shooter; photos are shrunk in the browser, scanned
-by Claude vision (needs `ANTHROPIC_API_KEY` on Render; otherwise typed by hand), ranked by accuracy (100 = bullseye).
+Sessions (which gun, typed free) with a target photo per shooter; photos are shrunk in the browser; the shooter
+taps the bullseye, the target edge and each hole, and the browser works out accuracy (100 = bullseye, no paid API). Ranked by accuracy.
 Opens from the hub like a game (`range:1` entry in `GAMES`).
 
 | Part | File |
 |---|---|
 | Page layout | `public/range.html` |
-| Page code: form, photo shrink, scan call, lists | `public/games/range/range.js` |
+| Tap-the-holes marker screen (zoom, undo, accuracy maths) | `public/games/range/marker.js` |
+| Page code: form, photo shrink, lists | `public/games/range/range.js` |
 | Styles | `public/games/range/range.css` |
-| Tables, saving, listing, scan with Claude | `lib/range.js` |
-| API: sessions, shots, photos, scan, delete | `routes/range.js` |
+| Tables, saving, listing | `lib/range.js` |
+| API: sessions, shots, photos, delete | `routes/range.js` |
 
 ### Server (`clubhouse/`)
 

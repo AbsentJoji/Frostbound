@@ -1,4 +1,4 @@
-// Routes: Gun Range (sessions, target photos, scanning, delete).
+// Routes: Gun Range (sessions, target photos, delete).
 const { send } = require('../lib/http');
 const range = require('../lib/range');
 
@@ -28,6 +28,5 @@ module.exports = async function (req, res, url, p, m, me) {
   const idOrErr = (r) => typeof r === 'string' ? send(res, 400, { error: r }) : send(res, 200, { ok: true, id: r });
   if (p === '/api/range/session') return idOrErr(await range.addSession(me, b));
   if (p === '/api/range/shot') return idOrErr(await range.addShot(me, b));
-  if (p === '/api/range/scan') return send(res, 200, await range.scan(b.img));
   if (p === '/api/range/delete') return send(res, 200, { ok: b.session ? await range.removeSession(me, +b.id | 0) : await range.removeShot(me, +b.id | 0) });
 };

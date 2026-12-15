@@ -1,4 +1,4 @@
-// Gun Range: database tables, sessions (gun + date) with a photo per shooter, scan with Claude vision.
+// Gun Range: database tables, sessions (gun + date) with a photo per shooter.
 const { pool } = require('./db');
 
 const MAX_IMG = 700 * 1024; // bytes, after the browser has shrunk the photo
@@ -38,7 +38,7 @@ async function addSession(me, b) {
 async function addShot(me, b) {
   const sess = intIn(b.sess, 1, 1e9), acc = intIn(b.acc, 0, 100), im = jpeg(b.img);
   if (sess == null || !(await pool.query('SELECT 1 FROM club_range_sess WHERE id=$1', [sess])).rows.length) return 'Session not found.';
-  if (acc == null) return 'Enter the accuracy (0 to 100) or scan the target.';
+  if (acc == null) return 'Mark the holes on the photo or enter the accuracy (0 to 100).';
   if (!im) return 'Add a photo of the target.';
   const shooter = clean(b.shooter, 24) || (await pool.query('SELECT name FROM club_players WHERE id=$1', [me])).rows[0].name;
   const r = await pool.query(`INSERT INTO club_range_shot(sess,player,shooter,acc,holes,scanned,img) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id`, [sess, me, shooter, acc, intIn(b.holes, 0, 500), !!b.scanned, im.buf]);
@@ -54,23 +54,4 @@ async function image(id) { const r = await pool.query('SELECT img FROM club_rang
 async function removeShot(me, id) { return (await pool.query('DELETE FROM club_range_shot WHERE id=$1 AND player=$2', [id, me])).rowCount > 0; }
 async function removeSession(me, id) { return (await pool.query('DELETE FROM club_range_sess WHERE id=$1 AND host=$2', [id, me])).rowCount > 0; }
 
-// Ask Claude to look at the target. Needs ANTHROPIC_API_KEY on the server; without it the player types the score.
-async function scan(dataUrl) {
-  const key = process.env.ANTHROPIC_API_KEY, im = jpeg(dataUrl);
-  if (!im) return { error: 'Photo could not be read.' };
-  if (!key) return { error: 'Scanning is not switched on yet. Type the accuracy by hand.' };
-  const prompt = 'This is a photo of a shooting target with bullet holes. Find the bullseye (center) and the target\'s outer radius. Count the bullet holes and estimate the AVERAGE distance of the holes from the bullseye as a percentage of the target radius (0 = dead center, 100 = at the outer edge, can be more if off the paper). Reply with ONLY JSON: {"holes": <int>, "avg_dist_pct": <number>, "note": "<one short sentence>"}. If you cannot see a target, reply {"holes":0,"avg_dist_pct":null,"note":"..."}';
-  try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: process.env.RANGE_MODEL || 'claude-sonnet-5-5', max_tokens: 300, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: im.b64 } }, { type: 'text', text: prompt }] }] }),
-      signal: AbortSignal.timeout(45000),
-    });
-    const j = await r.json();
-    if (!r.ok) return { error: 'Scan failed. Type the accuracy by hand.' };
-    const o = JSON.parse(((j.content || []).find(c => c.type === 'text') || {}).text.match(/\{[\s\S]*\}/)[0]);
-    if (o.avg_dist_pct == null) return { error: o.note || 'Could not find a target in the photo.' };
-    return { holes: intIn(o.holes, 0, 500), acc: Math.max(0, Math.min(100, Math.round(100 - +o.avg_dist_pct))), note: clean(o.note, 120) };
-  } catch (e) { return { error: 'Scan failed. Type the accuracy by hand.' }; }
-}
-module.exports = { init, addSession, addShot, list, image, removeShot, removeSession, scan, MAX_IMG };
+module.exports = { init, addSession, addShot, list, image, removeShot, removeSession, MAX_IMG };

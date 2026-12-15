@@ -1,4 +1,4 @@
-// Gun Range page code: sessions list, closest-to-center leaderboard, new session / add shooter form, photo shrink + scan.
+// Gun Range page code: sessions list, closest-to-center leaderboard, new session / add shooter form, photo shrink + marker.
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let ME = null, SESS = [], ADD_TO = 0, SLOTS = [];
@@ -25,7 +25,7 @@ function render() {
   const rows = [...best.values()].sort((a, b) => b.t.acc - a.t.acc).slice(0, 10);
   $('best').innerHTML = rows.length ? rows.map(({ t, s }, i) => `<li><span class="rk">${medal(i)}</span><img class="th" src="/api/range/img/${t.id}" data-i="${t.id}" alt=""><span class="nm">${esc(t.shooter)}<br><small>${esc(s.gun)}</small></span><b>${t.acc}</b></li>`).join('') : '<li class="empty">No targets yet. Be the first!</li>';
   $('sessions').innerHTML = SESS.length ? SESS.map(s => `<div class="card sess"><h2>${esc(s.gun)}</h2><div class="meta">${dayTxt(s.day)} · started by ${esc(s.host_name)}${s.note ? ' · ' + esc(s.note) : ''}</div>
-    <ol class="lb">${s.shots.map((t, i) => `<li><span class="rk">${medal(i)}</span><img class="th" src="/api/range/img/${t.id}" data-i="${t.id}" loading="lazy" alt="Target by ${esc(t.shooter)}"><span class="nm">${esc(t.shooter)}<br><small class="sc">${t.holes != null ? t.holes + ' holes' : ''}${t.scanned ? ' · scanned' : ''}</small></span><span><b>${t.acc}</b>${ME === t.player ? `<br><button class="del" data-del="${t.id}">Delete</button>` : ''}</span></li>`).join('') || '<li class="empty">No photos yet.</li>'}</ol>
+    <ol class="lb">${s.shots.map((t, i) => `<li><span class="rk">${medal(i)}</span><img class="th" src="/api/range/img/${t.id}" data-i="${t.id}" loading="lazy" alt="Target by ${esc(t.shooter)}"><span class="nm">${esc(t.shooter)}<br><small class="sc">${t.holes != null ? t.holes + ' holes' : ''}${t.scanned ? ' · marked' : ''}</small></span><span><b>${t.acc}</b>${ME === t.player ? `<br><button class="del" data-del="${t.id}">Delete</button>` : ''}</span></li>`).join('') || '<li class="empty">No photos yet.</li>'}</ol>
     <div class="acts">${ME ? `<button class="btn" data-add="${s.id}">+ Add a shooter</button>` : ''}${ME === s.host ? `<button class="btn" data-delsess="${s.id}">Delete session</button>` : ''}</div></div>`).join('') : '';
 }
 
@@ -45,11 +45,16 @@ document.addEventListener('click', async e => {
 function addSlot(name) {
   const i = SLOTS.length, el = document.createElement('div'); el.className = 'slot';
   el.innerHTML = `<div class="row"><label class="grow">Shooter ${i + 1}<input class="nm" maxlength="24" value="${esc(name || '')}" placeholder="Name"></label><label>Accuracy<input class="acc" type="number" inputmode="numeric" min="0" max="100" placeholder="0-100"></label></div>
-    <label class="pick"><input type="file" accept="image/*"><span class="pt">📷 Take or choose a photo</span><img hidden alt=""></label><div class="st"></div>`;
+    <label class="pick"><input type="file" accept="image/*"><span class="pt">📷 Take or choose a photo</span><img hidden alt=""></label><button type="button" class="btn mk" hidden>🎯 Mark holes</button><div class="st"></div>`;
   $('slots').append(el);
-  const s = { el, img: null, holes: null, scanned: false, busy: null };
+  const s = { el, img: null, holes: null, scanned: false, busy: null, mark: el.querySelector('.mk') };
   SLOTS.push(s);
   el.querySelector('input[type=file]').onchange = ev => { const f = ev.target.files[0]; if (f) s.busy = pickPhoto(s, f); };
+  s.mark.onclick = async () => {
+    const r = await openMarker(s.img); if (!r) return;
+    el.querySelector('.acc').value = r.acc; s.holes = r.holes; s.scanned = true;
+    el.querySelector('.st').textContent = `${r.holes} holes, closest ${r.closest}% from center. Accuracy ${r.acc}.`;
+  };
   el.querySelector('.acc').oninput = () => { s.scanned = false; };
 }
 async function pickPhoto(s, file) {
@@ -57,12 +62,7 @@ async function pickPhoto(s, file) {
   st.textContent = 'Preparing photo…';
   try { s.img = await shrink(file); } catch { s.img = null; st.textContent = 'Could not read that photo, try another.'; return; }
   img.src = s.img; img.hidden = false; pt.textContent = 'Tap to change photo'; s.holes = null; s.scanned = false;
-  st.textContent = 'Scanning target…';
-  try {
-    const r = await api('/api/range/scan', { img: s.img });
-    if (r.error) st.textContent = r.error;
-    else { acc.value = r.acc; s.holes = r.holes; s.scanned = true; st.textContent = `Scanned: ${r.holes} holes, accuracy ${r.acc}. ${r.note || ''} Fix the number if it looks off.`; }
-  } catch (x) { st.textContent = 'Could not scan: ' + x.message + ' Type the accuracy by hand.'; }
+  st.textContent = 'Now tap Mark holes to score it, or type the accuracy.'; s.mark.hidden = false;
 }
 function openForm(addTo) {
   if (!ME) return;
@@ -94,7 +94,7 @@ $('form').onsubmit = async e => {
   const used = SLOTS.filter(s => s.img);
   if (!ADD_TO && !$('gun').value.trim()) { $('err').textContent = 'Type which gun you are using.'; return; }
   if (!used.length) { $('err').textContent = 'Add at least one target photo.'; return; }
-  for (const s of used) if (s.el.querySelector('.acc').value === '') { $('err').textContent = 'Type an accuracy for every photo (the scan could not).'; return; }
+  for (const s of used) if (s.el.querySelector('.acc').value === '') { $('err').textContent = 'Type an accuracy for every photo (or mark the holes).'; return; }
   $('save').disabled = true; $('save').textContent = 'Uploading…';
   try {
     let sess = ADD_TO;
