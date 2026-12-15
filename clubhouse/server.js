@@ -281,5 +281,7 @@ const server = http.createServer(async (req, res) => {
   serveStatic(req, res, decodeURIComponent(url.pathname));
 });
 
-init().then(() => server.listen(PORT, () => console.log('Clubhouse on', PORT)))
-  .catch(e => { console.error('DB init failed', e); process.exit(1); });
+// Start serving games even if the database is not connected yet (guest play still works).
+server.listen(PORT, () => console.log('Clubhouse on', PORT));
+if (process.env.DATABASE_URL) init().then(() => console.log('DB ready')).catch(e => console.error('DB init failed', e.message));
+else console.warn('DATABASE_URL is not set: running in guest-only mode');
