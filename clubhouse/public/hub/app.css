@@ -224,7 +224,8 @@ dialog input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(
  .chipsrow{grid-template-columns:minmax(0,1fr)}
  .top,.three{grid-template-columns:minmax(0,1fr)}
  .games,.pgames{grid-template-columns:minmax(0,1fr)}
- nav a.l{display:none}
+ nav .wrap{flex-wrap:wrap;padding-block:6px}
+ nav a.l{order:5;padding:6px 9px;font-size:11px}
 }
 @media(max-width:620px){
  .hero{grid-template-columns:minmax(0,1fr)}
@@ -334,3 +335,6 @@ dialog input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(
 .r-common{color:#9aa5b1}.r-rare{color:#4c9aff}.r-epic{color:#b06bff}.r-legendary{color:#ffc83d}
 .rarh{margin:18px 0 10px;font-size:15px}
 .shopitem:has(.rar.r-rare){border-color:#4c9aff}.shopitem:has(.rar.r-epic){border-color:#b06bff}.shopitem:has(.rar.r-legendary){border-color:#ffc83d}
+
+.cartbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;margin:0 0 16px;position:sticky;top:64px;z-index:5}
+.cartbar .mono:first-of-type{flex:1;min-width:120px}
