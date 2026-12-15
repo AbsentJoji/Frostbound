@@ -284,3 +284,4 @@ dialog input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(
 .st.open{color:var(--cyan);border-color:rgba(76,201,255,.4)}
 .st.beaten{color:#7fd3a8;border-color:rgba(127,211,168,.35)}
 .btn:disabled{opacity:.45;cursor:default}
+.toast{pointer-events:auto}.toast a{color:var(--cyan);font-weight:600}

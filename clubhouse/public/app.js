@@ -126,6 +126,20 @@ async function showPlayer(id){const P=$('pBody');
 
 /* ---------- routing ---------- */
 let cur=null,curMatch=null;
+/* Frostbound bridge: the game says ready, then takes host/join commands */
+const FB={ready:false,wait:null,pending:null};
+function frostCmd(msg){return new Promise(ok=>{
+  const g=GAMES.find(x=>x.id==='frostbound'),send=()=>{FB.wait=ok;try{$('frame').contentWindow.postMessage({clubhouse:1,...msg},new URL(g.url).origin)}catch(_){ok({coop:'error'})}};
+  if(cur!=='frostbound'){ok({coop:'error',msg:'Open Frostbound first.'});return}
+  if(FB.ready)send();else FB.pending=send;
+  setTimeout(()=>{if(FB.wait===ok){FB.wait=null;ok({coop:'error',msg:'Frostbound did not answer. Try again in a moment.'})}},45000)})}
+async function openFrostJoin(id){
+  if(!ME){toast('Sign in to join friends');location.hash='';return}
+  let c;try{c=await j('/api/coop/'+id)}catch(e){toast(esc(e.message));location.hash='frostbound';return}
+  history.replaceState(null,'','#frostbound');route();
+  const r=await frostCmd({cmd:'join',code:c.code,name:c.from.name});
+  if(r.coop==='joined')toast(`Joined <b>${esc(c.from.name)}</b>'s world`);else if(r.msg)toast(esc(r.msg));
+  loadInvites(true)}
 async function openMatch(id){
   if(curMatch===id&&$('play').classList.contains('on'))return;
   if(!ME){toast('Sign in to join live matches');location.hash='';return}
@@ -140,12 +154,13 @@ async function openMatch(id){
 function route(){
   const h=location.hash.slice(1),pm=/^player-(\d+)$/.exec(h),mm=/^match-(\d+)$/.exec(h);
   if(mm){openMatch(+mm[1]);return}
+  const fj=/^fjoin-(\d+)$/.exec(h);if(fj){openFrostJoin(+fj[1]);return}
   const g=GAMES.find(g=>g.id===h);
-  if(g){if(cur!==g.id||curMatch){cur=g.id;curMatch=null;$('frame').src=g.url||('/'+g.id+'.html');$('playName').textContent=g.name}
+  if(g){if(cur!==g.id||curMatch){cur=g.id;curMatch=null;FB.ready=false;$('frame').src=g.url||('/'+g.id+'.html');$('playName').textContent=g.name}
     $('playTip').textContent=ME?'Finish a game to bank XP':'Guest game: sign in to earn XP';
     $('play').classList.add('on');document.body.style.overflow='hidden';loadSide();return}
   $('play').classList.remove('on');document.body.style.overflow='';
-  if(cur){cur=null;curMatch=null;$('frame').src='about:blank';loadMe();loadBoard()}
+  if(cur){cur=null;curMatch=null;FB.ready=false;$('frame').src='about:blank';loadMe();loadBoard()}
   const view=pm?'player':h==='hero'?'heroPage':/^friends/.test(h)?'friendsPage':'home';
   for(const v of ['home','player','heroPage','friendsPage'])$(v).classList.toggle('hide',v!==view);
   if(view!=='home')scrollTo(0,0);
@@ -164,6 +179,8 @@ addEventListener('message',async e=>{
   if(e.source!==$('frame').contentWindow)return;{const g=GAMES.find(x=>x.id===cur),ok=g&&g.url?new URL(g.url).origin:location.origin;if(e.origin!==ok)return}
   const m=e.data;if(!m||m.clubhouse!==1)return;
   if(m.openMatch){location.hash='match-'+(+m.openMatch);return}
+  if(m.game==='frostbound'&&m.ready){FB.ready=true;if(FB.pending){const f=FB.pending;FB.pending=null;f()}return}
+  if(m.game==='frostbound'&&m.coop){const w=FB.wait;FB.wait=null;if(w)w(m);return}
   if(m.game==='frostbound'&&m.progress){if(!ME)return;try{after(await j('/api/frost',{method:'POST',body:{progress:m.progress}}),0)}catch(_){}return}
   if(!['golf','broadside'].includes(m.game))return;
   if(Date.now()-lastRes<3000)return;lastRes=Date.now();
@@ -283,26 +300,34 @@ async function loadSide(){const A=$('fside');if(!A||!cur)return;const game=cur;
    ${friends.length?`<div class="fs-sec"><h4><span>Challenge a friend</span></h4>
      <div class="empty" style="padding:0 16px 8px">${meRow&&meRow.best!=null?`They have ${CH_DAYS_TXT} to beat your ${lbl.toLowerCase()} of <b style="color:var(--ink)">${metric(game,meRow.best)}</b>.`:game==='broadside'?'Win a game first to set a score to beat.':'Finish a game first to set a score to beat.'}</div>
      ${friends.map(x=>`<div class="fsrow"><span></span>${avatar(x)}<span><b>${esc(x.name)}</b><small>best ${metric(game,x.best)}</small></span><button class="btn sm" type="button" data-chal="${x.id}" ${meRow&&meRow.best!=null&&!sentTo.has(x.id)?'':'disabled'}>${sentTo.has(x.id)?'Sent':'Challenge'}</button></div>`).join('')}<div style="height:8px"></div></div>`:''}
-   ${LIVE_GAMES.includes(game)&&friends.length?`<div class="fs-sec"><h4><span>Play live</span><span>real time</span></h4>
-     ${INVITES.filter(x=>x.game===game).map(x=>`<div class="chal in"><b>${esc(x.from.name)}</b> invited you to a live match<div class="acts"><a class="btn sm pri" href="#match-${x.id}">Join</a><button class="btn sm" type="button" data-mdecline="${x.id}">Not now</button></div></div>`).join('')}
-     ${friends.map(x=>`<div class="fsrow"><span></span>${avatar(x)}<span><b>${esc(x.name)}</b><small>${Date.now()-new Date(x.seen)<5*60e3?'<span style="color:var(--cyan)">online now</span>':'seen '+ago(x.seen)}</small></span><button class="btn sm pri" type="button" data-live="${x.id}">Invite</button></div>`).join('')}<div style="height:8px"></div></div>`:''}
+   ${LIVE_GAMES.includes(game)&&(friends.length||INVITES.some(x=>x.game===game))?`<div class="fs-sec"><h4><span>${game==='frostbound'?'Play together':'Play live'}</span><span>real time</span></h4>
+     ${game==='frostbound'?`<div class="empty" style="padding:0 16px 8px">Invite opens your current world to that friend. Load your world first.</div>`:''}
+     ${INVITES.filter(x=>x.game===game).map(x=>`<div class="chal in"><b>${esc(x.from.name)}</b> invited you ${x.coop?'to their world':'to a live match'}<div class="acts"><a class="btn sm pri" href="${invHref(x)}">Join</a><button class="btn sm" type="button" data-mdecline="${x.id}" data-coop-inv="${x.coop?1:''}">Not now</button></div></div>`).join('')}
+     ${friends.map(x=>`<div class="fsrow"><span></span>${avatar(x)}<span><b>${esc(x.name)}</b><small>${Date.now()-new Date(x.seen)<5*60e3?'<span style="color:var(--cyan)">online now</span>':'seen '+ago(x.seen)}</small></span><button class="btn sm pri" type="button" ${game==='frostbound'?'data-coop':'data-live'}="${x.id}">Invite</button></div>`).join('')}<div style="height:8px"></div></div>`:''}
    ${d.recent.length?`<div class="fs-sec"><h4><span>Friends' recent games</span></h4><div class="hist">${d.recent.map(r=>`<div><span><b>${esc(r.name)}</b> ${r.win?'<span class="won">won</span>':'played'}${r.score!=null&&game==='golf'?' · '+r.score:''}${r.acc!=null&&game==='broadside'?' · '+r.acc+'%':''}</span><time>${ago(r.at)}</time></div>`).join('')}</div></div>`:''}`}
 const CH_DAYS_TXT='7 days';
-const LIVE_GAMES=['broadside','golf'];
+const LIVE_GAMES=['broadside','golf','frostbound'];
+const invHref=x=>x.coop?`#fjoin-${x.id}`:`#match-${x.id}`;
 let INVITES=[];const SEEN_INV=new Set();let invFirst=true;
 async function loadInvites(quiet){if(!ME){INVITES=[];return}
   try{INVITES=(await j('/api/matches')).invites}catch(_){return}
-  for(const x of INVITES)if(!SEEN_INV.has(x.id)){SEEN_INV.add(x.id);if(!invFirst&&curMatch!==x.id)toast(`<b>${esc(x.from.name)}</b> invited you to live ${esc(GN(x.game))}. <a href="#match-${x.id}">Join →</a>`)}
+  for(const x of INVITES)if(!SEEN_INV.has(x.id)){SEEN_INV.add(x.id);if((!invFirst||Date.now()-x.at<5*60e3)&&curMatch!==x.id)toast(x.coop?`<b>${esc(x.from.name)}</b> invited you to their Frostbound world. <a href="${invHref(x)}">Join →</a>`:`<b>${esc(x.from.name)}</b> invited you to live ${esc(GN(x.game))}. <a href="${invHref(x)}">Join →</a>`)}
   invFirst=false}
 setInterval(async()=>{if(!ME||document.hidden)return;const before=INVITES.map(x=>x.id).join();await loadInvites();if(INVITES.map(x=>x.id).join()!==before&&cur&&!$('fside').classList.contains('hide'))loadSide()},10000);
 $('fsBtn').onclick=()=>{const A=$('fside');const open=A.classList.toggle('hide')===false;$('fsBtn').setAttribute('aria-expanded',open);if(open)loadSide()};
 document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-chal]');
   if(c){c.disabled=true;try{const r=await j('/api/challenges',{method:'POST',body:{to:+c.dataset.chal,game:cur}});toast(`Challenge sent to <b>${esc(r.name)}</b>`);loadSide()}catch(err){toast(esc(err.message));c.disabled=false}return}
+  const co=e.target.closest('[data-coop]');
+  if(co){co.disabled=true;co.textContent='Opening…';
+    const r=await frostCmd({cmd:'host'});
+    if(r.coop==='hosting'){try{await j('/api/coop',{method:'POST',body:{to:+co.dataset.coop,code:r.code}});toast('Invite sent. Your world is open to them.');co.textContent='Invited'}catch(err){toast(esc(err.message));co.disabled=false;co.textContent='Invite'}}
+    else{toast(r.coop==='needWorld'?'Start or load your world first, then press Invite.':esc(r.msg||'Could not open your world.'));co.disabled=false;co.textContent='Invite'}
+    return}
   const lv=e.target.closest('[data-live]');
   if(lv){lv.disabled=true;try{const r=await j('/api/match',{method:'POST',body:{to:+lv.dataset.live,game:cur}});toast('Invite sent. Waiting for them to join…');location.hash='match-'+r.id}catch(err){toast(esc(err.message));lv.disabled=false}return}
   const md=e.target.closest('[data-mdecline]');
-  if(md){md.disabled=true;try{await j(`/api/match/${md.dataset.mdecline}/decline`,{method:'POST'})}catch(_){}await loadInvites(true);loadSide();return}
+  if(md){md.disabled=true;try{await j(md.dataset.coopInv?`/api/coop/${md.dataset.mdecline}/decline`:`/api/match/${md.dataset.mdecline}/decline`,{method:'POST'})}catch(_){}await loadInvites(true);loadSide();return}
   const d=e.target.closest('[data-decline]');
   if(d){d.disabled=true;try{await j(`/api/challenges/${d.dataset.decline}/decline`,{method:'POST'});if(cur)loadSide();else showFriends('challenges')}catch(err){toast(esc(err.message));d.disabled=false}}
 });

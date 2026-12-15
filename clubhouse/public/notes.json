@@ -1,6 +1,18 @@
 [
  {
   "date": "Dec 15, 2026",
+  "title": "Play Frostbound with friends by username",
+  "tags": [
+   "Frostbound"
+  ],
+  "items": [
+   "In Frostbound, press Friends, then Invite next to a friend. That opens your current world to them, with no friend codes to type",
+   "Your friend gets a notification and a pop-up. One tap opens Frostbound and drops them into your world",
+   "Invites last 30 minutes"
+  ]
+ },
+ {
+  "date": "Dec 15, 2026",
   "title": "Live matches with friends",
   "tags": [
    "Broadside",

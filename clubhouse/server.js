@@ -124,7 +124,8 @@ async function checkChallenges(me, game, value) {
 }
 
 /* ---------- live matches (kept in memory; a restart ends them) ---------- */
-const MATCHES = new Map();
+const MATCHES = new Map(), COOPS = new Map();
+const COOP_MS = 30 * 60 * 1000;
 let matchId = Math.floor(Date.now() / 1000) % 900000 + 1000;
 const INVITE_MS = 10 * 60 * 1000, GONE_MS = 50 * 1000;
 function newMatch(game, pa, pb) {
@@ -145,7 +146,7 @@ function tickMatch(mt) {
   }
   if (mt.status === 'battle' && LIVE[mt.game].tick) LIVE[mt.game].tick(mt, now);
 }
-setInterval(() => { const now = Date.now(); for (const [id, mt] of MATCHES) if ((mt.done && now - mt.done > 30 * 60e3) || now - mt.created > 6 * 3600e3) MATCHES.delete(id); }, 60e3).unref();
+setInterval(() => { const now = Date.now(); for (const [id, c] of COOPS) if (now - c.created > COOP_MS) COOPS.delete(id); for (const [id, mt] of MATCHES) if ((mt.done && now - mt.done > 30 * 60e3) || now - mt.created > 6 * 3600e3) MATCHES.delete(id); }, 60e3).unref();
 function matchView(mt, side, since) {
   const opp = side === 'a' ? 'b' : 'a';
   return { id: mt.id, game: mt.game, status: mt.status, you: side, opp: side === 'a' ? mt.pb : mt.pa,
@@ -675,9 +676,30 @@ async function api(req, res, url) {
     await notify(to, 'match', `${mt.pa.name} invited you to a live ${LIVE[b.game].name} match`, '#match-' + mt.id);
     return send(res, 200, { id: mt.id });
   }
+  if (p === '/api/coop' && m === 'POST') { // Frostbound: invite a friend into my open world
+    if (!me) return send(res, 401, { error: 'Sign in first' });
+    const b = await readBody(req), to = +b.to, code = String(b.code || '');
+    if (!/^[A-Z0-9]{6}$/.test(code)) return send(res, 400, { error: 'bad code' });
+    if (!to || to === me || !(await isFriend(me, to))) return send(res, 400, { error: 'You can only invite friends.' });
+    const from = (await pool.query('SELECT id, name, hero FROM club_players WHERE id=$1', [me])).rows[0];
+    for (const [k, c] of COOPS) if (c.a === me && c.b === to) COOPS.delete(k);
+    const c = { id: ++matchId, a: me, b: to, from, code, created: Date.now() };
+    COOPS.set(c.id, c);
+    await notify(to, 'match', `${from.name} invited you to their Frostbound world`, '#fjoin-' + c.id);
+    return send(res, 200, { id: c.id });
+  }
+  const cj = /^\/api\/coop\/(\d+)(\/decline)?$/.exec(p);
+  if (cj) {
+    if (!me) return send(res, 401, { error: 'Sign in first' });
+    const c = COOPS.get(+cj[1]);
+    if (!c || c.b !== me || Date.now() - c.created > COOP_MS) return send(res, 404, { error: 'That invite has run out. Ask your friend to invite you again.' });
+    if (cj[2] && m === 'POST') { COOPS.delete(c.id); return send(res, 200, { ok: true }); }
+    return send(res, 200, { code: c.code, from: c.from });
+  }
   if (p === '/api/matches' && m === 'GET') {
     if (!me) return send(res, 200, { invites: [] });
     const out = [];
+    for (const c of COOPS.values()) if (c.b === me && Date.now() - c.created < COOP_MS) out.push({ id: c.id, game: 'frostbound', coop: true, from: c.from, at: c.created });
     for (const mt of MATCHES.values()) { tickMatch(mt); if (mt.status === 'invited' && mt.b === me) out.push({ id: mt.id, game: mt.game, from: mt.pa, at: mt.created }); }
     return send(res, 200, { invites: out });
   }
