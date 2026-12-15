@@ -1,6 +1,18 @@
 [
  {
   "date": "Dec 15, 2026",
+  "title": "Your trooper joins the table",
+  "tags": [
+   "Golf",
+   "Broadside"
+  ],
+  "items": [
+   "Your trooper is now your picture in Golf and Broadside",
+   "Your grid and fleet are labelled with your name when you're signed in"
+  ]
+ },
+ {
+  "date": "Dec 15, 2026",
   "title": "Friends, notifications and the trooper creator",
   "tags": [
    "Site"

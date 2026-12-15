@@ -62,6 +62,7 @@ body.narrow .stage{flex-direction:column;align-items:center}
 .bwrap{display:flex;flex-direction:column;gap:6px;position:relative}
 .bhead{display:flex;align-items:center;gap:10px;height:36px;padding-left:calc(var(--lab) + 14px)}
 .av{width:34px;height:34px;border-radius:50%;background:#0e2230;border:2px solid var(--brass);display:grid;place-items:center;flex:none}
+.av.trooper{border-radius:8px;overflow:hidden;width:44px;height:44px;border-width:1px;border-style:solid}.av.trooper svg{width:100%;height:100%;display:block}
 .av svg{width:22px;height:22px}
 .av.foe{border-color:var(--red)}
 .bname{font:400 18px/1 var(--stencil);letter-spacing:1px;white-space:nowrap}
@@ -311,7 +312,7 @@ body.narrow .pane{max-height:300px}
 
     <section class="stage" id="stage" data-phase="place">
       <div class="bwrap" id="wrapMe">
-        <div class="bhead"><span class="av"><svg style="color:#e8f1f7"><use href="#i-anchor"/></svg></span><span class="bname">Your fleet</span><span class="bleft" id="meLeft"></span></div>
+        <div class="bhead"><span class="av" data-mytrooper><svg style="color:#e8f1f7"><use href="#i-anchor"/></svg></span><span class="bname" data-myname="%'s fleet">Your fleet</span><span class="bleft" id="meLeft"></span></div>
         <div class="bgrid"><div></div><div class="lab c" id="mcols"></div><div class="lab r" id="mrows"></div>
           <div class="board" id="boardMe"><div class="water"></div><div class="layer ships" id="shipsMe"></div><div class="layer cells" id="cellsMe"></div><div class="fx" id="fxMe"></div><div class="tst" id="tstMe"></div></div>
         </div>
@@ -943,5 +944,6 @@ addEventListener('resize',layout);
 buildBoards();drawSound();newGame();$('bMusic').classList.toggle('on',cfg.music);
 }
 </script>
+<script src="/heroes.js"></script><script src="/mytrooper.js"></script>
 </body>
 </html>

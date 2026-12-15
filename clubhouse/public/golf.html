@@ -56,7 +56,8 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
 .hint em{color:var(--y);font-style:normal}
 .last{display:block;color:var(--y);font-size:13px;margin-top:2px}
 .me{display:flex;flex-direction:column;gap:8px}
-.mehead{display:flex;justify-content:space-between;font-size:13px;font-weight:800;opacity:.9}
+.mehead{display:flex;justify-content:space-between;font-size:13px;font-weight:800;opacity:.9;align-items:center}
+.meid{display:flex;align-items:center;gap:10px}.av.trooper{border-radius:8px;overflow:hidden;padding:0;width:52px;height:52px;border-width:1px;border-style:solid}.av.trooper svg{width:100%;height:100%;display:block}
 .merow{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;position:relative}
 .merow .bank{position:absolute;left:0;top:0}
 .mgrid{display:grid;grid-template-columns:repeat(3,auto);gap:10px}
@@ -153,7 +154,7 @@ tfoot td{font-weight:900;font-size:17px;color:var(--y);border:0}
       <div class="hint" id="hint"></div>
     </section>
     <section class="me">
-      <div class="mehead"><span>YOUR GRID</span><span id="meInfo"></span></div>
+      <div class="mehead"><span class="meid"><span class="av" data-mytrooper></span><span data-myname="%'S GRID">YOUR GRID</span></span><span id="meInfo"></span></div>
       <div class="merow">
         <div class="bank"><small>SHOWING</small><b id="myShow">0</b><em id="myTotal">total 0</em></div>
         <div class="mgrid" id="mgrid"></div>
@@ -472,5 +473,6 @@ startHole();
 openSetup();
 }
 </script>
+<script src="/heroes.js"></script><script src="/mytrooper.js"></script>
 </body>
 </html>
