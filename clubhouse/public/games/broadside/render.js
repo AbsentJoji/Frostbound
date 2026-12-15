@@ -10,12 +10,14 @@ function buildBoards(){
   $('scope').innerHTML=[[30,40,''],[70,28,''],[62,72,'r'],[24,66,'r'],[48,20,'']].map(([x,y,c])=>{const d=((Math.atan2(y-50,x-50)*180/Math.PI+90+360)%360)/360*3.2;return `<i class="${c}" style="left:${x}%;top:${y}%;animation-delay:${(d-3.2).toFixed(2)}s"></i>`}).join('');
   $('ticks').innerHTML=Array.from({length:30},(_,k)=>{const a=k/30*Math.PI*2,r1=k%5?43.5:41;return `<line x1="${(50+Math.cos(a)*r1).toFixed(1)}" y1="${(50+Math.sin(a)*r1).toFixed(1)}" x2="${(50+Math.cos(a)*46).toFixed(1)}" y2="${(50+Math.sin(a)*46).toFixed(1)}" stroke="#5f7f95" stroke-width="${k%5?1:2}"/>`}).join('');
 }
-function shipEl(s,cells,d,extra=''){
+function shipHTML(s,cells,d,extra=''){return shipEl(s,cells,d,extra,true)}
+function shipEl(s,cells,d,extra='',raw){
   const h=d%2===0;
   const r=(cells[0]/N|0)+1,c=cells[0]%N+1;
   const area=h?`grid-row:${r};grid-column:${c}/span ${s.len}`:`grid-row:${r}/span ${s.len};grid-column:${c}`;
   const delay=extra==='dead'&&s.sunkAt?`;animation-delay:${-(performance.now()-s.sunkAt)|0}ms`:'';
-  return `<div class="ship ${h?'h':'v'} d${d} ${extra}" style="${area};--sl:calc(var(--cs)*${s.len})${delay}">${SVGS[s.k]}</div>`;
+  const fresh=!raw&&extra==='dead'&&s.sunkAt&&performance.now()-s.sunkAt<2800?';animation:none;opacity:0':'';
+  return `<div class="ship ${h?'h':'v'} d${d} ${extra}" style="${area};--sl:calc(var(--cs)*${s.len})${delay}${fresh}">${SVGS[s.k]}</div>`;
 }
 function ghostCells(){
   if(S.phase!=='place'||place_.sel<0||place_.hover<0)return null;
@@ -88,7 +90,7 @@ function layout(){
   const showSide=cfg.side===null?innerWidth>=1500:cfg.side;
   const app=$('app');app.classList.toggle('noside',!showSide);$('bSide').classList.toggle('on',showSide);
   const vw=innerWidth,vh=innerHeight;
-  const tableW=vw-(showSide&&vw>=1000?290:0)-36;
+  const tableW=vw-(showSide&&vw>=1000?290:0)-(vw<760?16:36);
   const H=vh-10-48-10-14-6;
   let lab=Math.round(Math.max(18,Math.min(26,vh*.03))),bs,narrow;const L=lab+14;
   if(S.phase==='place'){
@@ -100,6 +102,7 @@ function layout(){
   }
   bs=Math.max(220,Math.floor(bs/10)*10);
   document.documentElement.style.setProperty('--bs',bs+'px');
+  document.documentElement.style.setProperty('--bsm',Math.max(150,Math.floor(bs*.62/10)*10)+'px');
   document.documentElement.style.setProperty('--lab',lab+'px');
   document.body.classList.toggle('narrow',narrow||vw<1000&&showSide);
   app.style.gridTemplateColumns=vw<1000&&showSide?'1fr':'';

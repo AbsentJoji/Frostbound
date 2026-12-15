@@ -20,7 +20,7 @@ async function playerFire(i){
   if(!afloat(S.foe)){S.busy=false;if(ON)ON.over=true,clearInterval(ON.iv);return end(true)}
   if(r.res!=='miss'){
     S.st.streak++;S.st.best=Math.max(S.st.best,S.st.streak);
-    await sleep(r.res==='sunk'?1900:650);
+    await sleep(r.res==='sunk'?2900:650);
     if(S.phase!=='battle')return;
     if(r.res!=='sunk')banner('BONUS SHOT',S.st.streak>1?`Streak x${S.st.streak}`:'Hit earns another shot','#ff8a3a');
     SFX.streak(S.st.streak);addLog('sys',`Streak x${S.st.streak}: bonus shot!`);
@@ -44,7 +44,7 @@ async function botTurn(){
   if(!afloat(S.me)){S.busy=false;return end(false)}
   if(r.res!=='miss'){
     S.st.foeStreak++;
-    await sleep(r.res==='sunk'?1900:500);
+    await sleep(r.res==='sunk'?2900:500);
     if(S.phase!=='battle')return;
     S.busy=false;render();toast('tstMe','FIRES AGAIN','hit');
     schedule(botTurn,700+rand(400));return;
@@ -62,6 +62,6 @@ function report(which,i,r,you){
   const who=you?'You':S.foeName,k=`<span class="k">${coord(i)}</span>`,cls=(you?'you ':'foe ')+r.res;
   if(r.res==='miss'){addLog(cls,`<b>${who}</b> fired at ${k}. Splash, miss.`);toast(tst,'MISS','miss')}
   else if(r.res==='hit'){addLog(cls,`<b>${who}</b> fired at ${k}. <b>Direct hit!</b>`);toast(tst,'HIT!','hit')}
-  else{addLog(cls,`<b>${who}</b> fired at ${k} and sank ${you?'their':'your'} <b>${r.ship.name}</b>!`);setTimeout(()=>banner(you?'SHIP DESTROYED':'SHIP LOST',`${you?'Enemy':'Your'} ${r.ship.name} is going down`,you?'#ffc93c':'#ff4b3e'),350)}
+  else{addLog(cls,`<b>${who}</b> fired at ${k} and sank ${you?'their':'your'} <b>${r.ship.name}</b>!`);setTimeout(()=>banner(you?'SHIP DESTROYED':'SHIP LOST',`${you?'Enemy':'Your'} ${r.ship.name} is going down`,you?'#ffc93c':'#ff4b3e',2600),350)}
   render();
 }
