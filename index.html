@@ -271,7 +271,7 @@ item('copper_ore',{name:'Copper Ore'});item('copper',{name:'Copper Ingot'});item
 item('ember',{name:'Emberstone'});item('ember_block',{name:'Ember Block',block:T.EMBERB});item('lantern',{name:'Lantern',block:T.LANTERN});
 item('amulet',{name:'Sun Amulet',max:1,acc:1});
 item('wings',{name:'Gale Charm',max:1,acc:1});item('claws',{name:'Frost Claws',max:1,acc:1});item('swift',{name:'Swiftrunner Anklet',max:1,acc:1});item('glow',{name:'Glow Charm',max:1,acc:1});item('lens',{name:"Miner's Lens",max:1,acc:1});item('hook',{name:'Grappling Hook',max:1});
-const ACCD={charm:'Gear: no fall damage',amulet:'Gear: lose warmth 2x slower',wings:'Gear: jump again in mid-air',claws:'Gear: cling to and climb walls (push into a wall and hold jump)',swift:'Gear: run 35% faster',glow:'Gear: you glow and light up caves',lens:'Gear: mine 40% faster',potion_small:'Heals 2 to 4 hearts',potion_half:'Heals half your health',potion_full:'Heals all your health',potion_gold:'Gives 4 golden bonus hearts',frost_heart:'Use it to gain +1 max heart (up to 20)',backpack:'Gear: +9 inventory slots, worn on your back',big_pack:'Gear: +18 inventory slots, worn on your back'};
+const ACCD={charm:'Gear: no fall damage',amulet:'Gear: lose warmth 2x slower',wings:'Gear: jump again in mid-air',claws:'Gear: cling to and climb walls (push into a wall and hold jump)',swift:'Gear: run 35% faster',glow:'Gear: you glow and light up caves',lens:'Gear: mine 40% faster',potion_small:'Heals 2 to 4 hearts',potion_half:'Heals half your health',potion_full:'Heals all your health',potion_gold:'Gives 4 golden bonus hearts',frost_heart:'Use it to gain +1 max heart (up to 20)',backpack:'Gear: +9 inventory slots, worn on your back',titan_core:'Gear: take 20% less damage',wraith_veil:'Gear: hold jump while falling to glide',horn:'Blow it on the surface to call the Alpha Wolf',titan_idol:'Use it deep underground to wake the Glacier Titan',aurora_lantern:'Light it outside at night to summon the Aurora Wraith',worm_bait:'Drop it underground to lure the Frost Worm',alpha_fang:'Dropped by the Alpha Wolf. Craft a Fang Blade',worm_scale:'Dropped by the Frost Worm. Craft a Wormscale Drill',big_pack:'Gear: +18 inventory slots, worn on your back'};
 item('seeds',{name:'Frostwheat Seeds'});item('grain',{name:'Frostwheat'});item('bread',{name:'Bread',food:6});
 item('egg',{name:'Egg',food:2});item('cooked_egg',{name:'Fried Egg',food:5});item('poultry',{name:'Raw Hen',food:2});item('cooked_poultry',{name:'Roast Hen',food:6});
 item('string',{name:'String'});item('bow',{name:'Bow',max:1,tool:'bow',dmg:1});item('arrow',{name:'Arrow'});
@@ -289,6 +289,9 @@ item('potion_small',{name:'Small Health Potion',max:16});item('potion_half',{nam
 const TIERS=['','Wooden','Stone','Iron','Diamond','Emerald'], TK=['','wood','stone','iron','glacite','aurorite'];
 [[1,2,2],[2,3.4,3],[3,5.2,4],[4,8,5],[5,11,6]].forEach(([t,sp,d])=>item('pick_'+TK[t],{name:TIERS[t]+' Pickaxe',max:1,tool:'pick',tier:t,speed:sp,dmg:d}));
 [[1,4],[2,5],[3,7],[4,10],[5,14]].forEach(([t,d])=>item('sword_'+TK[t],{name:TIERS[t]+' Sword',max:1,tool:'sword',tier:t,speed:1,dmg:d}));
+item('alpha_fang',{name:'Alpha Fang'});item('titan_core',{name:'Titan Core',max:1,acc:1});item('wraith_veil',{name:'Wraith Veil',max:1,acc:1});item('worm_scale',{name:'Worm Scale'});
+item('horn',{name:'Howling Horn',max:8});item('titan_idol',{name:'Glacier Idol',max:8});item('aurora_lantern',{name:'Aurora Lantern',max:8});item('worm_bait',{name:'Worm Bait',max:8});
+item('sword_fang',{name:'Alpha Fang Blade',max:1,tool:'sword',tier:4,speed:1,dmg:12});item('pick_worm',{name:'Wormscale Drill',max:1,tool:'pick',tier:5,speed:16,dmg:7});
 
 const RECIPES=[
  ['planks',4,[['log',1]],'hand'],['stick',4,[['planks',2]],'hand'],['table',1,[['planks',4]],'hand'],
@@ -303,6 +306,7 @@ const RECIPES=[
  ['chest',1,[['planks',8]],'table'],['window',2,[['planks',2],['ice',2]],'table'],['charm',1,[['feather',4],['iron',1]],'table'],
  ['lantern',2,[['copper',1],['torch',1]],'table'],['ember_block',1,[['ember',4]],'table'],['amulet',1,[['gold',4],['glacite',1]],'table'],['coat_yeti',1,[['yeti_fur',4],['pelt',2]],'table'],
  ['string',3,[['wool',2]],'hand'],['bow',1,[['stick',3],['string',3]],'table'],['arrow',6,[['stick',1],['feather',1],['stone',1]],'table'],
+ ['horn',1,[['bone',6],['pelt',2],['iron',1]],'table'],['titan_idol',1,[['ice',12],['glacite',2],['stone',10]],'table'],['aurora_lantern',1,[['aurorite',1],['crystal',4],['gold',2]],'table'],['worm_bait',1,[['beef',3],['bone',4],['ember',1]],'table'],['sword_fang',1,[['alpha_fang',1],['iron',2],['stick',1]],'table'],['pick_worm',1,[['worm_scale',10],['aurorite',2],['stick',2]],'table'],
  ['hoe',1,[['planks',2],['stick',2]],'table'],['can',1,[['copper',3]],'table'],['shears',1,[['copper',2]],'table'],['bed',1,[['wool',3],['planks',3]],'table'],
  ...ARM.flatMap(([k,,[m]])=>ASLOT.map((sl,i)=>[sl+'_'+k,1,[[m,k==='fur'?[3,5,2][i]:ACOST[i]]],'table'])),
  ['bread',1,[['grain',3]],'table'],['bone_meal',3,[['bone',1]],'hand'],['rope',3,[['string',3]],'hand'],['rope',2,[['wool',2]],'hand'],['glow',1,[['crystal',4],['gold',2]],'table'],['rod',1,[['stick',3],['string',2]],'table'],['backpack',1,[['leather',6],['string',2]],'table'],['big_pack',1,[['backpack',1],['pelt',4],['iron',2]],'table'],['leather',1,[['old_boot',1]],'hand'],['sandstone',1,[['sand',4]],'hand'],
@@ -410,7 +414,7 @@ meat:["............","....MMMMM...","...MMMMMMM..","..MMLMMMMMM.","..MMMMMMLMM."
 coat:["...F....F...","..FFFCCFFF..",".CCCCCCCCCC.","CCCCCLCCCCCC","CC.CCLCCC.CC","CC.CCLCCC.CC","CC.CCLCCC.CC","...CCLCCC...","...CCLCCC...","...CCCCCC...","...FFFFFF..."],
 pelt:["............","..PP....PP..",".PPPPPPPPPP.",".PKPPPPKPPP.","..PPPKPPPP..","..PPPPPPKP..","..PKPPPPPP..","..PPPPKPPP..",".PPPPPPPPPP.",".PP......PP."],
 };
-const HEADC={wood:'#b48450',stone:'#8b9098',iron:'#e3e6ea',glacite:'#5fe0ff',aurorite:'#5dff9e'}, HEADL={wood:'#d8a870',stone:'#b5bac2',iron:'#ffffff',glacite:'#c8f8ff',aurorite:'#c8ffd8'};
+const HEADC={wood:'#b48450',stone:'#8b9098',iron:'#e3e6ea',glacite:'#5fe0ff',aurorite:'#5dff9e',fang:'#efe6d2',worm:'#8ea4d6'}, HEADL={wood:'#d8a870',stone:'#b5bac2',iron:'#ffffff',glacite:'#c8f8ff',aurorite:'#c8ffd8',fang:'#ffffff',worm:'#d8e4ff'};
 function drawMap(g,map,pal,ox=2,oy=2){map.forEach((row,y)=>{for(let x=0;x<row.length;x++){const ch=row[x];if(ch!=='.'&&pal[ch]){g.fillStyle=pal[ch];g.fillRect(ox+x,oy+y,1,1)}}})}
 const ICON={}, ICONURL={};
 const FISHM=["............","....FF......","..BBBBBB.T..",".BBBBBBBBTT.","BBKBBBBBBBT.","BLLLLLLLBBTT","..LLLLLL.T..","............"],EELM=["............","............","...........T","BBBBBBBBBBTT","BKBBBBBBBBBT","LLLLLLLLLLL."],PUFM=["...S.S.S....","..BBBBBBB...","SBBBBBBBBB.T","BBKBBBBBBBTT","BBBBBBBBBBTT","SLLLLLLLLL.T","..LLLLLLL...","...S.S.S...."];
@@ -485,6 +489,14 @@ function makeIcon(id){
  else if(id==='old_boot')drawMap(g,["............","..BBBB......","..BBBB......","..BlBB......","..BBBB......","..BBBBBBB...",".BBBBBBBBB..",".ddddddddd.."],{B:'#5a4a3a',l:'#7a6a5a',d:'#3a2a1e'},2,4);
  else if(id==='backpack'||id==='big_pack'){const P2=id==='big_pack'?{B:'#b89470',l:'#e6d3b4',d:'#7d5f42',a:'#c0c8d0',r:'#5a7aa8'}:{B:'#8a5a34',l:'#b07a48',d:'#5a3a20',a:'#e0b84a',r:'#8a5a34'};drawMap(g,["..rrrrrrr...","...dddd.....","..d....d....",".BBBBBBBBB..",".BllllllBB..",".BaaaaaaaB..",".BBBBaBBBB..",".BBBBBBBBB..",".BBddddBBB..",".BBdBBdBBB..",".BBddddBBB..",".BBBBBBBBB.."],P2,2,2)}
  else if(id==='cactus')drawMap(g,["....GG......","...GLGG.....","...GLGG..GG.","...GLGG..LG.","GG.GLGG..LG.","GL.GLGGGGGG.","GLGGLGG.....","GGGGLGG.....","...GLGG.....","...GLGG.....","...GLGG.....","...GGGG....."],{G:'#3f8a4a',L:'#5fb86a'},2,2);
+ else if(id==='alpha_fang')drawMap(g,["...WWW......","..WWWWW.....","..WWWWLW....","...WWWWL....","...WWWWL....","....WWWL....","....WWL.....",".....WL.....",".....W......"],{W:'#f4efe0',L:'#c8bca0'},3,3);
+ else if(id==='titan_core'){drawMap(g,MAPS.gem,{L:'#1a5a8a',H:'#ffffff',D:'#3fe0ff'});g.fillStyle='rgba(127,216,255,.5)';g.fillRect(1,7,2,2);g.fillRect(13,7,2,2);g.fillRect(7,1,2,2)}
+ else if(id==='wraith_veil')drawMap(g,["...PPPPP....","..PPGGGPP...",".PPG...GPP..",".PG.....GP..",".GG.....GG..","GGA.....AGG.","GAA.....AAG.","AA.A...A.AA.","A...A.A...A."],{P:'#5a3a9a',G:'#3fbf9a',A:'#8affc8'},2,3);
+ else if(id==='worm_scale')drawMap(g,["....BBBB....","..BBLLLLBB..",".BLLLLLLLLB.",".BLLBBBBLLB.","BLLB....BLLB","BLB......BLB",".B........B."],{B:'#5a6c9c',L:'#a8bce8'},2,4);
+ else if(id==='horn')drawMap(g,["..........BB","........BBWB",".......BWWB.","......BWWB..","....BBWWB...","..BBWWWB....",".BWWWBB.....","BWWBB.......","BBB........."],{B:'#6a4a2a',W:'#e8dcc0'},2,3);
+ else if(id==='titan_idol')drawMap(g,["...LLLLL....","...LCLCL....","...LLLLL....",".LLLLLLLLL..",".LL.LOL.LL..",".LL.LLL.LL..","...LLLLL....","...LL.LL....","..DDDDDDD..."],{L:'#8fd0ee',C:'#3fe0ff',O:'#e8fbff',D:'#4f7a9a'},2,3);
+ else if(id==='aurora_lantern')drawMap(g,["....GGGG....","...G....G...","..GGGGGGGG..","..GAAPAAG...","..GAPPPAG...","..GAAPAAG...","..GGGGGGGG..","...GGGGGG..."],{G:'#c9a640',A:'#8affc8',P:'#d8a8ff'},2,4);
+ else if(id==='worm_bait')drawMap(g,MAPS.meat,{M:'#c8404a',L:'#e8808a',B:'#ff7a2a',W:'#ffd08a'});
  else if(it.block!=null){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(2,2,13,13);g.drawImage(TEX[it.block],1,1,13,13)}
  return c;
 }
@@ -493,6 +505,10 @@ const HEART=["XX.XX","XXXXX","XXXXX",".XXX.","..X.."];
 
 // ---------- world gen ----------
 function surfH(x,seed){return 58+noise1(x/45,seed)*12+noise1(x/14,seed+1)*4+noise1(x/5,seed+2)*1.2}
+function sealPonds(t,wl){const op=id=>id===T.AIR||id===T.TGRASS||id===T.SNOWL;let n=0;
+ for(let pass=0;pass<3;pass++)for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=y*W+x;if(t[k]!==T.WATER||wl[k]!==8)continue;
+  for(const n2 of [k-1,k+1,k+W]){if(!op(t[n2])&&!(t[n2]===T.WATER&&wl[n2]<8))continue;const nb=t[n2+W],fill=nb===T.SAND||nb===T.SSTONE?T.SAND:nb===T.STONE||nb===T.DEEP?T.STONE:T.DIRT;t[n2]=fill;wl[n2]=0;n++}}
+ return n}
 function genWorld(seed,ver=2){
  const t=new Uint8Array(W*H), back=new Uint8Array(W*H), surf=new Int16Array(W), R=mulberry32(seed^0x9e3779), sx=W>>1;
  const base=surfH(sx,seed);
@@ -534,8 +550,8 @@ const bio=new Uint8Array(W);{for(const dirn of [-1,1]){let x=sx+dirn*70,cur=0,gj
   if(get(x,y)===T.AIR&&get(x,y-1)===T.AIR&&BP[get(x,y+1)].solid&&get(x,y+1)!==T.BED){set(x,y,T.CHEST);placed++}}
  // ponds
  const pondX=new Uint8Array(W);
- for(let k=0,made=0;k<60&&made<(ver<2?7:11);k++){const x=6+Math.floor(R()*(W-24)),w=7+Math.floor(R()*7);if(Math.abs(x+w/2-sx)<26)continue;
-  let lo=0,hi=999;for(let i=0;i<w;i++){lo=Math.max(lo,surf[x+i]);hi=Math.min(hi,surf[x+i])}if(lo-hi>1)continue;
+ for(let k=0,made=0;k<(ver<2?60:300)&&made<(ver<2?7:11);k++){const x=6+Math.floor(R()*(W-24)),w=7+Math.floor(R()*7);if(Math.abs(x+w/2-sx)<26)continue;
+  let lo=0,hi=999;for(let i=0;i<w;i++){lo=Math.max(lo,surf[x+i]);hi=Math.min(hi,surf[x+i])}if(lo-hi>1)continue;let bank=true;for(const bx of [x-1,x-2,x+w,x+w+1])if(surf[bx]>lo)bank=false;if(!bank)continue;
   for(let i=0;i<w;i++){const X=x+i,dep=Math.round(Math.sin(Math.PI*(i+.5)/w)*3.2);for(let y=surf[X]-1;y<lo;y++)set(X,y,T.AIR);for(let y=lo;y<lo+dep;y++)set(X,y,T.WATER)}for(let i=-3;i<w+3;i++)if(x+i>=0&&x+i<W)pondX[x+i]=1;made++}
  const tree=(x,g)=>{const b=bio[x],th=b===2?9+Math.floor(R()*5):b===1?4+Math.floor(R()*3):4+Math.floor(R()*4);for(let i=1;i<=th;i++)set(x,g-i,T.LOG);};
  let last=-10;
@@ -553,7 +569,7 @@ const bio=new Uint8Array(W);{for(const dirn of [-1,1]){let x=sx+dirn*70,cur=0,gj
  back[(g-1)*W+sx+5]=0;back[(g-2)*W+sx+5]=0;
  set(sx-2,g-1,T.FIRE);
  const seen=new Uint8Array(W*H);for(let x=0;x<W;x++)for(let y=0;y<=surf[x]+1&&y<H;y++)seen[y*W+x]=1;
- const wl=new Uint8Array(W*H);for(let i=0;i<W*H;i++)if(t[i]===T.WATER)wl[i]=8;
+ const wl=new Uint8Array(W*H);for(let i=0;i<W*H;i++)if(t[i]===T.WATER)wl[i]=8;sealPonds(t,wl);
  return {ver,t,back,surf,seed,seen,wl,bio,boxes:{},furn:{},crops:[],nests:{},pets:[],bed:null,spawn:{x:sx-.3,y:g-1.76}};
 }
 
@@ -682,7 +698,7 @@ function fillFromRecipe(r){returnGrid();const need=[];r.ins.forEach(([id,n])=>{f
  if(need.length>gsize*gsize){toast('Needs a crafting table (3x3 grid)');return}
  if(!r.ins.every(([id,n])=>countItem(id)>=n)){toast('Missing items for '+IT[r.out].name);return}
  need.forEach((id,i)=>{removeItem(id,1);grid[i]={id,n:1}});sfx('place')}
-function itemDesc(id){const it=IT[id];if(it.acc||id.startsWith('potion_')||id==='frost_heart')return ACCD[id];if(it.armor!=null)return `Armor +${it.def}`;if(it.food)return `Food: fills ${Math.round(it.food*1.5/2)} hunger`;if(it.coat)return 'Keeps you warm while carried';
+function itemDesc(id){const it=IT[id];if(ACCD[id])return ACCD[id];if(it.armor!=null)return `Armor +${it.def}`;if(it.food)return `Food: fills ${Math.round(it.food*1.5/2)} hunger`;if(it.coat)return 'Keeps you warm while carried';
  if(it.tool==='pick')return `Mining tier ${it.tier}, damage ${it.dmg}`;if(it.tool==='sword')return `Damage ${it.dmg}`;if(id==='bow')return 'Hold right-click to draw, release to shoot';if(id==='hook')return 'Right-click a block to swing to it';if(FUEL[id])return 'Furnace fuel';return ''}
 function renderInv(){
  const ms=(i,a)=>{const A=arrOf(a),s=A[i];let ph='';if(!s&&a==='arm')ph=`<img class="ph" src="${ICONURL[['helm_iron','chest_iron','boots_iron'][i]]}">`;if(!s&&a==='acc')ph=`<img class="ph" src="${ICONURL[ACCPH[i]]}">`;
@@ -802,7 +818,7 @@ const overlapBox=(e,x,y,w,h)=>e.x<x+w&&e.x+e.w>x&&e.y<y+h&&e.y+e.h>y;
 
 // ---------- player ----------
 function newPlayer(){return{x:world.spawn.x,y:world.spawn.y,w:.65,h:1.75,vx:0,vy:0,face:1,hp:20,maxhp:20,warm:100,food:20,kb:0,inv:0,walkT:0,onGround:false}}
-function hurtPlayer(n,why){if(P.hp<=0||P.inv>0||n<=0)return;if(!/froze/.test(why))n=Math.max(1,Math.round(n*(1-armorDef()*.04)*(SET.diff==='easy'?.6:SET.diff==='hard'?1.35:1)));if(P.gold>0){const a=Math.min(P.gold,n);P.gold-=a;n-=a}P.hp=Math.max(0,P.hp-n);P.inv=.6;P.hitT=.22;hitFlash=.35;sfx('hurt');if(SET.shake)shake=.1;
+function hurtPlayer(n,why){if(P.hp<=0||P.inv>0||n<=0)return;if(!/froze/.test(why))n=Math.max(1,Math.round(n*(1-armorDef()*.04)*(SET.diff==='easy'?.6:SET.diff==='hard'?1.35:1)*(hasAcc('titan_core')?.8:1)));if(P.gold>0){const a=Math.min(P.gold,n);P.gold-=a;n-=a}P.hp=Math.max(0,P.hp-n);P.inv=.6;P.hitT=.22;hitFlash=.35;sfx('hurt');if(SET.shake)shake=.1;
  for(let i=0;i<6;i++)spark((P.x+P.w/2)*TS,(P.y+.6)*TS,'#ff5d6c');if(P.hp<=0)die(why)}
 let shake=0,hitFlash=0;
 function die(why){stat('deaths');saveAch();mouse.l=false;toggleInv(false);
@@ -819,6 +835,7 @@ function updatePlayer(dt){
  if(p.onGround)p.dj=false;
  if(jumpQ&&ctl&&!p.onGround&&!p.wet&&!p.hook&&hasAcc('wings')&&!p.dj){p.dj=true;p.vy=-8.2;for(let i=0;i<8;i++)parts.push({x:(p.x+p.w/2)*TS,y:(p.y+p.h)*TS,vx:(Math.random()-.5)*80,vy:20,life:.4,c:'#dff4ff',s:2});sfx('place')}
  jumpQ=false;
+ if(hasAcc('wraith_veil')&&jk&&!p.onGround&&!p.wet&&!p.rope&&p.vy>1.6){p.vy=1.6;p.glide=1;if(Math.random()<.3)parts.push({x:(p.x+p.w/2)*TS+(Math.random()-.5)*10,y:(p.y+p.h)*TS,vx:(Math.random()-.5)*20,vy:15,life:.5,c:Math.random()<.5?'#8affc8':'#b88aff',s:1})}else p.glide=0;
  if(hasAcc('claws')&&!p.onGround&&!p.wet&&mv){const wx=mv>0?Math.floor(p.x+p.w+.08):Math.floor(p.x-.08);if(solidAt(wx,Math.floor(p.y+p.h*.5))){p.dj=false;if(jk)p.vy=-3.6;else p.vy=Math.min(p.vy,1.2);p.climb=true}else p.climb=false}else p.climb=false;
  if(p.hook&&p.hook.on){const dx=p.hook.x-(p.x+p.w/2),dy=p.hook.y-(p.y+.4),d=Math.hypot(dx,dy);p.hook.t+=dt;
   if(d<1.3||p.hook.t>2.5){p.hook=null;p.vy=Math.min(p.vy,-3)}else{p.vx=dx/d*15;p.vy=dy/d*15-30*dt}}
@@ -900,7 +917,7 @@ function updateWarmth(dt){
 }
 
 // ---------- mining & using ----------
-function mobAtCursor(){const m=mouseWorld();return mobs.find(o=>m.x>o.x-.25&&m.x<o.x+o.w+.25&&m.y>o.y-.3&&m.y<o.y+o.h+.2)}
+function mobAtCursor(){const m=mouseWorld();return mobs.find(o=>m.x>o.x-.25&&m.x<o.x+o.w+.25&&m.y>o.y-.3&&m.y<o.y+o.h+.2)||mobs.find(o=>o.seg&&o.seg.some(q=>Math.hypot(q.x-m.x,q.y-m.y)<.75))}
 function updateMining(dt){
  atkCd-=dt;warnCd-=dt;
  if(!mouse.l||invOpen||P.hp<=0){mining=null;return}
@@ -942,7 +959,7 @@ let drops=[];
 const ACH=[['first_hunt','First Hunt','Defeat any creature'],['hunter','Hunter','Defeat 25 creatures'],['slayer','Monster Slayer','Defeat 10 monsters'],['wolf','Pack Breaker','Defeat a frost wolf'],['yeti','Yeti Hunter','Defeat a yeti'],['golem','Golem Smasher','Defeat an ice golem'],['vulture','Sky Clearer','Defeat a vulture'],
  ['fish','Gone Fishing','Catch something with a fishing pole'],['legend_fish','Legendary Angler','Catch a Sungold Carp'],['deep100','Deep Diver','Reach 100 m deep'],['deep200','Into the Void','Reach 200 m deep'],['diamond','Shiny!','Mine a Diamond'],['emerald','Emerald Find','Mine an Emerald'],['diamond_pick','Diamond Tools','Craft a Diamond Pickaxe'],
  ['survivor','Survivor','Survive 5 days'],['veteran','Veteran','Survive 20 days'],['explorer','Explorer','Visit snow, grass, jungle and desert'],['potion','Bottoms Up','Drink a health potion'],['golden','Golden Glow','Get golden bonus hearts'],['heart','Stronger Heart','Use a Frost Heart'],['lionheart','Full of Heart','Reach 20 hearts'],
- ['pack','Pack Mule','Wear a backpack'],['friend','Not Alone','Add a friend'],['boss','Boss Slayer','Defeat a boss (coming in 4.1)'],['portal','World Traveler','Travel to a new world (coming soon)']];
+ ['pack','Pack Mule','Wear a backpack'],['friend','Not Alone','Add a friend'],['boss','Boss Slayer','Defeat any boss'],['boss_alpha','Leader of the Pack','Defeat the Alpha Wolf'],['boss_titan','Titanfall','Defeat the Glacier Titan'],['boss_wraith','Lights Out','Defeat the Aurora Wraith'],['boss_worm','Worm Food','Defeat the Frost Worm'],['boss_all','Legend of the Ice','Defeat all four bosses'],['portal','World Traveler','Travel to a new world (coming soon)']];
 let ACHS=(()=>{try{return JSON.parse(localStorage.getItem('frostbound_ach')||'{}')}catch(e){return{}}})(),STATS=(()=>{try{return JSON.parse(localStorage.getItem('frostbound_stats')||'{}')}catch(e){return{}}})();
 const saveAch=()=>{try{localStorage.setItem('frostbound_ach',JSON.stringify(ACHS));localStorage.setItem('frostbound_stats',JSON.stringify(STATS))}catch(e){}};
 function unlock(id){if(ACHS[id])return;const a=ACH.find(x=>x[0]===id);if(!a)return;ACHS[id]=Date.now();saveAch();sfx('chest');toast(`Achievement unlocked: ${a[1]}!`,'#ffd24a')}
@@ -1044,6 +1061,7 @@ function useAt(){if(P.hp<=0||invOpen)return false;
   P.potCd=performance.now()+800;removeItem(s.id,1);sfx('eat');
   if(g){P.gold=Math.min(20,(P.gold||0)+8);toast('Golden hearts! +4 bonus hearts','#ffd24a');unlock('golden')}else{const h=s.id==='potion_small'?4+Math.floor(Math.random()*5):s.id==='potion_half'?Math.ceil(P.maxhp/2):P.maxhp;P.hp=Math.min(P.maxhp,P.hp+h);toast(`Healed ${Math.round(h/2)} hearts`,'#ff8a98')}
   for(let i=0;i<10;i++)spark((P.x+P.w/2)*TS,(P.y+.6)*TS,g?'#ffd24a':'#ff5a6a');unlock('potion');return true}
+ if(BSUM[s.id])return useSummon(s.id);
  if(s.id==='frost_heart'){if(P.maxhp>=40){if(warnCd<=0){toast('You already have the most hearts (20)');warnCd=1.5}return true}removeItem('frost_heart',1);P.maxhp+=2;P.hp+=2;sfx('craft');toast(`Max health up! You now have ${P.maxhp/2} hearts`,'#ff6a8a');for(let i=0;i<14;i++)spark((P.x+P.w/2)*TS,(P.y+.5)*TS,'#ff6a8a');unlock('heart');if(P.maxhp>=40)unlock('lionheart');return true}
  if(it.food){if(P.food<19.5||P.hp<P.maxhp){P.food=Math.min(20,P.food+it.food*1.5);P.hp=Math.min(P.maxhp,P.hp+Math.ceil(it.food/3));removeItem(s.id,1);sfx('eat');for(let i=0;i<6;i++)spark((P.x+P.w/2+P.face*.4)*TS,(P.y+.4)*TS,'#f0c890');toast(`Ate ${it.name}`)}else if(warnCd<=0){toast('You are full.');warnCd=2}return true}
  if(it.coat){if(warnCd<=0){toast('Coats work automatically while in your inventory');warnCd=2}return true}
@@ -1131,23 +1149,169 @@ function updateBird(m,dt,dx,dy){m.ph+=dt;if(m.baby){m.grow-=dt;if(m.grow<=0)grow
  const ox=m.x,oy=m.y;m.x+=m.vx*dt;if(hits(m)){m.x=ox;m.dir*=-1}m.y+=m.vy*dt;if(hits(m)){m.y=oy}
  if(m.x<1||m.x>W-2)m.dir*=-1,m.x=clamp(m.x,1,W-2)}
 function hitMob(m,ov){const tool=held();const dmg=ov||(tool&&tool.tool!=='bow'&&tool.dmg?tool.dmg:2);m.hp-=dmg;m.hurt=.2;m.hpShow=3;const dir=Math.sign(m.x+m.w/2-(P.x+P.w/2))||1;
- m.vx=dir*4;m.vy=-3.5;m.kb=.2;sfx('hit');for(let i=0;i<5;i++)spark((m.x+m.w/2)*TS,(m.y+m.h/2)*TS,'#ffffff');
+ if(!MOB[m.type].boss){m.vx=dir*4;m.vy=-3.5;m.kb=.2}sfx('hit');for(let i=0;i<5;i++)spark((m.x+m.w/2)*TS,(m.y+m.h/2)*TS,'#ffffff');
  if(FOOD[m.type]||m.type==='bird')m.flee=4;else if(m.type==='bat')m.flee=.8;else{m.aggro=12;if(m.type==='wolf'){m.lt=Math.min(m.lt||1,1);mobs.forEach(o=>{if(o.type==='wolf'&&Math.abs(o.x-m.x)<14)o.aggro=12})}}
- if(m.hp<=0){mobs.splice(mobs.indexOf(m),1);for(let i=0;i<14;i++)spark((m.x+m.w/2)*TS,(m.y+m.h/2)*TS,m.type==='bird'?'#bfe8ff':'#eef0f4');
+ if(m.hp<=0){if(!mobs.includes(m))return;mobs.splice(mobs.indexOf(m),1);for(let i=0;i<14;i++)spark((m.x+m.w/2)*TS,(m.y+m.h/2)*TS,m.type==='bird'?'#bfe8ff':'#eef0f4');
   const cx=m.x+m.w/2,cy=m.y+m.h/2;for(const [id,a,b] of DROPS[m.type]){const n=a+Math.floor(Math.random()*(b-a+1));if(n)spawnDrop(id,n,cx,cy)}
   if(MOB[m.type].dmg){const r=Math.random();const pd=r<.007?'potion_gold':r<.022?'potion_full':r<.062?'potion_half':r<.16?'potion_small':null;if(pd)spawnDrop(pd,1,cx,cy)}
-  onKill(m)}}
+  onKill(m);if(MOB[m.type].boss)bossDead(m)}}
 const PREY={fox:['hen'],leopard:['ram','penguin','sheep'],wolf:['ram','sheep','pig'],yeti:['ram','penguin','hen','sheep','cow','pig','fox','monkey'],gorilla:['monkey'],vinefang:['monkey','hen'],frostbitten:['cow','pig','sheep']};
 function preyDir(m,dt){const L=PREY[m.type];if(!L)return 0;if(m.prey&&(m.prey.hp<=0||!mobs.includes(m.prey)||Math.abs(m.prey.x-m.x)>12))m.prey=null;
  if(!m.prey&&Math.random()<dt*.5)m.prey=mobs.find(o=>L.includes(o.type)&&!o.keep&&Math.abs(o.x-m.x)<9&&Math.abs(o.y-m.y)<3)||null;const q=m.prey;if(!q)return 0;
  if(overlapBox(q,m.x-.1,m.y-.1,m.w+.2,m.h+.2)&&m.cd<=0){m.cd=1.2;q.hp-=MOB[m.type].dmg||2;q.hurt=.2;q.flee=4;q.vx=Math.sign(q.x-m.x)*5;q.vy=-4;q.kb=.25;if(q.hp<=0){mobs.splice(mobs.indexOf(q),1);for(let i=0;i<8;i++)spark((q.x+q.w/2)*TS,(q.y+q.h/2)*TS,'#d84a4a');m.prey=null}}
  return Math.sign(q.x-m.x)||1}
+// ---------- bosses (4.1) ----------
+Object.assign(MOB,{alpha:{w:2.2,h:1.5,hp:130,speed:1.6,dmg:5,run:5.6,boss:1,why:'were torn apart by the Alpha Wolf'},titan:{w:2.4,h:3.6,hp:280,speed:1.1,dmg:7,boss:1,why:'were flattened by the Glacier Titan'},wraith:{w:1.6,h:2.2,hp:200,speed:3,dmg:5,boss:1,why:'were claimed by the Aurora Wraith'},worm:{w:1.4,h:1.4,hp:240,speed:6,dmg:7,boss:1,why:'were swallowed by the Frost Worm'}});
+Object.assign(DROPS,{alpha:[['alpha_fang',1,1],['pelt',3,5],['bone',2,4],['frost_heart',1,1],['potion_full',1,1]],titan:[['titan_core',1,1],['glacite',3,6],['ice',6,10],['frost_heart',1,1],['potion_full',1,1]],wraith:[['wraith_veil',1,1],['aurorite',2,3],['crystal',4,8],['frost_heart',1,1],['potion_full',1,1]],worm:[['worm_scale',10,16],['aurorite',1,2],['frost_heart',1,1],['potion_full',1,1]]});
+const BOSS={alpha:{name:'Alpha Wolf',col:'#ff7a6a'},titan:{name:'Glacier Titan',col:'#7fd8ff'},wraith:{name:'Aurora Wraith',col:'#8affc8'},worm:{name:'Frost Worm',col:'#b8c8ff'}};
+const BSUM={horn:'alpha',titan_idol:'titan',aurora_lantern:'wraith',worm_bait:'worm'};
+let bossShots=[],bossCd=300;
+const bossAlive=()=>mobs.find(m=>MOB[m.type].boss);
+function bossSpot(type){const pcx=P.x+P.w/2,pcy=P.y+P.h/2,side=()=>Math.random()<.5?-1:1;
+ if(type==='wraith')return{x:pcx+side()*10,y:Math.max(4,pcy-6)};
+ if(type==='worm')return{x:clamp(pcx+side()*6,4,W-5),y:Math.min(H-4,pcy+12)};
+ const need=type==='titan'?{w:3,h:4}:{w:3,h:2};
+ for(let k=0;k<40;k++){const x=Math.floor(clamp(pcx+side()*(type==='titan'?8+Math.random()*8:16+Math.random()*10),3,W-6));
+  const ys=type==='alpha'?[world.surf[x]-1]:Array.from({length:24},(_,i)=>Math.floor(pcy)-12+i);
+  for(const y of ys){if(y<2||y>H-3||!solidAt(x,y+1)||!solidAt(x+1,y+1))continue;let ok=true;for(let i=0;i<need.w&&ok;i++)for(let j=0;j<need.h;j++)if(solidAt(x+i,y-j)){ok=false;break}if(ok)return{x,y:y+1}}}
+ return null}
+function spawnBoss(type){if(bossAlive())return false;const s=bossSpot(type);if(!s)return false;
+ spawnMob(type,s.x,s.y);const b=mobs[mobs.length-1];b.boss=1;b.t=0;b.st='intro';b.it=1.1;b.aggro=999;b.face=Math.sign(P.x-b.x)||1;
+ if(type==='wraith'||type==='worm'){b.x=s.x-b.w/2;b.y=s.y-b.h/2}
+ if(type==='worm'){b.vx=0;b.vy=-6;b.seg=[];for(let i=0;i<16;i++)b.seg.push({x:b.x+b.w/2,y:b.y+b.h/2+(i+1)*.8})}
+ snd('roar');toast(`${BOSS[type].name} has appeared!`,BOSS[type].col);if(SET.shake)shake=.5;bossCd=240;return true}
+function bossSpawnTick(){if(bossCd>0||bossAlive()||P.hp<=0||day<2)return;const pcx=P.x+P.w/2,pcy=P.y+P.h/2,sf=world.surf[Math.floor(clamp(pcx,0,W-1))],under=pcy>sf+8,night=isNight(),r=Math.random(),dm=diffMul();
+ if(!under&&night&&bioAt(pcx)<2&&r<.006*dm)spawnBoss('alpha');
+ else if(!under&&night&&day>=4&&r<(fullMoon()?.02:.004)*dm)spawnBoss('wraith');
+ else if(pcy>205&&r<.005*dm)spawnBoss('titan');
+ else if(under&&pcy>sf+35&&r<.004*dm)spawnBoss('worm')}
+function useSummon(id){const type=BSUM[id],pcx=P.x+P.w/2,pcy=P.y+P.h/2,sf=world.surf[Math.floor(clamp(pcx,0,W-1))],under=pcy>sf+6;
+ const no=t=>{if(warnCd<=0){toast(t);warnCd=2}return true};
+ if(bossAlive())return no('A boss is already here!');
+ if(type==='alpha'&&under)return no('Blow the Howling Horn outside, on the surface');
+ if(type==='wraith'&&(under||!isNight()))return no('The Aurora Lantern only works outside at night');
+ if(type==='titan'&&pcy<sf+40)return no('The Glacier Idol only wakes deep underground');
+ if(type==='worm'&&pcy<sf+20)return no('Drop the Worm Bait underground');
+ if(!spawnBoss(type))return no('There is not enough room here');removeItem(id,1);return true}
+function bossDead(m){bossShots=[];bossCd=180;unlock('boss');unlock('boss_'+m.type);stat('bosses');if(['alpha','titan','wraith','worm'].every(t=>ACHS['boss_'+t]))unlock('boss_all');
+ toast(`You defeated the ${BOSS[m.type].name}!`,'#ffd24a');sfx('chest');if(SET.shake)shake=.4;
+ if(m.seg)for(const s of m.seg)for(let i=0;i<4;i++)spark(s.x*TS,s.y*TS,'#cfe0ff')}
+function bossShoot(x,y,vx,vy,o){bossShots.push(Object.assign({x,y,vx,vy,g:0,dmg:4,life:4,c:'#8affc8',r:3,why:'were struck down by a boss'},o))}
+function bossContact(m,dmg,why){if(overlapBox(P,m.x,m.y,m.w,m.h)&&m.cd<=0){m.cd=1;hurtPlayer(dmg,why);if(P.hp>0){P.vx=(Math.sign(P.x-m.x)||1)*5;P.vy=Math.min(P.vy,-4);P.kb=.18}}}
+function bossTick(dt){if(bossCd>0)bossCd-=dt;
+ for(let i=bossShots.length-1;i>=0;i--){const s=bossShots[i];s.life-=dt;s.vy+=s.g*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;let dead=s.life<=0;
+  if(!dead&&solidAt(Math.floor(s.x),Math.floor(s.y))){dead=true;for(let k=0;k<5;k++)spark(s.x*TS,s.y*TS,s.c)}
+  if(!dead&&s.x>P.x-.1&&s.x<P.x+P.w+.1&&s.y>P.y-.1&&s.y<P.y+P.h+.1){dead=true;hurtPlayer(s.dmg,s.why);for(let k=0;k<6;k++)spark(s.x*TS,s.y*TS,s.c)}
+  if(dead)bossShots.splice(i,1)}}
+function bossAI(m,dt,dx,dy,dist){const D=MOB[m.type],mad=m.hp<m.max/2;m.t+=dt;
+ if(dist>55&&m.st!=='intro'){mobs.splice(mobs.indexOf(m),1);toast(`The ${BOSS[m.type].name} lost track of you`,'#c8d8ff');bossCd=120;return}
+ if(m.type==='wraith'&&!isNight()&&m.st!=='fade'){m.st='fade';m.ft=1.5;toast('The Aurora Wraith fades with the dawn','#c8d8ff')}
+ if(m.st==='intro'){m.it-=dt;if(m.type!=='wraith'&&m.type!=='worm'){m.vx=0;physics(m,dt)}if(m.it<=0)m.st='go';if(m.type!=='worm')return}
+ if(m.type==='alpha')alphaAI(m,dt,dx,dy,dist,mad);else if(m.type==='titan')titanAI(m,dt,dx,dy,dist,mad);else if(m.type==='wraith')wraithAI(m,dt,dx,dy,dist,mad);else wormAI(m,dt,dx,dy,dist,mad)}
+function alphaAI(m,dt,dx,dy,dist,mad){const D=MOB.alpha;let tv=0;m.hc=(m.hc==null?9:m.hc)-dt;
+ if(m.st==='howl'){m.ht-=dt;if(m.ht<=0){m.st='go';const n=mobs.filter(o=>o.type==='wolf').length;for(let k=0;k<Math.min(2,4-n);k++){const x=Math.floor(m.x+(k?-2:3));let y=Math.floor(m.y+m.h);if(!solidAt(x,y-1)&&!solidAt(x,y-2)){spawnMob('wolf',x,y);const w=mobs[mobs.length-1];w.aggro=30}}}}
+ else if(m.st==='crouch'){m.cr-=dt;m.face=Math.sign(dx)||m.face;if(m.cr<=0&&m.onGround){m.vy=-7.5;m.vx=clamp(dx*2.4,-12,12);m.kb=.55;m.st='lunge';snd('growl',m)}}
+ else if(m.st==='lunge'){if(m.onGround&&m.kb<=0){m.st='rest';m.rt=mad?.4:.8}}
+ else if(m.st==='rest'){m.rt-=dt;tv=-Math.sign(dx)*2;if(m.rt<=0)m.st='go'}
+ else{tv=Math.sign(dx)*(mad?D.run*1.2:D.run);if(Math.abs(dx)<2.2)tv=0;
+  if(m.hc<=0&&m.onGround){m.hc=mad?10:15;m.st='howl';m.ht=1.2;tv=0;snd('howl',m);toast('The Alpha Wolf calls its pack!','#ff8a8a')}
+  else if(dist<6.5&&m.onGround&&Math.abs(dy)<2.5&&m.cd<=0){m.st='crouch';m.cr=mad?.35:.55}}
+ if(m.st==='howl'||m.st==='crouch')tv=0;
+ if(m.kb>0)m.kb-=dt;else m.vx+=(tv-m.vx)*Math.min(1,dt*6);if(m.st!=='crouch'&&Math.abs(m.vx)>.3)m.face=Math.sign(m.vx);
+ bossContact(m,D.dmg,D.why);physics(m,dt);if(m.hitWall&&m.onGround&&m.kb<=0)m.vy=-10.5;if(m.onGround&&Math.abs(m.vx)>.2)m.walkT+=dt}
+function titanAI(m,dt,dx,dy,dist,mad){const D=MOB.titan;let tv=0;m.sc=(m.sc==null?3:m.sc)-dt;m.tc=(m.tc==null?2:m.tc)-dt;
+ if(m.st==='wind'){m.wt-=dt;if(m.wt<=0){m.st='air';m.vy=-11;m.vx=clamp(dx*1.1,-6,6);m.kb=.3;m.air=1}}
+ else if(m.st==='air'){if(m.onGround&&m.kb<=0){m.st='go';m.sc=mad?3.5:5.5;snd('roar',m);shake=SET.shake?.45:0;
+   for(let k=0;k<24;k++)parts.push({x:(m.x+m.w/2)*TS+(Math.random()-.5)*60,y:(m.y+m.h)*TS,vx:(Math.random()-.5)*160,vy:-40-Math.random()*90,life:.7,c:Math.random()<.5?'#bfe9ff':'#e8f8ff',s:2});
+   if(P.onGround&&Math.abs(dx)<7.5&&Math.abs(dy)<3.5){hurtPlayer(6,'were crushed by the Glacier Titan\'s slam');if(P.hp>0){P.vy=-7;P.vx=Math.sign(dx)*5;P.kb=.25}}
+   if(mad)for(let k=-2;k<=2;k++)if(k)bossShoot(m.x+m.w/2,m.y+m.h-.5,k*2.6,-8,{g:20,c:'#bfe9ff',dmg:3,r:3,why:'were pierced by ice shards'})}}
+ else{tv=Math.sign(dx)*(mad?1.6:D.speed);if(Math.abs(dx)<1.5)tv=0;
+  if(m.sc<=0&&m.onGround&&dist<14){m.st='wind';m.wt=.8;tv=0}
+  else if(mad&&m.tc<=0&&dist<16){m.tc=3.2;const sx=m.x+m.w/2,sy=m.y+.6,t=.9;bossShoot(sx,sy,(pcxOf()-sx)/t,(P.y+P.h/2-sy)/t-10*t,{g:20,c:'#bfe9ff',dmg:4,r:4,why:'were hit by a thrown glacier'})}}
+ if(m.st==='wind')tv=0;
+ if(m.kb>0)m.kb-=dt;else m.vx+=(tv-m.vx)*Math.min(1,dt*4);if(Math.abs(dx)>.5)m.face=Math.sign(dx);
+ bossContact(m,D.dmg,D.why);physics(m,dt);if(m.hitWall&&m.st==='go'){wormSafe=wormSafe||WORMSAFE();const fx=m.face>0?Math.floor(m.x+m.w+.1):Math.floor(m.x-.1);let br=0;for(let y=Math.floor(m.y);y<=Math.floor(m.y+m.h-.05);y++){const id=tileAt(fx,y);if(id!==T.AIR&&BP[id].solid&&!wormSafe.has(id)){setTile(fx,y,T.AIR);debris(fx,y,id,4);br=1}}if(br){sfx('break');if(SET.shake)shake=Math.max(shake,.1)}}if(m.onGround&&Math.abs(m.vx)>.2)m.walkT+=dt}
+const pcxOf=()=>P.x+P.w/2;
+function wraithAI(m,dt,dx,dy,dist,mad){const D=MOB.wraith;m.fc=(m.fc==null?2:m.fc)-dt;m.dc=(m.dc==null?7:m.dc)-dt;m.ph=(m.ph||0)+dt;
+ if(m.st==='fade'){m.ft-=dt;m.vy=-2;m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.ft<=0){mobs.splice(mobs.indexOf(m),1);bossCd=120}return}
+ const cx=m.x+m.w/2,cy=m.y+m.h/2;
+ if(m.st==='dash'){m.dt2-=dt;if(m.dt2<=0){m.st='go'}}
+ else{if(m.side==null||Math.random()<dt*.15)m.side=Math.random()<.5?-1:1;
+  const tx=pcxOf()+m.side*4.5+Math.cos(m.ph*.8)*1.5,ty=P.y-2.2+Math.sin(m.ph*1.6)*1.2,ax=tx-cx,ay=ty-cy;
+  m.vx+=(clamp(ax*1.6,-5,5)-m.vx)*Math.min(1,dt*2.5);m.vy+=(clamp(ay*1.6,-5,5)-m.vy)*Math.min(1,dt*2.5);
+  if(m.fc<=0&&dist<16){m.fc=mad?1.5:2.3;const a=Math.atan2(P.y+P.h/2-cy,pcxOf()-cx),sp=7.5;for(const o of (mad?[-.22,0,.22]:[0]))bossShoot(cx,cy,Math.cos(a+o)*sp,Math.sin(a+o)*sp,{c:mad?'#d08aff':'#8affc8',dmg:4,why:'were struck by aurora light'});sfx('place')}
+  if(m.dc<=0&&dist<12){m.dc=mad?5:8;m.st='dash';m.dt2=.6;const l=dist||1;m.vx=dx/l*14;m.vy=dy/l*14}}
+ m.x+=m.vx*dt;m.y+=m.vy*dt;m.y=clamp(m.y,1,H-4);m.face=Math.sign(dx)||m.face;
+ if(Math.random()<dt*20)parts.push({x:(cx-m.face*.4)*TS+(Math.random()-.5)*12,y:(m.y+m.h)*TS-4,vx:(Math.random()-.5)*20,vy:10,life:.8,c:Math.random()<.5?'#8affc8':'#b88aff',s:2});
+ bossContact(m,D.dmg,D.why)}
+const WORMSAFE=()=>new Set([T.BED,T.HEARTC,T.BOX,T.CHEST,T.FURN,T.TABLE,T.BEDT,T.DOORC,T.DOORO].filter(v=>v!=null));let wormSafe=null;
+function wormAI(m,dt,dx,dy,dist,mad){const D=MOB.worm;wormSafe=wormSafe||WORMSAFE();const cx=m.x+m.w/2,cy=m.y+m.h/2,inG=cy>world.surf[Math.floor(clamp(cx,0,W-1))]+.5||solidAt(Math.floor(cx),Math.floor(cy)),sp=mad?7.6:D.speed;
+ if(inG||m.st==='intro'){const l=dist||1,tx=dx/l*sp,ty=(dy+(m.st==='intro'?-6:0))/l*sp;m.vx+=(tx-m.vx)*Math.min(1,dt*1.6);m.vy+=(ty-m.vy)*Math.min(1,dt*1.6);const v=Math.hypot(m.vx,m.vy)||1;m.vx=m.vx/v*sp;m.vy=m.vy/v*sp}
+ else{m.vy+=16*dt;m.vx*=1-dt*.3}
+ m.x+=m.vx*dt;m.y+=m.vy*dt;m.x=clamp(m.x,2,W-4);if(m.y>H-4){m.y=H-4;m.vy=-Math.abs(m.vy)}if(m.y<1){m.y=1;m.vy=Math.abs(m.vy)}
+ const hx=m.x+m.w/2,hy=m.y+m.h/2;let broke=0;for(let x=Math.floor(hx-1);x<=Math.floor(hx+1);x++)for(let y=Math.floor(hy-1);y<=Math.floor(hy+1);y++){if(Math.hypot(x+.5-hx,y+.5-hy)>1.3)continue;const id=tileAt(x,y);if(id!==T.AIR&&BP[id]&&BP[id].solid&&!wormSafe.has(id)&&y<H-2){setTile(x,y,T.AIR);broke++;if(Math.random()<.25)debris(x,y,id,3)}}
+ if(broke&&Math.random()<dt*6&&SET.shake)shake=Math.max(shake,.08);
+ let px=hx,py=hy;for(const s of m.seg){const ddx=s.x-px,ddy=s.y-py,l=Math.hypot(ddx,ddy)||1;if(l>.8){s.x=px+ddx/l*.8;s.y=py+ddy/l*.8}px=s.x;py=s.y}
+ m.face=m.vx>=0?1:-1;m.ang=Math.atan2(m.vy,m.vx);
+ bossContact(m,D.dmg,D.why);if(m.cd<=0)for(let i=0;i<m.seg.length;i+=2){const s=m.seg[i];if(Math.abs(s.x-pcxOf())<.9&&Math.abs(s.y-(P.y+P.h/2))<1.3){m.cd=1;hurtPlayer(3,D.why);break}}}
+// ----- boss drawing -----
+function drawBoss(m){const t=m.t||0,hurt=m.hurt>0,mad=m.hp<m.max/2;
+ if(m.type==='worm'){drawWorm(m,hurt,mad);return}
+ ctx.save();ctx.translate(Math.round((m.x+m.w/2)*TS),Math.round((m.y+m.h)*TS));ctx.scale(m.face,1);
+ const R=(c,x,y,w,h)=>{ctx.fillStyle=hurt?'#ff8a8a':c;ctx.fillRect(x,y,w,h)};const lg=m.onGround&&Math.abs(m.vx)>.2?Math.sin(m.walkT*12)*2:0;
+ if(m.type==='alpha'){const hw=m.st==='howl';if(m.st==='crouch')ctx.translate(0,3);ctx.scale(1.75,1.75);const eye=mad?'#ff2a2a':'#ffb03a';
+  const tw=Math.sin(t*3)*1;R('#2e3646',-13,-12,4,3);R('#2e3646',-16,-14+tw,4,3);R('#3a4456',-18,-16+tw,4,3);R('#566278',-19,-17+tw,3,2);
+  R('#1a1f2a',-7+lg,-5,2,5);R('#1a1f2a',-4-lg,-5,2,5);R('#1a1f2a',2+lg,-5,2,5);R('#1a1f2a',5-lg,-5,2,5);R('#0e1118',-8+lg,-1,3,1);R('#0e1118',4-lg,-1,3,1);
+  R('#2e3646',-10,-12,15,7);R('#3a4456',-10,-12,13,2);R('#232a36',-10,-6,15,1);
+  for(const x of [-9,-6,-3,0]){R('#566278',x,-14,2,2);R('#7a88a0',x+1,-15,1,1)}
+  R('#c4cfdc',1,-14,5,2);R('#dfe7f1',1,-12,6,3);R('#dfe7f1',2,-9,5,2);R('#c4cfdc',3,-7,3,2);R('#f4f8fc',2,-13,3,1);
+  ctx.save();if(hw){ctx.translate(6,-12);ctx.rotate(-.6);ctx.translate(-6,12)}
+  R('#2e3646',5,-17,7,7);R('#3a4456',5,-17,6,1);R('#2e3646',11,-14,4,3);R('#232a36',11,-11,4,1);R('#0e1118',15,-14,1,1);
+  R('#2e3646',5,-20,2,3);R('#2e3646',9,-20,2,3);R('#c87a8a',6,-19,1,1);R('#c87a8a',10,-19,1,1);
+  R('#0e1118',9,-15,3,2);R(eye,10,-15,2,1);R('#8a2a2a',9,-17,1,1);R('#8a2a2a',10,-16,1,1);R('#8a2a2a',11,-13,1,1);
+  R('#f4f8fc',12,-11,1,2);R('#f4f8fc',14,-11,1,1);if(hw)R('#5a1a20',12,-11,3,1);
+  ctx.restore();if(mad&&Math.random()<.3)parts.push({x:(m.x+m.w/2+m.face*.9)*TS,y:(m.y+.2)*TS,vx:(Math.random()-.5)*10,vy:-20,life:.4,c:'#ff4a3a',s:1})}
+ else if(m.type==='titan'){const up=m.st==='wind'?-10:0;ctx.scale(1.5,1.5);
+  R('#3f7fa8',-8+lg,-11,6,11);R('#3f7fa8',2-lg,-11,6,11);R('#2a5a80',-8+lg,-2,6,2);R('#2a5a80',2-lg,-2,6,2);
+  R('#7fc4e8',-11,-31,22,21);R('#bfe9ff',-11,-31,22,2);R('#4f94c0',-11,-13,22,3);R('#a8dcf4',-9,-28,6,8);
+  const core=mad?'#ff6a3a':'#3fe0ff',pulse=.6+.4*Math.sin(t*6);ctx.globalAlpha=pulse;R(core,-3,-24,6,6);ctx.globalAlpha=1;R('#e8fbff',-1,-22,2,2);
+  R('#7fc4e8',-16,-30+up,5,18);R('#7fc4e8',11,-30+up,5,18);R('#4f94c0',-17,-15+up,7,5);R('#4f94c0',10,-15+up,7,5);
+  for(const [x,h] of [[-12,6],[-9,9],[7,8],[10,5]]){R('#d8f6ff',x,-31-h,2,h);R('#ffffff',x,-31-h,1,2)}
+  R('#7fc4e8',-5,-39,11,9);R('#bfe9ff',-5,-39,11,1);R('#163a5a',-1,-36,7,3);R(mad?'#ff6a3a':'#3fe0ff',0,-35,2,1);R(mad?'#ff6a3a':'#3fe0ff',3,-35,2,1);R('#d8f6ff',-4,-42,2,3);R('#d8f6ff',4,-42,2,3)}
+ else if(m.type==='wraith'){const f=m.st==='fade'?clamp(m.ft/1.5,0,1):1,bob=Math.sin(t*3)*1.5;ctx.globalAlpha=.88*f;ctx.translate(0,bob);
+  const g=ctx.createLinearGradient(0,-36,0,0);g.addColorStop(0,'#3a2a6a');g.addColorStop(.45,'#3fbf9a');g.addColorStop(1,'rgba(138,255,200,0)');
+  ctx.fillStyle=hurt?'#ff8a8a':g;ctx.beginPath();ctx.moveTo(-6,-34);ctx.quadraticCurveTo(0,-40,6,-34);ctx.lineTo(10,-10);
+  for(let i=0;i<=6;i++){const x=10-i*20/6,y=-4+Math.sin(t*6+i*1.3)*3+(i%2?3:0);ctx.lineTo(x,y)}ctx.lineTo(-6,-34);ctx.fill();
+  ctx.fillStyle='#120c24';ctx.beginPath();ctx.ellipse(1,-28,4.5,5.5,0,0,7);ctx.fill();
+  const ec=mad?'#ff8aff':'#aaffe8';ctx.fillStyle=ec;ctx.fillRect(0,-29,2,1.5);ctx.fillRect(3.5,-29,2,1.5);
+  ctx.strokeStyle=hurt?'#ff8a8a':'#b88aff';ctx.lineWidth=1.5;for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(s*5,-24);ctx.quadraticCurveTo(s*12,-20+Math.sin(t*4+s)*3,s*13+3,-14+Math.sin(t*5)*2);ctx.stroke()}
+  ctx.fillStyle='#e8fff6';for(const s of [-1,1]){ctx.fillRect(s*13+2,-15+Math.sin(t*5)*2,2,2)}
+  for(let i=0;i<3;i++){ctx.strokeStyle=['#8affc8','#6ad8ff','#c08aff'][i];ctx.globalAlpha=.5*f;ctx.beginPath();ctx.moveTo(-4,-12+i*3);ctx.quadraticCurveTo(-14,-8+i*3+Math.sin(t*3+i)*4,-24,-12+i*4+Math.sin(t*2+i)*5);ctx.stroke()}}
+ ctx.restore()}
+function drawWorm(m,hurt,mad){const segs=m.seg,n=segs.length,t=m.t||0;
+ for(let i=n-1;i>=0;i--){const s=segs[i],p=i?segs[i-1]:{x:m.x+m.w/2,y:m.y+m.h/2},a=Math.atan2(p.y-s.y,p.x-s.x),r=(9-i*.32)*(i===n-1?.7:1);
+  ctx.save();ctx.translate(s.x*TS,s.y*TS);ctx.rotate(a);
+  ctx.fillStyle=hurt?'#ff8a8a':i%2?'#7f93c4':'#8ea4d6';ctx.beginPath();ctx.ellipse(0,0,r,r*.95,0,0,7);ctx.fill();ctx.fillStyle=hurt?'#ff9a9a':'#b8c8f0';ctx.beginPath();ctx.ellipse(0,-r*.35,r*.7,r*.35,0,0,7);ctx.fill();
+  ctx.fillStyle=hurt?'#ff6a6a':'#4a5a88';ctx.fillRect(-r*.9,-1,1.5,2);ctx.fillRect(r*.55,-r*.6,1.5,r*1.2);
+  ctx.fillStyle='#e8f2ff';ctx.beginPath();ctx.moveTo(-2,-r+1);ctx.lineTo(0,-r-4);ctx.lineTo(2,-r+1);ctx.fill();ctx.beginPath();ctx.moveTo(-2,r-1);ctx.lineTo(0,r+3);ctx.lineTo(2,r-1);ctx.fill();ctx.restore()}
+ const hx=(m.x+m.w/2)*TS,hy=(m.y+m.h/2)*TS,a=m.ang||0,bite=Math.abs(Math.sin(t*8))*.5;
+ ctx.save();ctx.translate(hx,hy);ctx.rotate(a);
+ ctx.fillStyle=hurt?'#ff8a8a':'#9fb4e8';ctx.beginPath();ctx.ellipse(0,0,12,11,0,0,7);ctx.fill();ctx.fillStyle='#c8d6ff';ctx.beginPath();ctx.ellipse(-2,-5,8,3,0,0,7);ctx.fill();
+ ctx.fillStyle='#e8f2ff';for(const s of [-1,1]){ctx.save();ctx.translate(9,s*5);ctx.rotate(s*(.3+bite));ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(10,s*-1);ctx.lineTo(7,s*3);ctx.closePath();ctx.fill();ctx.restore()}
+ ctx.fillStyle='#1a1430';ctx.beginPath();ctx.ellipse(10,0,3,4,0,0,7);ctx.fill();
+ ctx.fillStyle=mad?'#ff5a3a':'#7ff0ff';ctx.fillRect(3,-7,3,2);ctx.fillRect(3,5,3,2);ctx.restore()}
+function drawBossShots(){for(const s of bossShots){ctx.globalAlpha=.35;ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(s.x*TS,s.y*TS,s.r*2,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(s.x*TS,s.y*TS,s.r*.6,0,7);ctx.fill();ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(s.x*TS,s.y*TS,s.r,0,7);ctx.fill()}}
+function drawBossBar(){const b=bossAlive();if(!b)return;const w=clamp(VW-480,160,420),x=(VW-w)/2,y=16,B=BOSS[b.type];
+ ctx.textAlign='center';ctx.font='600 17px Fredoka,sans-serif';ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillText(B.name,VW/2+1,y+1);ctx.fillStyle='#fff';ctx.fillText(B.name,VW/2,y);
+ ctx.fillStyle='rgba(8,12,28,.75)';ctx.fillRect(x-2,y+22,w+4,14);ctx.fillStyle='#3a1420';ctx.fillRect(x,y+24,w,10);
+ const f=clamp(b.hp/b.max,0,1);ctx.fillStyle=b.hp<b.max/2?'#ff4a5a':B.col;ctx.fillRect(x,y+24,w*f,10);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x,y+24,w*f,3);ctx.textAlign='left'}
 function updateMobs(dt){
- const pcx=P.x+P.w/2,pcy=P.y+P.h/2,night=isNight();cactusHurt();fishTick(dt);updateDrops(dt);achTick(dt);
+ const pcx=P.x+P.w/2,pcy=P.y+P.h/2,night=isNight();cactusHurt();fishTick(dt);updateDrops(dt);achTick(dt);bossTick(dt);
  for(let i=mobs.length-1;i>=0;i--){const m=mobs[i],mcx=m.x+m.w/2,dx=pcx-mcx,dy=pcy-(m.y+m.h/2),dist=Math.hypot(dx,dy);
   if((Math.abs(dx)>75&&!m.keep)||((m.type==='wolf'||m.type==='frostbitten')&&!night&&dist>18)||(SURFP[m.type]&&!m.keep&&m.y>world.surf[Math.floor(clamp(mcx,0,W-1))]+8&&dist>14)){mobs.splice(i,1);continue}
   if(m.keep&&Math.abs(dx)>60)continue;
   m.hurt-=dt;m.hpShow-=dt;m.cd-=dt;m.pcd-=dt;m.aggro-=dt;
+  if(MOB[m.type].boss){bossAI(m,dt,dx,dy,dist);continue}
   const under=m.y>world.surf[Math.floor(clamp(mcx,0,W-1))]+6;
   let speed=MOB[m.type].speed,dir=m.dir;
   if(m.type==='vulture'){updateVulture(m,dt,dx,dy,dist);continue}
@@ -1172,7 +1336,7 @@ function updateMobs(dt){
   if(m.onGround&&Math.abs(m.vx)>.2)m.walkT+=dt;
   if(m.y>H)mobs.splice(i,1);
  }
- spawnT-=dt;if(spawnT>0)return;spawnT=1.6;if(mobs.filter(m=>!m.keep&&m.type!=='bat').length>=12)return;
+ spawnT-=dt;if(spawnT>0)return;spawnT=1.6;bossSpawnTick();if(mobs.filter(m=>!m.keep&&m.type!=='bat').length>=12)return;
  const cnt=t=>mobs.filter(m=>m.type===t).length,rams=mobs.filter(m=>m.type==='ram').length,leos=mobs.filter(m=>m.type==='leopard'),wolves=mobs.filter(m=>m.type==='wolf').length,birds=mobs.filter(m=>m.type==='bird').length;
  const surfLeo=leos.filter(m=>m.y<world.surf[Math.floor(clamp(m.x,0,W-1))]+6).length,caveLeo=leos.length-surfLeo;
  const side=()=>(Math.random()<.5?-1:1)*(24+Math.random()*20);
@@ -1427,7 +1591,7 @@ function drawPlayer(){const p=P;
 function drawNameTag(){const nm=(SET.name||'').trim();if(!nm||!P)return;const x=(P.x+P.w/2)*TS,y=P.y*TS-(armor[0]?11:7);
  ctx.font='600 7px Fredoka,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';const w=ctx.measureText(nm).width+6;
  ctx.fillStyle='rgba(8,14,32,.55)';ctx.fillRect(Math.round(x-w/2),Math.round(y-9),Math.round(w),9);ctx.fillStyle='#ffffff';ctx.fillText(nm,x,y-.5);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
-function drawMob(m){ctx.save();ctx.translate(Math.round((m.x+m.w/2)*TS),Math.round((m.y+m.h)*TS));ctx.scale(m.face*(m.baby?.6:1),m.baby?.6:1);
+function drawMob(m){if(MOB[m.type].boss){drawBoss(m);return}ctx.save();ctx.translate(Math.round((m.x+m.w/2)*TS),Math.round((m.y+m.h)*TS));ctx.scale(m.face*(m.baby?.6:1),m.baby?.6:1);
  const hurt=m.hurt>0,R=(c,x,y,w,h)=>{ctx.fillStyle=hurt?'#ff7a7a':c;ctx.fillRect(x,y,w,h)};const lg=m.onGround&&Math.abs(m.vx)>.2?Math.sin(m.walkT*14)*1.5:0;
  if(m.type==='ram'){R('#4a4a52',-7+lg,-4,2,4);R('#4a4a52',-3-lg,-4,2,4);R('#4a4a52',2+lg,-4,2,4);R('#4a4a52',5-lg,-4,2,4);
   if(m.shorn>0){R('#d8cfc4',-8,-10,14,6);R('#e8e0d6',-8,-10,14,2)}else{R('#e9eaee',-9,-11,16,7);R('#f6f6f4',-8,-13,14,9);R('#dcdfe6',-6,-11,2,2);R('#dcdfe6',0,-9,2,2);R('#dcdfe6',-3,-7,2,1)}
@@ -1502,7 +1666,7 @@ function render(dt){
  drawFishes(dt,x0,x1,y0,y1);
  if(mining){const st=Math.min(4,Math.floor(mining.p*5));ctx.fillStyle='rgba(10,10,20,.75)';for(const [a,b] of CRACK[st])ctx.fillRect(mining.tx*TS+a,mining.ty*TS+b,1,1)}
  drawDrops();
- for(const m of mobs)drawMob(m);
+ for(const m of mobs)drawMob(m);drawBossShots();
  if(P.draw>0){const m=mouseWorld(),sx=P.x+P.w/2,sy=P.y+.55,a=Math.atan2(m.y-sy,m.x-sx),sp=7+15*bowPower();let x=sx,y=sy,vx=Math.cos(a)*sp,vy=Math.sin(a)*sp;ctx.fillStyle='rgba(255,255,255,.55)';
   for(let i=0;i<40;i++){vy+=20*.03;x+=vx*.03;y+=vy*.03;if(solidAt(Math.floor(x),Math.floor(y)))break;if(i%2)ctx.fillRect(x*TS-.5,y*TS-.5,1.5,1.5)}
   ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect((P.x+P.w/2)*TS-8,(P.y)*TS-8,16,3);ctx.fillStyle=bowPower()>=1?'#ffd66b':'#9cc7ff';ctx.fillRect((P.x+P.w/2)*TS-8,(P.y)*TS-8,16*bowPower(),3)}
@@ -1550,7 +1714,7 @@ function drawArmorIcon(x,y,f){const C=f>=1?['#cfd5dc','#f4f6f8','#7d8590']:f>0?[
  ctx.fillStyle='#14181f';ctx.fillRect(x-1,y-1,17,15);ctx.fillStyle=C[0];ctx.fillRect(x,y,15,13);ctx.fillStyle=C[1];ctx.fillRect(x+2,y+1,4,5);ctx.fillStyle=C[2];ctx.fillRect(x,y+10,15,3);ctx.fillStyle='#14181f';ctx.fillRect(x+5,y,5,3);
  if(f>0&&f<1){ctx.fillStyle='#3a4252';ctx.fillRect(x+8,y,7,13)}}
 function drawHUD(dl){
- ctx.font='600 16px Fredoka,sans-serif';ctx.textBaseline='top';
+ ctx.font='600 16px Fredoka,sans-serif';ctx.textBaseline='top';drawBossBar();ctx.font='600 16px Fredoka,sans-serif';
  const nH=Math.ceil(P.maxhp/2),nG=Math.ceil((P.gold||0)/2),rows=Math.ceil((nH+nG)/10);for(let i=0;i<nH;i++)drawHeart(16+(i%10)*19,14+Math.floor(i/10)*19,clamp(P.hp/2-i,0,1));for(let k=0;k<nG;k++){const i=nH+k;drawHeart(16+(i%10)*19,14+Math.floor(i/10)*19,clamp(P.gold/2-k,0,1),1)}
  let ry=14+rows*19+2;const ad=armorDef();if(ad){for(let i=0;i<10;i++)drawArmorIcon(16+i*19,ry,clamp(ad/2-i,0,1));ry+=20}
  for(let i=0;i<10;i++)drawFood(16+i*19,ry,clamp(P.food/2-i,0,1));const by=ry+22;
@@ -1596,12 +1760,12 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;frame++;
 // ---------- save / start ----------
 function b64(arr){let s='';for(let i=0;i<arr.length;i+=0x8000)s+=String.fromCharCode.apply(null,arr.subarray(i,i+0x8000));return btoa(s)}
 function unb64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function save(){if(!world)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,ver:world.ver||1,seed:world.seed,t:b64(world.t),seen:b64(world.seen),wl:b64(world.wl),boxes:world.boxes,crops:world.crops,nests:world.nests,bed:world.bed,armor,acc,furn:world.furn,pets:mobs.filter(m=>m.keep).map(m=>({type:m.type,x:m.x,y:m.y,baby:m.baby,grow:m.grow,shorn:m.shorn})),inv,got,goalIdx,time,day,meta:{name:SET.name||'',at:Date.now()},p:{x:P.x,y:P.y,hp:Math.max(1,P.hp),warm:P.warm,food:P.food,maxhp:P.maxhp,gold:P.gold||0},drops:drops.slice(-120).map(d=>({id:d.id,n:d.n,x:d.x,y:d.y})),hc:world.hc||0}))}catch(e){}}
+function save(){if(!world)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,ver:world.ver||1,seed:world.seed,t:b64(world.t),seen:b64(world.seen),wl:b64(world.wl),boxes:world.boxes,crops:world.crops,nests:world.nests,bed:world.bed,armor,acc,furn:world.furn,pets:mobs.filter(m=>m.keep).map(m=>({type:m.type,x:m.x,y:m.y,baby:m.baby,grow:m.grow,shorn:m.shorn})),inv,got,goalIdx,time,day,meta:{name:SET.name||'',at:Date.now()},p:{x:P.x,y:P.y,hp:Math.max(1,P.hp),warm:P.warm,food:P.food,maxhp:P.maxhp,gold:P.gold||0},drops:drops.slice(-120).map(d=>({id:d.id,n:d.n,x:d.x,y:d.y})),hc:world.hc||0,ps:1}))}catch(e){}}
 addEventListener('beforeunload',()=>{if(gameOn)save()});
 function startGame(data){
- if(data){world=genWorld(data.seed,data.ver||1);world.t=unb64(data.t);if(data.seen)world.seen=unb64(data.seen);if(data.wl)world.wl=unb64(data.wl);world.boxes=data.boxes||{};world.crops=data.crops||[];world.nests=data.nests||{};world.bed=data.bed||null;inv=data.inv;while(inv.length<54)inv.push(null);got=data.got||{};goalIdx=data.goalIdx||0;time=data.time;day=data.day;P=newPlayer();Object.assign(P,data.p)}
+ if(data){world=genWorld(data.seed,data.ver||1);world.t=unb64(data.t);if(data.seen)world.seen=unb64(data.seen);if(data.wl)world.wl=unb64(data.wl);if(!data.ps)sealPonds(world.t,world.wl);world.boxes=data.boxes||{};world.crops=data.crops||[];world.nests=data.nests||{};world.bed=data.bed||null;inv=data.inv;while(inv.length<54)inv.push(null);got=data.got||{};goalIdx=data.goalIdx||0;time=data.time;day=data.day;P=newPlayer();Object.assign(P,data.p)}
  else{world=genWorld((Math.random()*2**31)|0,2);inv=Array(54).fill(null);got={};goalIdx=0;time=.04;day=1;P=newPlayer()}
- drops=(data&&data.drops||[]).map(d=>({...d,vx:0,vy:0,t:1,ph:Math.random()*6}));world.hc=(data&&data.hc)||0;if(!world.hc)placeHearts();mobs=[];parts=[];arrows=[];armor=(data&&data.armor)||[null,null,null];acc=(data&&data.acc)||[null,null,null];world.furn=(data&&data.furn)||world.furn||{};lastPhase='';
+ drops=(data&&data.drops||[]).map(d=>({...d,vx:0,vy:0,t:1,ph:Math.random()*6}));world.hc=(data&&data.hc)||0;if(!world.hc)placeHearts();mobs=[];bossShots=[];bossCd=300;parts=[];arrows=[];armor=(data&&data.armor)||[null,null,null];acc=(data&&data.acc)||[null,null,null];world.furn=(data&&data.furn)||world.furn||{};lastPhase='';
  if(data&&data.pets)for(const p of data.pets){spawnMob(p.type,Math.floor(p.x),Math.floor(p.y)+1);const m=mobs[mobs.length-1];m.x=p.x;m.y=p.y;m.keep=true;m.shorn=p.shorn||0;if(p.baby)makeBaby(m,p.grow)}camX=P.x-VW/S/TS/2;camY=P.y-VH/S/TS/2;lightDirty=true;
  document.getElementById('title').classList.add('hidden');
  gameOn=true;paused=false;checkGoals();CYCLE=SET.daylen==='long'?900:480;document.getElementById('gear').classList.remove('hidden');applyMode();document.getElementById('goal').classList.toggle('hidden',!SET.goal);try{ac()}catch(e){}
@@ -1659,8 +1823,8 @@ joy.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changed
 const joyEnd=e=>{for(const t of e.changedTouches)if(t.identifier===joyId){joyId=null;keys.KeyA=keys.KeyD=keys.KeyS=keys.Run=false;touchJump=tJumpHeld;knob.style.left=knob.style.top='45px'}};
 joy.addEventListener('touchend',joyEnd);joy.addEventListener('touchcancel',joyEnd);
 let hitHeld=false;
-function aimHit(){const cx=P.x+P.w/2,cy=P.y+P.h/2;let best=null,bd=4.2;for(const m of mobs){const d=Math.hypot(m.x+m.w/2-cx,m.y+m.h/2-cy)-(Math.sign(m.x+m.w/2-cx)===P.face?.5:0);if(d<bd){bd=d;best=m}}
- let wx,wy;if(best){wx=best.x+best.w/2;wy=best.y+best.h/2}else{const fx=Math.floor(cx+P.face*.9),ys=[Math.floor(P.y+.5),Math.floor(P.y+P.h-.2),Math.floor(P.y+P.h+.2)];let ty=ys[0];for(const y of ys)if(tileAt(fx,y)!==T.AIR){ty=y;break}
+function aimHit(){const cx=P.x+P.w/2,cy=P.y+P.h/2;let best=null,bd=4.2,bp=null;for(const m of mobs){const d=Math.hypot(m.x+m.w/2-cx,m.y+m.h/2-cy)-(Math.sign(m.x+m.w/2-cx)===P.face?.5:0);if(d<bd){bd=d;best=m;bp=null}if(m.seg)for(const q of m.seg){const d2=Math.hypot(q.x-cx,q.y-cy);if(d2<bd){bd=d2;best=m;bp=q}}}
+ let wx,wy;if(best){wx=bp?bp.x:best.x+best.w/2;wy=bp?bp.y:best.y+best.h/2}else{const fx=Math.floor(cx+P.face*.9),ys=[Math.floor(P.y+.5),Math.floor(P.y+P.h-.2),Math.floor(P.y+P.h+.2)];let ty=ys[0];for(const y of ys)if(tileAt(fx,y)!==T.AIR){ty=y;break}
   if(tileAt(fx,ty)===T.AIR&&tileAt(Math.floor(cx),Math.floor(P.y+P.h+.2))!==T.AIR&&keys.KeyS){wx=cx;wy=P.y+P.h+.5}else{wx=fx+.5;wy=ty+.5}}
  mouse.x=(wx-camX)*S*TS;mouse.y=(wy-camY)*S*TS;mouse.l=true}
 const th=document.getElementById('tHit');th.addEventListener('touchstart',e=>{e.preventDefault();hitHeld=true;aimHit()},{passive:false});const thEnd=e=>{e.preventDefault();hitHeld=false;mouse.l=false};th.addEventListener('touchend',thEnd,{passive:false});th.addEventListener('touchcancel',thEnd,{passive:false});addEventListener('touchend',e=>{if(!e.touches.length){hitHeld=false;mouse.l=false}});
