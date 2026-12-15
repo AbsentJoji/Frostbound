@@ -989,8 +989,8 @@ function updateBird(m,dt,dx,dy){m.ph+=dt;if(m.baby){m.grow-=dt;if(m.grow<=0)grow
  m.face=Math.sign(m.vx)||m.face;
  const ox=m.x,oy=m.y;m.x+=m.vx*dt;if(hits(m)){m.x=ox;m.dir*=-1}m.y+=m.vy*dt;if(hits(m)){m.y=oy}
  if(m.x<1||m.x>W-2)m.dir*=-1,m.x=clamp(m.x,1,W-2)}
-function hitMob(m,ov){const tool=held();const dmg=ov||(tool&&tool.tool!=='bow'?tool.dmg:1);m.hp-=dmg;m.hurt=.2;m.hpShow=3;const dir=Math.sign(m.x+m.w/2-(P.x+P.w/2))||1;
- m.vx=dir*7;m.vy=-5;m.kb=.25;sfx('hit');for(let i=0;i<5;i++)spark((m.x+m.w/2)*TS,(m.y+m.h/2)*TS,'#ffffff');
+function hitMob(m,ov){const tool=held();const dmg=ov||(tool&&tool.tool!=='bow'&&tool.dmg?tool.dmg:2);m.hp-=dmg;m.hurt=.2;m.hpShow=3;const dir=Math.sign(m.x+m.w/2-(P.x+P.w/2))||1;
+ m.vx=dir*4;m.vy=-3.5;m.kb=.2;sfx('hit');for(let i=0;i<5;i++)spark((m.x+m.w/2)*TS,(m.y+m.h/2)*TS,'#ffffff');
  if(FOOD[m.type]||m.type==='bird')m.flee=4;else if(m.type==='bat')m.flee=.8;else{m.aggro=12;if(m.type==='wolf')mobs.forEach(o=>{if(o.type==='wolf'&&Math.abs(o.x-m.x)<14)o.aggro=12})}
  if(m.hp<=0){mobs.splice(mobs.indexOf(m),1);for(let i=0;i<14;i++)spark((m.x+m.w/2)*TS,(m.y+m.h/2)*TS,m.type==='bird'?'#bfe8ff':'#eef0f4');
   for(const [id,a,b] of DROPS[m.type]){const n=a+Math.floor(Math.random()*(b-a+1));if(n)addItem(id,n)}}}
@@ -1478,7 +1478,7 @@ cv.addEventListener('touchstart',e=>{e.preventDefault();if(!gameOn||paused)retur
  if(inv[sel]&&inv[sel].id==='bow'){startDraw();tTouch.bow=true;return}
  tTouch.timer=setTimeout(()=>{if(tTouch){mouse.l=true;tTouch.mined=true}},230)},{passive:false});
 cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(tTouch&&t.identifier===tTouch.id){mouse.x=t.clientX;mouse.y=t.clientY}},{passive:false});
-const tEnd=e=>{for(const t of e.changedTouches)if(tTouch&&t.identifier===tTouch.id){clearTimeout(tTouch.timer);mouse.l=false;if(tTouch.bow)releaseBow();else if(!tTouch.mined)useAt();tTouch=null}};
+const tEnd=e=>{for(const t of e.changedTouches)if(tTouch&&t.identifier===tTouch.id){clearTimeout(tTouch.timer);mouse.l=false;if(tTouch.bow)releaseBow();else if(!tTouch.mined){const mb=mobAtCursor(),s0=inv[sel],it0=s0&&IT[s0.id];if(mb&&!(it0&&(it0.food||s0.id==='shears'||FOOD[mb.type]===s0.id))){const dx=mb.x+mb.w/2-(P.x+P.w/2),dy=mb.y+mb.h/2-(P.y+P.h/2);if(Math.hypot(dx,dy)<3.8&&atkCd<=0){hitMob(mb);atkCd=.35;swingT=.1}}else useAt()}tTouch=null}};
 cv.addEventListener('touchend',tEnd);cv.addEventListener('touchcancel',tEnd);
 function readSlot(n){try{return JSON.parse(localStorage.getItem(slotKey(n)))}catch(e){return null}}
 let delArm=0;
