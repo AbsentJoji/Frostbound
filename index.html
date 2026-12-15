@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Frostbound</title>
 <meta name="claude:search" content="Frostbound is a 2D side-view mining and survival game on an ice planet. Chop pine trees, craft tools from wood to stone, iron, glacite and aurorite, dig through deeper rock layers and natural caves, and loot frozen caches. Survive freezing snowstorm nights, snow leopards and wolf packs. A pixel-art sandbox crafting game in the style of block-building survival games.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +16,7 @@ button{font-family:inherit}
 #title p{color:#bcd3f0;font-size:18px;margin:8px 0 22px}
 .btn{display:block;width:280px;margin:10px auto;padding:12px 16px;font-size:22px;background:#2b4a80;color:#fff;border:3px solid #9cc7ff;border-radius:6px;cursor:pointer;box-shadow:0 4px 0 #142748}
 .btn:hover{background:#3a62a6}
+.slotrow{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px auto;width:420px;max-width:94vw}.slotrow .btn{margin:0;flex:1;width:auto;font-size:18px;text-align:left}.slotrow .btn small{display:block;font-size:13px;color:#bcd3f0}.slotrow .del{flex:none;width:auto;font-size:14px;padding:10px 12px;background:#5a2030;border-color:#ff8a9a}
 .btn.alt{background:#1b2848;border-color:#5a7bb0}
 .controls{margin-top:18px;font-size:15px;color:#cfe0f7;line-height:1.7;background:rgba(10,18,40,.55);padding:12px 18px;border-radius:8px;text-align:left;display:inline-block}
 .controls b{color:#fff;display:inline-block;min-width:110px}
@@ -78,11 +79,11 @@ button{font-family:inherit}
 #settings .row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:8px 0;font-size:17px;text-align:left}
 #settings select,#settings input[type=range]{font:inherit;font-size:15px;width:170px}
 #touch{position:fixed;inset:0;pointer-events:none;z-index:7}
-#joy{position:absolute;left:22px;bottom:22px;width:140px;height:140px;border-radius:50%;background:rgba(200,225,255,.14);border:2px solid rgba(200,225,255,.35);pointer-events:auto;touch-action:none}
+#joy{position:absolute;left:calc(26px + env(safe-area-inset-left));bottom:calc(64px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:rgba(200,225,255,.14);border:2px solid rgba(200,225,255,.35);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:rgba(220,235,255,.55)}
 .tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(200,225,255,.18);border:2px solid rgba(200,225,255,.45);color:#fff;font-family:inherit;font-size:15px;display:flex;align-items:center;justify-content:center}
-#tJump{right:22px;bottom:70px;width:84px;height:84px;font-size:18px}
-#tInv{right:118px;bottom:30px;width:58px;height:58px}#tMap{right:118px;bottom:100px;width:58px;height:58px}
+#tJump{right:calc(22px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));width:84px;height:84px;font-size:18px}
+#tInv{right:calc(118px + env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));width:58px;height:58px}#tMap{right:calc(118px + env(safe-area-inset-right));bottom:calc(142px + env(safe-area-inset-bottom));width:58px;height:58px}
 body.mob #goal{font-size:13px;max-width:240px}
 #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.7);z-index:15}
 #overlay .box{text-align:center;background:#1a2440;border:3px solid #6f93c9;border-radius:8px;padding:24px 30px}
@@ -166,8 +167,7 @@ body.mob #goal{font-size:13px;max-width:240px}
    <div><div class="opts" id="cGen"><button data-g="f">Girl</button><button data-g="m">Guy</button></div>
     <div class="opts" id="cSkin"></div><div class="opts" id="cHair"></div><div class="opts" id="cCoat"></div></div></div>
   <button class="btn" id="bCharOk">Done</button></div>
- <div id="worldPick" class="hidden"><button class="btn" id="bContinue">Continue</button>
- <button class="btn" id="bNew">New World</button><button class="btn alt" id="bChar">Change character</button><button class="btn alt" id="bMode">Change device</button></div>
+ <div id="worldPick" class="hidden"><p style="margin:4px 0 8px;color:#e8f2ff">Choose a world</p><div id="slots"></div><button class="btn alt" id="bChar">Change character</button><button class="btn alt" id="bMode">Change device</button></div>
  <div class="controls" id="pcHelp">
   <div><b>A / D</b>Move</div><div><b>W / Space</b>Jump</div>
   <div><b>Left click</b>Mine, chop, attack (hold)</div>
@@ -510,11 +510,11 @@ const bio=new Uint8Array(W);{for(const dirn of [-1,1]){let x=sx+dirn*70,cur=0,gj
 // ---------- state ----------
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 let VW=0,VH=0,S=2;
-function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;S=Math.max(1,Math.round(Math.min(VW/(38*TS),VH/(22*TS))))}
+function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;S=SET.mobile?Math.max(2,Math.round(Math.min(VW/(21*TS),VH/(12*TS)))):Math.max(1,Math.round(Math.min(VW/(38*TS),VH/(22*TS))))}
 addEventListener('resize',resize);resize();
 let armor=[null,null,null],arrows=[],openBox=null,world=null,P=null,inv=null,got={},mobs=[],parts=[],time=.05,day=1,gameOn=false,paused=false,invOpen=false,sel=0,muted=false,goalIdx=0;
 let camX=0,camY=0,mining=null,atkCd=0,swingT=0,heat=0,heatT=0,freezeT=0,regenT=0,lightDirty=true,frame=0,saveT=0,spawnT=0,rT=0,nameT=0,warnCd=0,lastPhase='';
-const KEY='frostbound_save_v3';
+let slot=+(localStorage.getItem('frostbound_slot')||1);const slotKey=n=>n===1?'frostbound_save_v3':'frostbound_save_v3_'+n;let KEY=slotKey(slot);
 const tileAt=(x,y)=>(x<0||x>=W||y<0||y>=H)?T.BED:world.t[y*W+x];
 const setTile=(x,y,v)=>{world.t[y*W+x]=v;lightDirty=true};
 const solidAt=(x,y)=>{if(x<0||x>=W||y>=H)return true;if(y<0)return false;return BP[world.t[y*W+x]].solid};
@@ -1170,62 +1170,69 @@ const SKIN=['#f6d6b8','#eab88e','#c98d62','#9a623e','#64402a'],HAIRC=['#2a1d16',
 const AL={fur:['#b89470','#e6d3b4','#7d5f42','#f6efe2'],leather:['#8a5a34','#b07a48','#5a3a20','#e0b84a'],penguin:['#232a38','#3a4458','#141820','#ff9d2e'],
  iron:['#a8b0ba','#e6eaef','#6f7884','#d0383a'],glacite:['#3fc3e2','#b8f4ff','#1e7fa0','#e8fdff'],aurorite:['#3fbf6e','#b0ffcc','#1f7a44','#ffd24a']};
 function shadeHex(h,a){const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;if(a<0){r*=1+a;g*=1+a;b*=1+a}else{r+=(255-r)*a;g+=(255-g)*a;b+=(255-b)*a}return`rgb(${r|0},${g|0},${b|0})`}
-function drawChar(g,o){const ch=o.char||SET.char||{g:'m',s:1,h:1,c:0},hurt=o.hurt,girl=ch.g==='f';
- const R=(c,x,y,w,h)=>{g.fillStyle=hurt?'#ff6b6b':c;g.fillRect(Math.round(x),Math.round(y),w,h)};
- const seg=(x0,y0,x1,y1,w,c)=>{const n=Math.max(1,Math.round(Math.abs(y1-y0)));for(let i=0;i<n;i++){const f=(i+.5)/n;R(c,x0+(x1-x0)*f-w/2,y0+(y1-y0)*i/n,w,1)}};
- const A=o.armor||[],mat=i=>A[i]&&IT[A[i].id]?IT[A[i].id].mat:null,hm=mat(0),cm=mat(1),bm=mat(2);
- const skin=SKIN[ch.s]??SKIN[1],hair=HAIRC[ch.h]??HAIRC[0],coat=COATC[ch.c]??COATC[0];
- const ph=o.ph||0,amt=o.amt||0,air=o.air,t=o.t||0;
- const bob=amt>.1?-Math.round(Math.abs(Math.cos(ph))*Math.min(1,amt)):0,lean=amt>1.2?1:0;
- const pants=girl?'#4a4058':'#3a4458',boot=bm?AL[bm][0]:'#5a3e2b',cuff=bm?AL[bm][1]:'#e9e2d4';
- const sleeve=cm?AL[cm][0]:coat;
- // cape (aurorite chest)
- if(cm==='aurorite'){const wv=Math.sin(t*6)*1.5,fl=Math.min(4,amt*3);R(AL.aurorite[2],-5-fl,-21+bob,3,12);R(AL.aurorite[2],-6-fl+wv*.3,-12+bob,3,4);R(AL.aurorite[3],-5-fl,-21+bob,1,1)}
- // girl ponytail behind
- if(girl&&!hm){const sw=Math.round(Math.sin(ph)*amt*1.2);R(hair,-7+sw,-27+bob,3,3);R(hair,-8+sw,-24+bob,3,4);R(shadeHex(hair,-.25),-8+sw,-21+bob,2,1)}
- // back arm
- g.save();g.translate(-1,-19+bob);g.rotate(o.backAng||0);R(shadeHex(sleeve,-.3),-1.5,0,3,7);R(shadeHex(skin,-.15),-1.5,7,3,2);g.restore();
- // legs
- const leg=(front)=>{const p=ph+(front?0:Math.PI);let fx,fy;if(air){fx=front?2.5:-2;fy=front?2.5:.5}else{fx=2.6*amt*Math.sin(p);fy=1.9*amt*Math.max(0,Math.cos(p))}
-  const kx=fx*.5+fy*.7,ky=-5.5-fy*.6,c=front?pants:shadeHex(pants,-.25),hx=front?1:-1;
-  seg(hx,-12,kx+hx*.3,ky,3,c);seg(kx+hx*.3,ky,fx,-2-fy,3,c);R(front?boot:shadeHex(boot,-.25),fx-1.5,-2-fy,4,2);R(front?cuff:shadeHex(cuff,-.25),fx-1.5,-3-fy,3,1);
-  if(bm==='iron'||bm==='glacite'||bm==='aurorite')R(front?AL[bm][1]:AL[bm][2],kx-1+hx*.3,ky-1,3,2)};
- leg(false);leg(true);
- g.save();g.translate(lean,bob);
+const SPR={};
+const LEGO=[0,1,2,1,0,-1,-2,-1],LIFTF=[0,1,1,0,0,0,0,0],LIFTB=[0,0,0,0,0,1,1,0],BOB=[0,-1,0,0,0,-1,0,0];
+function charSprite(ch,A,frame,run,air,hurt,cw){const key=[ch.g,ch.s,ch.h,ch.c,A.map(a=>a&&a.id).join('.'),frame,run,air,hurt,cw].join('|');if(SPR[key])return SPR[key];
+ const Wd=28,Ht=44,ox=14,oy=40,c=mk(Wd,Ht),g=c.getContext('2d');const R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(ox+x,oy+y,w,h)};
+ const girl=ch.g==='f',skin=SKIN[ch.s]??SKIN[1],skinD=shadeHex(skin,-.18),hair=HAIRC[ch.h]??HAIRC[0],hairL=shadeHex(hair,.22),hairD=shadeHex(hair,-.3),coat=COATC[ch.c]??COATC[0],coatL=shadeHex(coat,.2),coatD=shadeHex(coat,-.3);
+ const mat=i=>A[i]&&IT[A[i].id]?IT[A[i].id].mat:null,hm=mat(0),cm=mat(1),bm=mat(2);
+ const pants=girl?'#4a3f5c':'#36415a',pantsD=shadeHex(pants,-.3),boot=bm?AL[bm][0]:'#5c4030',bootD=bm?AL[bm][2]:'#3c2a1e',cuff=bm?AL[bm][1]:null;
+ const k=run?1.5:1,lo=air?0:Math.round(LEGO[frame]*k),lf=air?2:LIFTF[frame]*(run?2:1),lb=air?0:LIFTB[frame]*(run?2:1),bob=air?0:BOB[frame];
+ // cape
+ if(cm==='aurorite'){const L=AL.aurorite;R(L[2],-6-(run?1:0),-16+bob,3,12+(frame%2));R(L[3],-6-(run?1:0),-16+bob,3,1)}
+ // back arm (frame swing)
+ const ba=air?-1:-Math.round(lo/2);const sleeve=cm?AL[cm][0]:coat;R(shadeHex(sleeve,-.32),-4+ba,-16+bob,2,6);R(skinD,-4+ba,-10+bob,2,2);
+ // legs: upper half bends less than lower half
+ const leg=(x,off,lift,pc,bc)=>{const fx=x+(air?(off>0?2:-1):off),mx=x+Math.round((air?(off>0?1:0):off)/2);R(pc,mx,-9+bob,3,3);R(pc,fx,-6-lift,3,4);R(bc,fx,-3-lift,4,3);if(cuff)R(cuff,fx,-3-lift,3,1)};
+ leg(-3,air?-1:-lo,lb,pantsD,bootD);leg(0,air?1:lo,lf,pants,boot);
  // torso
- R(coat,-4,-21,8,9);R(shadeHex(coat,.18),-4,-21,2,9);R(shadeHex(coat,-.28),3,-21,1,9);R(shadeHex(coat,-.35),-4,-14,8,1);
- if(girl){R(coat,-5,-14,10,2);R(shadeHex(coat,-.3),-5,-13,10,1)}else R(shadeHex(coat,-.2),0,-20,1,6);
- R('#f2ece0',-4,-21,8,1);
+ const ty=-17+bob;R(coat,-4,ty,8,8);R(coatL,-4,ty,2,8);R(coatD,3,ty,1,8);R(coatD,-4,ty+7,8,1);
+ if(girl){R(coat,-5,ty+6,10,2);R(coatD,-5,ty+7,10,1)}else{R(coatD,0,ty+1,1,5)}
+ R('#efe7d8',-3,ty,6,1);
  if(cm){const L=AL[cm];
-  if(cm==='fur'){R(L[0],-4,-21,8,8);R(L[2],2,-21,2,8);for(const x of [-4,-2,0,2])R(L[0],x,-13,1,1);R(L[3],-5,-22,10,2);R(L[3],-4,-23,2,1);R(L[3],1,-23,2,1)}
-  else if(cm==='leather'){R(L[0],-4,-21,8,8);R(L[1],-4,-21,2,8);seg(-3,-21,3,-14,1,L[2]);R(L[2],-4,-14,8,1);R(L[3],0,-14,2,1)}
-  else if(cm==='penguin'){R(L[0],-4,-21,8,9);R('#f4f6fa',-2,-20,4,7);R(L[3],-1,-21,2,1)}
-  else if(cm==='iron'){R(L[0],-4,-21,8,8);R(L[1],-3,-20,2,5);R(L[2],3,-21,1,8);R(L[2],-4,-14,8,1);R('#4a525e',-2,-18,1,1);R('#4a525e',2,-18,1,1)}
-  else if(cm==='glacite'){R(L[0],-4,-21,8,8);R(L[1],-3,-20,1,6);R(L[1],0,-19,1,3);R(L[2],3,-21,1,8);R(L[3],-1,-17,1,1)}
-  else if(cm==='aurorite'){R(L[0],-4,-21,8,8);R(L[1],-3,-20,2,5);R(L[3],-4,-14,8,1);R(L[3],-4,-21,8,1);R(L[3],-1,-19,2,2)}}
- // head
- R(skin,-4,-29,8,8);R(shadeHex(skin,-.12),-4,-29,1,8);
- R('#1e2433',1,-26,1,2);R('#1e2433',3,-26,1,2);R(shadeHex(skin,-.25),2,-23,2,1);if(girl){R('#f0a0a0',3,-24,1,1);R('#1e2433',3,-27,1,1)}
- if(!hm){R(hair,-4,-30,8,2);R(hair,-4,-28,3,2);R(hair,-4,-26,2,3);R(shadeHex(hair,.2),-2,-30,3,1);if(girl){R(hair,-5,-29,2,8);R(hair,2,-29,2,1)}else R(hair,1,-28,2,1)}
+  if(cm==='fur'){R(L[0],-4,ty,8,7);R(L[2],2,ty,2,7);R(L[3],-5,ty-1,10,2);for(const x of [-4,-1,2])R(L[0],x,ty+7,2,1)}
+  else if(cm==='leather'){R(L[0],-4,ty,8,7);R(L[1],-4,ty,2,7);R(L[2],-3,ty+1,1,1);R(L[2],-2,ty+2,1,1);R(L[2],-1,ty+3,1,1);R(L[2],0,ty+4,1,1);R(L[2],-4,ty+6,8,1);R(L[3],0,ty+6,2,1)}
+  else if(cm==='penguin'){R(L[0],-4,ty,8,8);R('#f4f6fa',-2,ty+1,4,6);R(L[3],-1,ty,2,1)}
+  else if(cm==='iron'){R(L[0],-4,ty,8,7);R(L[1],-3,ty+1,2,4);R(L[2],3,ty,1,7);R(L[2],-4,ty+6,8,1);R('#4a525e',-2,ty+2,1,1);R('#4a525e',1,ty+2,1,1)}
+  else if(cm==='glacite'){R(L[0],-4,ty,8,7);R(L[1],-3,ty+1,1,5);R(L[1],0,ty+2,1,2);R(L[2],3,ty,1,7);R(L[3],-1,ty+4,1,1)}
+  else if(cm==='aurorite'){R(L[0],-4,ty,8,7);R(L[1],-3,ty+1,2,4);R(L[3],-4,ty+6,8,1);R(L[3],-4,ty,8,1);R(L[3],-1,ty+2,2,2)}}
+ // head (rounded)
+ const hy=-26+bob;R(skin,-4,hy+1,8,7);R(skin,-3,hy,6,9);R(skinD,-4,hy+1,1,7);
+ R('#1e2433',0,hy+4,1,2);R('#1e2433',2,hy+4,1,2);R('#ffffff',0,hy+4,1,1);R('#ffffff',2,hy+4,1,1);R(skinD,3,hy+5,1,1);R(shadeHex(skin,-.3),1,hy+7,2,1);
+ if(girl)R('#f2a0a0',3,hy+6,1,1);
+ if(!hm){R(hair,-4,hy-1,8,3);R(hair,-3,hy-2,6,1);R(hairL,-2,hy-1,3,1);R(hair,-4,hy+2,2,3);
+  if(girl){R(hair,-5,hy,2,10);R(hairD,-5,hy+8,2,2);R(hair,2,hy+2,2,1);R(hair,-1,hy+2,1,1)}else{R(hair,1,hy+2,2,1);R(hairD,-4,hy+4,1,1)}}
  else{const L=AL[hm];
-  if(hm==='fur'){R(L[0],-5,-31,10,3);R(L[0],-5,-28,3,8);R(L[3],2,-29,3,1);R(L[3],-2,-28,1,7);R(L[0],-4,-33,2,2);R(L[0],1,-33,2,2);R(L[3],-4,-33,1,1);R(L[3],1,-33,1,1)}
-  else if(hm==='leather'){R(L[0],-5,-31,9,3);R(L[1],-4,-31,6,1);R(L[2],-5,-28,9,1);R('#7cc6ff',1,-29,2,1);R('#7cc6ff',4,-29,1,1);R(L[0],-5,-28,2,5)}
-  else if(hm==='penguin'){R(L[0],-5,-31,10,4);R(L[0],-5,-27,3,7);R('#f4f6fa',-2,-27,1,1);R(L[3],2,-27,4,1);R(L[3],3,-26,2,1)}
-  else if(hm==='iron'){R(L[0],-5,-31,10,9);R(L[1],-4,-31,4,1);R('#141820',0,-27,5,1);R(L[2],-5,-23,10,1);R(L[2],4,-30,1,7);R(L[3],-3,-34,4,3);R(L[3],-5,-33,2,2)}
-  else if(hm==='glacite'){R(L[0],-5,-31,10,4);R(L[0],-5,-27,2,6);R(L[1],-4,-31,5,1);R(L[1],-3,-34,1,3);R(L[3],0,-35,1,4);R(L[1],3,-34,1,3);R(L[2],-5,-28,10,1)}
-  else if(hm==='aurorite'){R(L[0],-5,-31,10,4);R(L[0],-5,-27,2,6);R(L[3],-5,-28,10,1);for(const x of [-4,-1,2])R(L[3],x,-33,2,2);const hc=['#5dff9e','#7ad8ff','#c08aff'][Math.floor(t*4)%3];R(hc,-3,-36,2,3);R(hc,-6,-35,3,2)}}
- g.restore();
- // front arm + held item
- g.save();g.translate(1+lean,-19+bob);g.rotate(o.armAng||0);R(sleeve,-1.5,0,3,7);R(shadeHex(sleeve,.2),-1.5,0,1,7);
- if(cm==='iron'||cm==='glacite'||cm==='aurorite')R(AL[cm][1],-2.5,-1,5,2);if(cm==='fur')R(AL.fur[3],-2,-1,4,2);
- R(skin,-1.5,7,3,2);
- if(o.held){g.translate(0,8);g.rotate(-.9);g.drawImage(ICON[o.held],-3,-11,12,12)}g.restore()}
+  if(hm==='fur'){R(L[0],-5,hy-2,10,4);R(L[0],-5,hy+2,3,6);R(L[3],-2,hy+2,1,6);R(L[3],-1,hy+2,5,1);R(L[0],-4,hy-4,2,2);R(L[0],1,hy-4,2,2);R(L[3],-4,hy-4,1,1);R(L[3],1,hy-4,1,1)}
+  else if(hm==='leather'){R(L[0],-4,hy-2,8,4);R(L[1],-3,hy-2,5,1);R(L[2],-4,hy+1,8,1);R('#8fd8ff',0,hy+1,2,1);R('#8fd8ff',3,hy+1,1,1);R(L[0],-5,hy+1,2,4)}
+  else if(hm==='penguin'){R(L[0],-5,hy-2,10,4);R(L[0],-5,hy+2,3,6);R(L[3],3,hy+2,3,1);R(L[3],4,hy+3,2,1);R('#f4f6fa',-2,hy+2,1,1)}
+  else if(hm==='iron'){R(L[0],-5,hy-2,10,10);R(L[1],-4,hy-2,4,1);R(L[1],-4,hy-1,1,6);R('#141820',0,hy+3,5,1);R(L[2],-5,hy+7,10,1);R(L[3],-2,hy-5,3,3);R(L[3],-4,hy-4,2,2)}
+  else if(hm==='glacite'){R(L[0],-5,hy-2,10,4);R(L[0],-5,hy+2,2,5);R(L[1],-4,hy-2,5,1);R(L[1],-3,hy-5,1,3);R(L[3],0,hy-6,1,4);R(L[1],3,hy-5,1,3);R(L[2],-5,hy+1,10,1)}
+  else if(hm==='aurorite'){R(L[0],-5,hy-2,10,4);R(L[0],-5,hy+2,2,5);R(L[3],-5,hy+1,10,1);for(const x of [-4,-1,2])R(L[3],x,hy-4,2,2);R(['#5dff9e','#7ad8ff','#c08aff'][cw%3],-3,hy-7,2,3)}}
+ // outline
+ const sil=mk(Wd,Ht),sg=sil.getContext('2d');sg.drawImage(c,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle=hurt?'#7a1010':'#141826';sg.fillRect(0,0,Wd,Ht);
+ const out=mk(Wd,Ht),og=out.getContext('2d');for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])og.drawImage(sil,dx,dy);og.drawImage(c,0,0);
+ if(hurt){og.globalCompositeOperation='source-atop';og.fillStyle='rgba(255,60,60,.55)';og.fillRect(0,0,Wd,Ht)}
+ const keys=Object.keys(SPR);if(keys.length>400)for(const kk of keys.slice(0,200))delete SPR[kk];
+ return SPR[key]={c:out,ox,oy}}
+const ARMSPR={};
+function armSprite(sleeve,skin,metal,hurt){const key=sleeve+skin+metal+hurt;if(ARMSPR[key])return ARMSPR[key];const c=mk(6,12),g=c.getContext('2d');
+ g.fillStyle=sleeve;g.fillRect(2,1,2,7);g.fillStyle=shadeHex(sleeve,.2);g.fillRect(2,1,1,7);if(metal){g.fillStyle=metal;g.fillRect(1,1,4,2)}g.fillStyle=skin;g.fillRect(2,8,2,2);
+ const o=mk(6,12),og=o.getContext('2d'),sil=mk(6,12),sg=sil.getContext('2d');sg.drawImage(c,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#141826';sg.fillRect(0,0,6,12);
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])og.drawImage(sil,dx,dy);og.drawImage(c,0,0);if(hurt){og.globalCompositeOperation='source-atop';og.fillStyle='rgba(255,60,60,.55)';og.fillRect(0,0,6,12)}return ARMSPR[key]=o}
+function drawChar(g,o){const ch=o.char||SET.char||{g:'m',s:1,h:1,c:0},A=o.armor||[],amt=o.amt||0;
+ const frame=amt>.15?((Math.floor((o.ph||0)/(Math.PI*2)*8)%8)+8)%8:0,run=amt>1.15,cw=Math.floor((o.t||0)*4);
+ const sp=charSprite(ch,A,frame,run,!!o.air,!!o.hurt,(A[0]&&IT[A[0].id].mat==='aurorite')?cw%3:0);
+ const smooth=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(sp.c,-sp.ox,-sp.oy);
+ const cm=A[1]&&IT[A[1].id]?IT[A[1].id].mat:null,sleeve=cm?AL[cm][0]:(COATC[ch.c]??COATC[0]),bob=o.air?0:BOB[frame];
+ g.save();g.translate(1,-16+bob);g.rotate(o.armAng||0);g.drawImage(armSprite(sleeve,SKIN[ch.s]??SKIN[1],(cm==='iron'||cm==='glacite'||cm==='aurorite')?AL[cm][1]:cm==='fur'?AL.fur[3]:'',!!o.hurt),-3,-1);
+ if(o.held){g.translate(0,8);g.rotate(-.9);g.drawImage(ICON[o.held],-3,-11,12,12)}g.restore();g.imageSmoothingEnabled=smooth}
 function drawPreview(){const c=document.getElementById('pv'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;
  g.fillStyle='#2a3344';g.fillRect(0,0,c.width,c.height);g.fillStyle='#e8f0f8';g.fillRect(0,66,c.width,10);
  g.save();g.translate(27,66);g.scale(1.6,1.6);drawChar(g,{armor,armAng:.25,backAng:-.15,held:inv[sel]&&inv[sel].id,t:performance.now()/1000});g.restore()}
 function drawPlayer(){const p=P;
  ctx.save();ctx.translate(Math.round((p.x+p.w/2)*TS),Math.round((p.y+p.h)*TS));ctx.scale(p.face,1);
- const ph=p.walkT*11,amt=p.amt||0,sw=Math.sin(ph)*.7*Math.min(1.3,amt);
+ const ph=p.walkT*11,amt=p.amt||0,sw=Math.sin(ph)*.45*Math.min(1.3,amt);
  const act=mouse.l&&!invOpen&&p.hp>0;let ang=act?-1.1+Math.sin(swingT*15)*1.0:.12-sw,back=-.12+sw;
  if(p.draw>0){const m=mouseWorld();ang=Math.atan2(m.y-(p.y+.55),(m.x-(p.x+p.w/2))*p.face)-Math.PI/2}
  const air=!p.onGround&&!p.wet&&!p.rope;
@@ -1342,7 +1349,7 @@ function drawFood(x,y,f){const C=f>0?['#c87a3a','#f0b070']:['#2a2030','#3a3044']
  ctx.fillStyle=C[0];ctx.fillRect(x+4,y+1,8,8);ctx.fillStyle=C[1];ctx.fillRect(x+5,y+2,3,3);if(f>0&&f<1){ctx.fillStyle='#2a2030';ctx.fillRect(x+4+Math.round(8*f),y+1,8-Math.round(8*f),8)}ctx.fillStyle=f>0?'#f4ecdc':'#4a4054';ctx.fillRect(x+1,y+9,4,2);ctx.fillRect(x+3,y+8,2,2)}
 function drawHeart(x,y,fill){const sc=3;for(let j=0;j<HEART.length;j++)for(let i=0;i<5;i++)if(HEART[j][i]==='X'){ctx.fillStyle='#2a0d14';ctx.fillRect(x+i*sc-1,y+j*sc-1,sc+2,sc+2)}
  for(let j=0;j<HEART.length;j++)for(let i=0;i<5;i++)if(HEART[j][i]==='X'){const on=fill>=1||(fill>0&&i<3);ctx.fillStyle=on?(j===0&&i%3===0?'#ff9aa5':'#ff3d55'):'#4a2a34';ctx.fillRect(x+i*sc,y+j*sc,sc,sc)}}
-function hotbarGeo(){const sz=SET.mobile?42:58;return{sz,hx:Math.round(VW/2-sz*4.5),hy:VH-sz-(SET.mobile?8:14)}}
+function hotbarGeo(){const sz=SET.mobile?42:58;return{sz,hx:Math.round(VW/2-sz*4.5),hy:VH-sz-(SET.mobile?30:14)}}
 function drawArmorIcon(x,y,f){const C=f>=1?['#cfd5dc','#f4f6f8','#7d8590']:f>0?['#cfd5dc','#f4f6f8','#7d8590']:['#3a4252','#4a5366','#2a303c'];
  ctx.fillStyle='#14181f';ctx.fillRect(x-1,y-1,17,15);ctx.fillStyle=C[0];ctx.fillRect(x,y,15,13);ctx.fillStyle=C[1];ctx.fillRect(x+2,y+1,4,5);ctx.fillStyle=C[2];ctx.fillRect(x,y+10,15,3);ctx.fillStyle='#14181f';ctx.fillRect(x+5,y,5,3);
  if(f>0&&f<1){ctx.fillStyle='#3a4252';ctx.fillRect(x+8,y,7,13)}}
@@ -1392,7 +1399,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;frame++;
 // ---------- save / start ----------
 function b64(arr){let s='';for(let i=0;i<arr.length;i+=0x8000)s+=String.fromCharCode.apply(null,arr.subarray(i,i+0x8000));return btoa(s)}
 function unb64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function save(){if(!world)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,seed:world.seed,t:b64(world.t),seen:b64(world.seen),wl:b64(world.wl),boxes:world.boxes,crops:world.crops,nests:world.nests,bed:world.bed,armor,acc,furn:world.furn,pets:mobs.filter(m=>m.keep).map(m=>({type:m.type,x:m.x,y:m.y,baby:m.baby,grow:m.grow,shorn:m.shorn})),inv,got,goalIdx,time,day,p:{x:P.x,y:P.y,hp:Math.max(1,P.hp),warm:P.warm,food:P.food}}))}catch(e){}}
+function save(){if(!world)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,seed:world.seed,t:b64(world.t),seen:b64(world.seen),wl:b64(world.wl),boxes:world.boxes,crops:world.crops,nests:world.nests,bed:world.bed,armor,acc,furn:world.furn,pets:mobs.filter(m=>m.keep).map(m=>({type:m.type,x:m.x,y:m.y,baby:m.baby,grow:m.grow,shorn:m.shorn})),inv,got,goalIdx,time,day,meta:{name:SET.name||'',at:Date.now()},p:{x:P.x,y:P.y,hp:Math.max(1,P.hp),warm:P.warm,food:P.food}}))}catch(e){}}
 addEventListener('beforeunload',()=>{if(gameOn)save()});
 function startGame(data){
  if(data){world=genWorld(data.seed);world.t=unb64(data.t);if(data.seen)world.seen=unb64(data.seen);if(data.wl)world.wl=unb64(data.wl);world.boxes=data.boxes||{};world.crops=data.crops||[];world.nests=data.nests||{};world.bed=data.bed||null;inv=data.inv;got=data.got||{};goalIdx=data.goalIdx||0;time=data.time;day=data.day;P=newPlayer();Object.assign(P,data.p)}
@@ -1441,7 +1448,7 @@ function openSettings(){if(!gameOn)return;if(invOpen)toggleInv(false);paused=tru
  $('sShake').onchange=e=>{SET.shake=e.target.value==='1';saveSet()};$('sGoal').onchange=e=>{SET.goal=e.target.value==='1';document.getElementById('goal').classList.toggle('hidden',!SET.goal);saveSet()};
  $('bRes').onclick=()=>{paused=false;ov.classList.add('hidden')};$('bQuit').onclick=()=>{save();location.reload()}}
 document.getElementById('gear').onclick=openSettings;
-function applyMode(){document.body.classList.toggle('mob',SET.mobile);document.getElementById('touch').classList.toggle('hidden',!SET.mobile||!gameOn);
+function applyMode(){resize();document.body.classList.toggle('mob',SET.mobile);document.getElementById('touch').classList.toggle('hidden',!SET.mobile||!gameOn);
  const z=SET.mobile?Math.min(1,innerWidth/1180,innerHeight/680):1;document.querySelectorAll('#inv .mc,#map .mc').forEach(e=>e.style.zoom=z)}
 addEventListener('resize',()=>{if(gameOn)applyMode()});
 // ---- touch controls
@@ -1465,9 +1472,15 @@ cv.addEventListener('touchstart',e=>{e.preventDefault();if(!gameOn||paused)retur
 cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(tTouch&&t.identifier===tTouch.id){mouse.x=t.clientX;mouse.y=t.clientY}},{passive:false});
 const tEnd=e=>{for(const t of e.changedTouches)if(tTouch&&t.identifier===tTouch.id){clearTimeout(tTouch.timer);mouse.l=false;if(tTouch.bow)releaseBow();else if(!tTouch.mined)useAt();tTouch=null}};
 cv.addEventListener('touchend',tEnd);cv.addEventListener('touchcancel',tEnd);
-const bC=document.getElementById('bContinue');if(!saved)bC.classList.add('hidden');
-bC.onclick=()=>startGame(saved);
-let newArm=0;document.getElementById('bNew').onclick=e=>{if(saved&&!newArm){newArm=1;e.target.textContent='Click again to replace your world';return}startGame(null)};
+function readSlot(n){try{return JSON.parse(localStorage.getItem(slotKey(n)))}catch(e){return null}}
+let delArm=0;
+function renderSlots(){let h='';for(let n=1;n<=3;n++){const d=readSlot(n);
+  h+=`<div class="slotrow"><button class="btn" data-play="${n}">${d?`World ${n}<small>Day ${d.day}${d.meta&&d.meta.at?' · played '+new Date(d.meta.at).toLocaleDateString():''}</small>`:`World ${n}<small>Empty: start a new world</small>`}</button>${d?`<button class="btn del" data-del="${n}">${delArm===n?'Sure?':'Delete'}</button>`:''}</div>`}
+ document.getElementById('slots').innerHTML=h}
+document.getElementById('slots').addEventListener('click',e=>{const p=e.target.closest('[data-play]'),d=e.target.closest('[data-del]');
+ if(d){const n=+d.dataset.del;if(delArm!==n){delArm=n;renderSlots();return}localStorage.removeItem(slotKey(n));delArm=0;renderSlots();return}
+ if(p){const n=+p.dataset.play;slot=n;KEY=slotKey(n);localStorage.setItem('frostbound_slot',n);startGame(readSlot(n))}});
+renderSlots();
 window.__inv=()=>inv;window.__fb={get P(){return P},get world(){return world},get mobs(){return mobs},addItem:(i,n)=>addItem(i,n),setTime:v=>time=v,spawnMob,get inv(){return inv}};
 requestAnimationFrame(loop);
 </script>
