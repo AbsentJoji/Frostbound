@@ -11,7 +11,7 @@ async function send(path,body){try{apply(await api('/'+TB.id+path,body))}catch(e
 function apply(v){TB.off=v.now-Date.now();
   if(v.results&&v.hand!==TB.shown){TB.shown=v.hand;const mine=v.results.find(r=>v.seats.find(s=>s.me&&s.pid===r.pid));
     const top=v.results.filter(r=>r.won>0).map(r=>{const s=v.seats.find(x=>x.pid===r.pid);return `<b>${esc(s?s.name:'?')}</b> wins ${CHIP}${fmt(r.won)}${r.hand?' with '+esc(r.hand.toLowerCase()):''}`});
-    if(top.length)toast(top.join('<br>'));if(mine)tellHub()}
+    if(top.length)toast(top.join('<br>'));if(mine){tellHub();if(mine.won>0)coinWin(mine.won)}}
   TB.v=v;setBal(v.bal);$('leaveBtn').hidden=!v.seated;render()}
 const meSeat=v=>v.seats.find(s=>s.me&&!s.left);
 const isMyTurn=v=>v.turn>=0&&v.seats[v.turn]&&v.seats[v.turn].me&&!['waiting','showdown'].includes(v.phase);

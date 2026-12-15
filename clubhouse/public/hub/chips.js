@@ -31,3 +31,10 @@ async function fillChips(d){
   if(!d.me||!$('cHist'))return;let h;try{h=await j('/api/chips')}catch(_){return}
   if($('cWeek'))$('cWeek').innerHTML=chipAmt(h.wallet.week,1);
   $('cHist').innerHTML=h.history.length?h.history.map(x=>`<div><span>${esc(x.label)}${x.note?` <span class="mono">· ${esc(x.note)}</span>`:''}</span><span class="cr"><b class="${x.amount<0?'neg':'pos'}">${x.amount>0?'+':''}${fmt(x.amount)}</b><time>${ago(x.at)}</time></span></div>`).join(''):'<div><span class="mono">No chips moved yet.</span></div>'}
+
+// Big "+N coins" win animation (shared by every game that pays chips; games post {clubhouse:1,coinWin:N} or the hub calls it after a payout).
+function coinWin(n){n=Math.floor(+n||0);if(n<=0)return;const old=document.getElementById('coinwin');if(old)old.remove();
+  const el=document.createElement('div');el.id='coinwin';el.setAttribute('role','status');
+  let rain='';for(let i=0;i<22;i++)rain+=`<img src="/img/chip.svg" alt="" style="left:${Math.random()*100}%;animation-delay:${(Math.random()*.9).toFixed(2)}s;animation-duration:${(1.6+Math.random()*1.2).toFixed(2)}s;width:${28+Math.random()*28|0}px">`;
+  el.innerHTML=`<div class="rain" aria-hidden="true">${rain}</div><div class="burst"><img src="/img/chip.svg" alt=""><b>+${fmt(n)}</b><span>${n===1?'COIN':'COINS'}</span></div>`;
+  document.body.append(el);const done=()=>el.remove();el.onclick=done;setTimeout(done,3600)}

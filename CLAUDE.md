@@ -125,7 +125,8 @@ Node server (`node server.js`, no framework) plus static pages in `clubhouse/pub
 | Home page: account chip, player card, game cards, scoreboard, badges, patch notes | `public/hub/home.js` |
 | Player profile page | `public/hub/player-page.js` |
 | Switching pages, opening a game or live match, Frostbound co-op bridge | `public/hub/routing.js` |
-| Results sent by games, XP / level-up toasts | `public/hub/game-results.js` |
+| Results sent by games, XP / level-up toasts, triggers the "+N coins" win animation | `public/hub/game-results.js` |
+| "+N coins" win animation (`coinWin(n)`, shared by all games; casino games call it via `games/casino/cards.js`) | `public/hub/chips.js`, styles in `public/hub/app.css` |
 | Loading data, startup | `public/hub/data.js` |
 | Friends page and friend button | `public/hub/friends-page.js` |
 | Friends panel inside a game (friends board, challenges, live invites) | `public/hub/friends-in-game.js` |

@@ -8,6 +8,7 @@ addEventListener('message',async e=>{
   if(m.game==='frostbound'&&m.ready){FB.ready=true;if(FB.pending){const f=FB.pending;FB.pending=null;f()}return}
   if(m.game==='frostbound'&&m.coop){const w=FB.wait;FB.wait=null;if(w)w(m);return}
   if(m.game==='frostbound'&&m.progress){if(!ME)return;try{after(await j('/api/frost',{method:'POST',body:{progress:m.progress}}),0)}catch(_){}return}
+  if(m.coinWin&&ME){coinWin(m.coinWin)}
   if(m.chips&&ME){try{ME.wallet=(await j('/api/chips')).wallet;renderAcct()}catch(_){}return} // a casino game moved my chips
   if(!['golf','broadside'].includes(m.game))return;
   if(Date.now()-lastRes<3000)return;lastRes=Date.now();
@@ -19,6 +20,7 @@ addEventListener('message',async e=>{
 function after(r,gain){const before=ME?lvl(ME.xp).l:1;
   if(gain)toast(`<b>+${gain} XP</b> ${gain>10?'for the win':'for finishing'}`);
   if(ME&&r.stats){Object.assign(ME,r.stats);if(lvl(ME.xp).l>before)toast(`<b>Level up!</b> You are now level ${lvl(ME.xp).l}`)}
+  if(r.chips>0&&(gain>10||!gain))coinWin(r.chips);
   if(r.chips)toast(`${chipAmt(r.chips,1)} <b>chips</b> ${gain>10?'for the win':'from Frostbound'}`);
   for(const a of r.fresh||[])toast(`Achievement unlocked: <b>${esc(a.name)}</b>${a.chips?' '+chipAmt(a.chips,1):''}`);
   for(const c of r.beaten||[])toast(`Challenge beaten! You topped <b>${esc(c.from)}</b>'s ${c.game==='broadside'?c.target+'%':c.target}${c.chips?' '+chipAmt(c.chips,1):''}`);

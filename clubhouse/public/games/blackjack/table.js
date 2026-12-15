@@ -16,7 +16,7 @@ function apply(v){
   const me=v.seats.find(s=>s.me);
   // a round just ended: show my result once
   if(v.phase==='done'&&TB.phase!=='done'&&me&&me.hands.length){const won=me.hands.reduce((a,h)=>a+h.pay,0),bet=me.hands.reduce((a,h)=>a+h.bet,0);
-    toast(won>bet?`You won ${CHIP}<b>${fmt(won-bet)}</b>`:won===bet?'Push. Your bet comes back.':`Dealer takes ${CHIP}${fmt(bet-won)}`);tellHub()}
+    toast(won>bet?`You won ${CHIP}<b>${fmt(won-bet)}</b>`:won===bet?'Push. Your bet comes back.':`Dealer takes ${CHIP}${fmt(bet-won)}`);tellHub();if(won>bet)coinWin(won-bet)}
   if(v.phase==='betting'&&TB.phase!=='betting')TB.bet=Math.min(TB.bet,v.bal||0);
   TB.phase=v.phase;TB.v=v;setBal(v.bal);render()}
 function myTurn(v){return v.phase==='playing'&&v.turn&&v.seats.some(s=>s.me&&s.pid===v.turn.pid)}

@@ -338,3 +338,16 @@ dialog input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(
 
 .cartbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;margin:0 0 16px;position:sticky;top:64px;z-index:5}
 .cartbar .mono:first-of-type{flex:1;min-width:120px}
+
+/* coin win animation */
+#coinwin{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle,rgba(0,0,0,.35),rgba(0,0,0,.6));animation:cwfade 3.6s ease forwards;overflow:hidden}
+#coinwin .burst{display:flex;flex-direction:column;align-items:center;gap:4px;animation:cwpop .7s cubic-bezier(.2,1.6,.4,1) both}
+#coinwin .burst img{width:min(34vw,150px);animation:cwspin 1.2s ease-out both;filter:drop-shadow(0 0 28px #ffc83c)}
+#coinwin .burst b{font:900 clamp(56px,16vw,120px)/1 system-ui,sans-serif;color:#ffd75a;text-shadow:0 4px 0 #a86a00,0 0 40px rgba(255,200,60,.8)}
+#coinwin .burst span{font:800 clamp(18px,5vw,30px) system-ui,sans-serif;letter-spacing:.3em;color:#fff}
+#coinwin .rain img{position:absolute;top:-60px;animation:cwfall linear forwards}
+@keyframes cwpop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes cwspin{from{transform:rotateY(720deg) scale(.5)}to{transform:rotateY(0) scale(1)}}
+@keyframes cwfall{to{transform:translateY(115vh) rotate(540deg)}}
+@keyframes cwfade{0%,80%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#coinwin .rain{display:none}#coinwin .burst,#coinwin .burst img{animation:none}}

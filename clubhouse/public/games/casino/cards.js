@@ -21,3 +21,6 @@ async function api(path,body){const r=await fetch(CASINO.api+path,{method:body?'
 function setBal(n){$('bal').innerHTML=n==null?'':`${CHIP}${fmt(n)}`}
 // tell the Clubhouse page to refresh my balance in its top bar
 function tellHub(){try{parent!==window&&parent.postMessage({clubhouse:1,game:CASINO.game,chips:1},location.origin)}catch(_){}}
+
+// big "+N coins" win animation, drawn by the Clubhouse page
+function coinWin(n){try{n>0&&parent!==window&&parent.postMessage({clubhouse:1,game:CASINO.game,coinWin:n},location.origin)}catch(_){}}
