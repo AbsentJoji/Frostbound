@@ -1466,8 +1466,9 @@ function render(dt){
  if(P.inv>.3){ctx.fillStyle='rgba(255,40,40,.15)';ctx.fillRect(0,0,VW,VH)}
  drawHUD(dl);
 }
-function drawFood(x,y,f){const C=f>0?['#c87a3a','#f0b070']:['#2a2030','#3a3044'];ctx.fillStyle='#1a0e08';ctx.fillRect(x+3,y,10,10);ctx.fillRect(x,y+8,6,6);
- ctx.fillStyle=C[0];ctx.fillRect(x+4,y+1,8,8);ctx.fillStyle=C[1];ctx.fillRect(x+5,y+2,3,3);if(f>0&&f<1){ctx.fillStyle='#2a2030';ctx.fillRect(x+4+Math.round(8*f),y+1,8-Math.round(8*f),8)}ctx.fillStyle=f>0?'#f4ecdc':'#4a4054';ctx.fillRect(x+1,y+9,4,2);ctx.fillRect(x+3,y+8,2,2)}
+const BUN=[".hhh.","hhBBB","BBBBB","BBBBB",".DDD."],BUNC={h:'#f8d898',B:'#d8962e',D:'#9a5a1e'};
+function drawFood(x,y,f){const sc=3;for(let j=0;j<5;j++)for(let i=0;i<5;i++)if(BUN[j][i]!=='.'){ctx.fillStyle='#1a0e08';ctx.fillRect(x+i*sc-1,y+j*sc-1,sc+2,sc+2)}
+ for(let j=0;j<5;j++)for(let i=0;i<5;i++){const k=BUN[j][i];if(k==='.')continue;const on=f>=1||(f>0&&i<2.5);ctx.fillStyle=on?BUNC[k]:'#3a2a30';ctx.fillRect(x+i*sc,y+j*sc,sc,sc)}}
 function drawHeart(x,y,fill){const sc=3;for(let j=0;j<HEART.length;j++)for(let i=0;i<5;i++)if(HEART[j][i]==='X'){ctx.fillStyle='#2a0d14';ctx.fillRect(x+i*sc-1,y+j*sc-1,sc+2,sc+2)}
  for(let j=0;j<HEART.length;j++)for(let i=0;i<5;i++)if(HEART[j][i]==='X'){const on=fill>=1||(fill>0&&i<3);ctx.fillStyle=on?(j===0&&i%3===0?'#ff9aa5':'#ff3d55'):'#4a2a34';ctx.fillRect(x+i*sc,y+j*sc,sc,sc)}}
 function hotbarGeo(){const sz=SET.mobile?42:58;return{sz,hx:Math.round(VW/2-sz*4.5),hy:VH-sz-(SET.mobile?30:14)}}
