@@ -20,7 +20,7 @@ const GAMES=[
   text:'Flip, draw and swap across nine holes against computer players. Match a column to wipe it out.',meta:['vs bots','10–20 min','cards']},
  {id:'broadside',name:'Broadside',tag:'Naval combat on a 10 by 10 sea.',color:'var(--bs)',img:'/img/broadside-play.webp',title:'/img/broadside-title.webp',
   text:'Hide five warships, then trade timed shots with a computer admiral on Easy, Normal or Hard.',meta:['vs bots','10–15 min','strategy']},
- {id:'frostbound',name:'Frostbound',tag:'Mine, craft and survive the ice.',color:'var(--fb)',img:'/img/frostbound-play.webp',title:'/img/frostbound-title.webp',
+ {id:'frostbound',url:'https://frostbound-tdph.onrender.com/',name:'Frostbound',tag:'Mine, craft and survive the ice.',color:'var(--fb)',img:'/img/frostbound-play.webp',title:'/img/frostbound-title.webp',
   text:'Chop pines, craft better tools, dig for diamonds and survive frozen nights. Co-op with friends.',meta:['survival','open-ended','co-op']},
 ];
 window.CLUB_GAMES=GAMES;
@@ -128,7 +128,7 @@ async function showPlayer(id){const P=$('pBody');
 let cur=null;
 function route(){
   const h=location.hash.slice(1),g=GAMES.find(g=>g.id===h),pm=/^player-(\d+)$/.exec(h);
-  if(g){if(cur!==g.id){cur=g.id;$('frame').src='/'+g.id+'.html';$('playName').textContent=g.name}
+  if(g){if(cur!==g.id){cur=g.id;$('frame').src=g.url||('/'+g.id+'.html');$('playName').textContent=g.name}
     $('playTip').textContent=ME?'Finish a game to bank XP':'Guest game: sign in to earn XP';
     $('play').classList.add('on');document.body.style.overflow='hidden';return}
   $('play').classList.remove('on');document.body.style.overflow='';
@@ -148,7 +148,7 @@ function toast(html){const t=document.createElement('div');t.className='toast';t
 /* ---------- results from games ---------- */
 let lastRes=0;
 addEventListener('message',async e=>{
-  if(e.source!==$('frame').contentWindow||e.origin!==location.origin)return;
+  if(e.source!==$('frame').contentWindow)return;{const g=GAMES.find(x=>x.id===cur),ok=g&&g.url?new URL(g.url).origin:location.origin;if(e.origin!==ok)return}
   const m=e.data;if(!m||m.clubhouse!==1)return;
   if(m.game==='frostbound'&&m.progress){if(!ME)return;try{after(await j('/api/frost',{method:'POST',body:{progress:m.progress}}),0)}catch(_){}return}
   if(!['golf','broadside'].includes(m.game))return;
