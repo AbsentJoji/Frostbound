@@ -96,7 +96,7 @@ button{font-family:inherit}
 #tJump{right:calc(22px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));width:84px;height:84px;font-size:18px}
 #tInv{right:calc(118px + env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));width:58px;height:58px}#tMap{right:calc(118px + env(safe-area-inset-right));bottom:calc(142px + env(safe-area-inset-bottom));width:58px;height:58px}
 body.mob #goal{font-size:13px;max-width:240px}
-#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.7);z-index:15}
+#overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.7);z-index:25}
 #overlay .box{text-align:center;background:#1a2440;border:3px solid #6f93c9;border-radius:8px;padding:24px 30px}
 #overlay h2{font-size:40px;margin:0 0 6px}
 
@@ -178,7 +178,7 @@ body.mob #goal{font-size:13px;max-width:240px}
    <div><div class="opts" id="cGen"><button data-g="f">Girl</button><button data-g="m">Guy</button></div>
     <div class="opts" id="cHs"></div><div class="opts" id="cSkin"></div><div class="opts" id="cHair"></div><div class="opts" id="cCoat"></div></div></div>
   <button class="btn" id="bCharOk">Done</button></div>
- <div id="worldPick" class="hidden"><p style="margin:4px 0 8px;color:#e8f2ff">Choose a world</p><div id="slots"></div><button class="btn alt" id="bChar">Change character</button><button class="btn alt" id="bFr0">Friends</button><button class="btn alt" id="bAch0">Achievements</button><button class="btn alt" id="bMode">Change device</button></div>
+ <div id="worldPick" class="hidden"><p style="margin:4px 0 8px;color:#e8f2ff">Choose a world</p><div id="slots"></div><button class="btn alt" id="bChar">Change character</button><button class="btn alt" id="bJoin0">Join a friend</button><button class="btn alt" id="bFr0">Friends</button><button class="btn alt" id="bAch0">Achievements</button><button class="btn alt" id="bMode">Change device</button></div>
  <div class="controls" id="pcHelp">
   <div><b>A / D</b>Move</div><div><b>W / Space</b>Jump</div>
   <div><b>Left click</b>Mine, chop, attack (hold)</div>
@@ -582,7 +582,7 @@ let armor=[null,null,null],arrows=[],openBox=null,world=null,P=null,inv=null,got
 let camX=0,camY=0,mining=null,atkCd=0,swingT=0,heat=0,heatT=0,freezeT=0,regenT=0,lightDirty=true,frame=0,saveT=0,spawnT=0,rT=0,nameT=0,warnCd=0,lastPhase='';
 let slot=+(localStorage.getItem('frostbound_slot')||1);const slotKey=n=>n===1?'frostbound_save_v3':'frostbound_save_v3_'+n;let KEY=slotKey(slot);
 const tileAt=(x,y)=>(x<0||x>=W||y<0||y>=H)?T.BED:world.t[y*W+x];
-const setTile=(x,y,v)=>{world.t[y*W+x]=v;lightDirty=true};
+const setTile=(x,y,v)=>{world.t[y*W+x]=v;lightDirty=true;if(NET)netQueueTile(x,y,v)};
 const solidAt=(x,y)=>{if(x<0||x>=W||y>=H)return true;if(y<0)return false;return BP[world.t[y*W+x]].solid};
 
 // ---------- audio ----------
@@ -742,7 +742,7 @@ document.getElementById('rsearch').addEventListener('input',renderBook);
 document.getElementById('rsearch').addEventListener('keydown',e=>e.stopPropagation());
 function toggleInv(v,opt={}){invOpen=v===undefined?!invOpen:v;
  if(invOpen){openBox=opt.box!=null?opt.box:null;openFurn=opt.furn!=null?opt.furn:null;gsize=opt.table?3:2}
- else{returnGrid();openBox=null;openFurn=null;ttip.classList.add('hidden')}
+ else{if(openBox!=null&&NET)netSend({t:'box',k:openBox,items:world.boxes[openBox]});returnGrid();openBox=null;openFurn=null;ttip.classList.add('hidden')}
  document.getElementById('inv').classList.toggle('hidden',!invOpen);
  if(!invOpen&&cursorStack){addItem(cursorStack.id,cursorStack.n,true);cursorStack=null;heldEl.classList.add('hidden')}
  mouse.l=false;if(invOpen)renderInv()}
@@ -818,7 +818,7 @@ const overlapBox=(e,x,y,w,h)=>e.x<x+w&&e.x+e.w>x&&e.y<y+h&&e.y+e.h>y;
 
 // ---------- player ----------
 function newPlayer(){return{x:world.spawn.x,y:world.spawn.y,w:.65,h:1.75,vx:0,vy:0,face:1,hp:20,maxhp:20,warm:100,food:20,kb:0,inv:0,walkT:0,onGround:false}}
-function hurtPlayer(n,why){if(P.hp<=0||P.inv>0||n<=0)return;if(!/froze/.test(why))n=Math.max(1,Math.round(n*(1-armorDef()*.04)*(SET.diff==='easy'?.6:SET.diff==='hard'?1.35:1)*(hasAcc('titan_core')?.8:1)));if(P.gold>0){const a=Math.min(P.gold,n);P.gold-=a;n-=a}P.hp=Math.max(0,P.hp-n);P.inv=.6;P.hitT=.22;hitFlash=.35;sfx('hurt');if(SET.shake)shake=.1;
+function hurtPlayer(n,why){if(P.remote){if(n>0&&P.hp>0)netSend({t:'dmg',to:P.remote,n,why,sx:curMob?curMob.x+curMob.w/2:null});return}if(P.hp<=0||P.inv>0||n<=0)return;if(!/froze/.test(why))n=Math.max(1,Math.round(n*(1-armorDef()*.04)*(SET.diff==='easy'?.6:SET.diff==='hard'?1.35:1)*(hasAcc('titan_core')?.8:1)));if(P.gold>0){const a=Math.min(P.gold,n);P.gold-=a;n-=a}P.hp=Math.max(0,P.hp-n);P.inv=.6;P.hitT=.22;hitFlash=.35;sfx('hurt');if(SET.shake)shake=.1;
  for(let i=0;i<6;i++)spark((P.x+P.w/2)*TS,(P.y+.6)*TS,'#ff5d6c');if(P.hp<=0)die(why)}
 let shake=0,hitFlash=0;
 function die(why){stat('deaths');saveAch();mouse.l=false;toggleInv(false);
@@ -974,7 +974,7 @@ let achT=0;function achTick(dt){STATS.playSec=(STATS.playSec||0)+dt;achT-=dt;if(
  if(Math.random()<.1)saveAch();syncT-=1;if(syncT<=0){syncT=90;syncStats()}}
 function placeHearts(){let made=0;for(let k=0;k<40000&&made<28;k++){const x=4+Math.floor(Math.random()*(W-8)),y=world.surf[x]+30+Math.floor(Math.random()*(H-world.surf[x]-40));
   if(world.t[y*W+x]===T.AIR&&BP[world.t[(y+1)*W+x]].solid&&world.t[(y+1)*W+x]!==T.BED&&world.t[(y-1)*W+x]===T.AIR){world.t[y*W+x]=T.HEARTC;made++}}world.hc=1}
-function spawnDrop(id,n,x,y){if(!IT[id]||n<=0)return;const ex=drops.find(d=>d.id===id&&Math.abs(d.x-x)<.8&&Math.abs(d.y-y)<.8&&d.n+n<=IT[id].max);if(ex){ex.n+=n;ex.t=Math.min(ex.t,.2);return}
+function spawnDrop(id,n,x,y){if(!IT[id]||n<=0)return;if(lootTo){netSend({t:'loot',to:lootTo,items:[[id,n,x,y]]});return}const ex=drops.find(d=>d.id===id&&Math.abs(d.x-x)<.8&&Math.abs(d.y-y)<.8&&d.n+n<=IT[id].max);if(ex){ex.n+=n;ex.t=Math.min(ex.t,.2);return}
  drops.push({id,n,x,y,vx:(Math.random()-.5)*3,vy:-3-Math.random()*2,t:0,ph:Math.random()*6});if(drops.length>250)drops.shift()}
 function updateDrops(dt){const pcx=P.x+P.w/2,pcy=P.y+P.h*.55;for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.t+=dt;if(d.t>300){drops.splice(i,1);continue}
  const dx=pcx-d.x,dy=pcy-d.y,dist=Math.hypot(dx,dy);
@@ -1075,7 +1075,7 @@ function useAt(){if(P.hp<=0||invOpen)return false;
 
 // ---------- mobs ----------
 const MOB={vulture:{w:1.1,h:.6,hp:8,speed:2.4,dmg:2,why:'were picked apart by vultures'},sheep:{w:1.05,h:.9,hp:8,speed:1.2},cow:{w:1.4,h:1.2,hp:10,speed:1},pig:{w:1.1,h:.8,hp:8,speed:1.2},monkey:{w:.7,h:.9,hp:6,speed:1.8},mole:{w:.9,h:.55,hp:5,speed:.9},gorilla:{w:1.5,h:2.1,hp:50,speed:.9,dmg:6,run:3.6,why:'were pummeled by a gorilla'},frostbitten:{w:.65,h:1.75,hp:16,speed:.8,dmg:3,run:2.6,why:'were caught by the frozen dead'},vinefang:{w:1.1,h:.6,hp:10,speed:1.4,dmg:3,run:4.2,why:'were bitten by a vinefang'},beetle:{w:1,h:.7,hp:14,speed:.9,dmg:3,run:3,why:'were sliced by a shardback beetle'},ram:{w:1.1,h:.9,hp:8,speed:1.4},leopard:{w:1.3,h:.8,hp:14,speed:1.2,dmg:3,run:4.4,why:'were mauled by a snow leopard'},wolf:{w:1.1,h:.75,hp:10,speed:1.6,dmg:2,run:5.3,why:'were hunted down by frost wolves'},bird:{w:.8,h:.55,hp:4,speed:2.5},penguin:{w:.6,h:.9,hp:5,speed:1},hen:{w:.6,h:.85,hp:4,speed:1.1},fox:{w:.9,h:.65,hp:6,speed:1.3},owl:{w:.7,h:.7,hp:5,speed:2},crawler:{w:.9,h:.5,hp:8,speed:1.5,dmg:2,run:4,why:'were bitten by a cave crawler'},golem:{w:1.4,h:2.4,hp:70,speed:.8,dmg:7,run:2.1,why:'were smashed by an ice golem'},bat:{w:.7,h:.5,hp:4,speed:3,dmg:1,why:'were swarmed by ice bats'},yeti:{w:1.2,h:2.2,hp:45,speed:1,dmg:5,run:3.7,why:'were crushed by a yeti'}};
-function spawnMob(type,x,y){const d=MOB[type];mobs.push({type,x,y:y-d.h-.01,w:d.w,h:d.h,vx:0,vy:0,hp:d.hp,max:d.hp,dir:0,timer:0,face:1,hurt:0,flee:0,aggro:0,kb:0,cd:0,pcd:0,walkT:0,hpShow:0,onGround:false})}
+function spawnMob(type,x,y){const d=MOB[type];mobs.push({id:++mobSeq,type,x,y:y-d.h-.01,w:d.w,h:d.h,vx:0,vy:0,hp:d.hp,max:d.hp,dir:0,timer:0,face:1,hurt:0,flee:0,aggro:0,kb:0,cd:0,pcd:0,walkT:0,hpShow:0,onGround:false})}
 let wolfWarn=0,moonWarn=0;
 function spawnBird(x,y){spawnMob('bird',x,y);const b=mobs[mobs.length-1];b.ax=x;b.ay=y-1;b.ph=Math.random()*6;b.dir=Math.random()<.5?-1:1}
 function startDraw(){if(!countItem('arrow')){if(warnCd<=0){toast('You need arrows. Craft them from stick, feather and stone.');warnCd=2}return}P.draw=.001}
@@ -1148,13 +1148,13 @@ function updateBird(m,dt,dx,dy){m.ph+=dt;if(m.baby){m.grow-=dt;if(m.grow<=0)grow
  m.face=Math.sign(m.vx)||m.face;
  const ox=m.x,oy=m.y;m.x+=m.vx*dt;if(hits(m)){m.x=ox;m.dir*=-1}m.y+=m.vy*dt;if(hits(m)){m.y=oy}
  if(m.x<1||m.x>W-2)m.dir*=-1,m.x=clamp(m.x,1,W-2)}
-function hitMob(m,ov){const tool=held();const dmg=ov||(tool&&tool.tool!=='bow'&&tool.dmg?tool.dmg:2);m.hp-=dmg;m.hurt=.2;m.hpShow=3;const dir=Math.sign(m.x+m.w/2-(P.x+P.w/2))||1;
+function hitMob(m,ov){const tool=held();const dmg=ov||(tool&&tool.tool!=='bow'&&tool.dmg?tool.dmg:2);if(isGuest()&&m.ghost){netSend({t:'hit',id:m.id,dmg});m.hurt=.2;m.hpShow=3;sfx('hit');for(let i=0;i<5;i++)spark((m.x+m.w/2)*TS,(m.y+m.h/2)*TS,'#ffffff');return}m.hp-=dmg;m.hurt=.2;m.hpShow=3;const dir=Math.sign(m.x+m.w/2-(hitFromX!=null?hitFromX:P.x+P.w/2))||1;
  if(!MOB[m.type].boss){m.vx=dir*4;m.vy=-3.5;m.kb=.2}sfx('hit');for(let i=0;i<5;i++)spark((m.x+m.w/2)*TS,(m.y+m.h/2)*TS,'#ffffff');
  if(FOOD[m.type]||m.type==='bird')m.flee=4;else if(m.type==='bat')m.flee=.8;else{m.aggro=12;if(m.type==='wolf'){m.lt=Math.min(m.lt||1,1);mobs.forEach(o=>{if(o.type==='wolf'&&Math.abs(o.x-m.x)<14)o.aggro=12})}}
  if(m.hp<=0){if(!mobs.includes(m))return;mobs.splice(mobs.indexOf(m),1);for(let i=0;i<14;i++)spark((m.x+m.w/2)*TS,(m.y+m.h/2)*TS,m.type==='bird'?'#bfe8ff':'#eef0f4');
   const cx=m.x+m.w/2,cy=m.y+m.h/2;for(const [id,a,b] of DROPS[m.type]){const n=a+Math.floor(Math.random()*(b-a+1));if(n)spawnDrop(id,n,cx,cy)}
   if(MOB[m.type].dmg){const r=Math.random();const pd=r<.007?'potion_gold':r<.022?'potion_full':r<.062?'potion_half':r<.16?'potion_small':null;if(pd)spawnDrop(pd,1,cx,cy)}
-  onKill(m);if(MOB[m.type].boss)bossDead(m)}}
+  if(lootTo)netSend({t:'kill',to:lootTo,type:m.type});else onKill(m);if(MOB[m.type].boss)bossDead(m)}}
 const PREY={fox:['hen'],leopard:['ram','penguin','sheep'],wolf:['ram','sheep','pig'],yeti:['ram','penguin','hen','sheep','cow','pig','fox','monkey'],gorilla:['monkey'],vinefang:['monkey','hen'],frostbitten:['cow','pig','sheep']};
 function preyDir(m,dt){const L=PREY[m.type];if(!L)return 0;if(m.prey&&(m.prey.hp<=0||!mobs.includes(m.prey)||Math.abs(m.prey.x-m.x)>12))m.prey=null;
  if(!m.prey&&Math.random()<dt*.5)m.prey=mobs.find(o=>L.includes(o.type)&&!o.keep&&Math.abs(o.x-m.x)<9&&Math.abs(o.y-m.y)<3)||null;const q=m.prey;if(!q)return 0;
@@ -1202,6 +1202,7 @@ function bossTick(dt){if(bossCd>0)bossCd-=dt;
  for(let i=bossShots.length-1;i>=0;i--){const s=bossShots[i];s.life-=dt;s.vy+=s.g*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;let dead=s.life<=0;
   if(!dead&&solidAt(Math.floor(s.x),Math.floor(s.y))){dead=true;for(let k=0;k<5;k++)spark(s.x*TS,s.y*TS,s.c)}
   if(!dead&&s.x>P.x-.1&&s.x<P.x+P.w+.1&&s.y>P.y-.1&&s.y<P.y+P.h+.1){dead=true;hurtPlayer(s.dmg,s.why);for(let k=0;k<6;k++)spark(s.x*TS,s.y*TS,s.c)}
+  if(!dead&&s.dmg>0&&NET)for(const pe of peers.values())if(pe.hp>0&&s.x>pe.x-.1&&s.x<pe.x+pe.w+.1&&s.y>pe.y-.1&&s.y<pe.y+pe.h+.1){dead=true;netSend({t:'dmg',to:pe.pid,n:s.dmg,why:s.why});break}
   if(dead)bossShots.splice(i,1)}}
 function bossAI(m,dt,dx,dy,dist){const D=MOB[m.type],mad=m.hp<m.max/2;m.t+=dt;
  if(dist>55&&m.st!=='intro'){mobs.splice(mobs.indexOf(m),1);toast(`The ${BOSS[m.type].name} lost track of you`,'#c8d8ff');bossCd=120;return}
@@ -1306,8 +1307,9 @@ function drawBossBar(){const b=bossAlive();if(!b)return;const w=clamp(VW-480,160
  ctx.fillStyle='rgba(8,12,28,.75)';ctx.fillRect(x-2,y+22,w+4,14);ctx.fillStyle='#3a1420';ctx.fillRect(x,y+24,w,10);
  const f=clamp(b.hp/b.max,0,1);ctx.fillStyle=b.hp<b.max/2?'#ff4a5a':B.col;ctx.fillRect(x,y+24,w*f,10);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x,y+24,w*f,3);ctx.textAlign='left'}
 function updateMobs(dt){
+ if(isGuest()){cactusHurt();fishTick(dt);updateDrops(dt);achTick(dt);ghostTick(dt);bossTick(dt);return}
  const pcx=P.x+P.w/2,pcy=P.y+P.h/2,night=isNight();cactusHurt();fishTick(dt);updateDrops(dt);achTick(dt);bossTick(dt);
- for(let i=mobs.length-1;i>=0;i--){const m=mobs[i],mcx=m.x+m.w/2,dx=pcx-mcx,dy=pcy-(m.y+m.h/2),dist=Math.hypot(dx,dy);
+ const HP0=P;for(let i=mobs.length-1;i>=0;i--){P=mobTarget(mobs[i],HP0);curMob=mobs[i];try{const pcx=P.x+P.w/2,pcy=P.y+P.h/2;const m=mobs[i],mcx=m.x+m.w/2,dx=pcx-mcx,dy=pcy-(m.y+m.h/2),dist=Math.hypot(dx,dy);
   if((Math.abs(dx)>75&&!m.keep)||((m.type==='wolf'||m.type==='frostbitten')&&!night&&dist>18)||(SURFP[m.type]&&!m.keep&&m.y>world.surf[Math.floor(clamp(mcx,0,W-1))]+8&&dist>14)){mobs.splice(i,1);continue}
   if(m.keep&&Math.abs(dx)>60)continue;
   m.hurt-=dt;m.hpShow-=dt;m.cd-=dt;m.pcd-=dt;m.aggro-=dt;
@@ -1335,7 +1337,7 @@ function updateMobs(dt){
   if(m.hitWall&&m.onGround&&m.kb<=0)m.vy=m.type==='ram'?-9.5:-10.2;
   if(m.onGround&&Math.abs(m.vx)>.2)m.walkT+=dt;
   if(m.y>H)mobs.splice(i,1);
- }
+ }finally{P=HP0;curMob=null}}
  spawnT-=dt;if(spawnT>0)return;spawnT=1.6;bossSpawnTick();if(mobs.filter(m=>!m.keep&&m.type!=='bat').length>=12)return;
  const cnt=t=>mobs.filter(m=>m.type===t).length,rams=mobs.filter(m=>m.type==='ram').length,leos=mobs.filter(m=>m.type==='leopard'),wolves=mobs.filter(m=>m.type==='wolf').length,birds=mobs.filter(m=>m.type==='bird').length;
  const surfLeo=leos.filter(m=>m.y<world.surf[Math.floor(clamp(m.x,0,W-1))]+6).length,caveLeo=leos.length-surfLeo;
@@ -1586,7 +1588,7 @@ function drawPlayer(){const p=P;
  if(p.fish&&inv[sel]&&inv[sel].id==='rod'){const n=performance.now()/1000;if(p.fish.cast>0){const k=1-p.fish.cast/.5;ang=k<.35?-1.35-k/.35*1.5:-2.85+(k-.35)/.65*2.2}else ang=p.fish.bite>0?-.95+Math.sin(n*42)*.22:-1.35+Math.sin(n*1.4)*.05}p.rodAng=ang;
  if(hasAcc('backpack')||hasAcc('big_pack')){const big=hasAcc('big_pack'),c=big?['#b89470','#e6d3b4','#7d5f42']:['#8a5a34','#b07a48','#5a3a20'],bb=p.onGround&&amt>.15?Math.round(Math.abs(Math.sin(ph))):0,F=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y-bb,w,h)};
   F(-8,-19,6,12,'#141826');F(-7,-18,4,10,c[0]);F(-7,-18,1,10,c[1]);F(-7,-15,4,1,c[2]);F(-6,-14,2,1,'#e0b84a');if(big){F(-9,-22,7,4,'#141826');F(-8,-21,5,2,'#5a7aa8');F(-8,-21,5,1,'#7a9ac8')}}
- drawChar(ctx,{ph:p.rope?(p.climbT||0)*8:ph,amt:p.rope?.5:amt,air,armAng:ang,backAng:back,held:inv[sel]&&inv[sel].id,armor,hurt:p.hitT>0,t:performance.now()/1000});
+ p.lastAng=ang;p.lastBack=back;drawChar(ctx,{ph:p.rope?(p.climbT||0)*8:ph,amt:p.rope?.5:amt,air,armAng:ang,backAng:back,held:inv[sel]&&inv[sel].id,armor,hurt:p.hitT>0,t:performance.now()/1000});
  ctx.restore()}
 function drawNameTag(){const nm=(SET.name||'').trim();if(!nm||!P)return;const x=(P.x+P.w/2)*TS,y=P.y*TS-(armor[0]?11:7);
  ctx.font='600 7px Fredoka,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';const w=ctx.measureText(nm).width+6;
@@ -1672,7 +1674,7 @@ function render(dt){
   ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect((P.x+P.w/2)*TS-8,(P.y)*TS-8,16,3);ctx.fillStyle=bowPower()>=1?'#ffd66b':'#9cc7ff';ctx.fillRect((P.x+P.w/2)*TS-8,(P.y)*TS-8,16*bowPower(),3)}
  if(P.hook){const h=P.hook;ctx.strokeStyle='#cfd6df';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo((P.x+P.w/2)*TS,(P.y+.6)*TS);ctx.lineTo(h.x*TS,h.y*TS);ctx.stroke();ctx.fillStyle='#e6eaef';ctx.fillRect(h.x*TS-2,h.y*TS-2,4,4)}
  for(const a of arrows){const l=Math.hypot(a.vx,a.vy)||1,ux=a.vx/l,uy=a.vy/l;ctx.strokeStyle='#9a6a3a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x*TS,a.y*TS);ctx.lineTo(a.x*TS-ux*10,a.y*TS-uy*10);ctx.stroke();ctx.fillStyle='#c9ced6';ctx.fillRect(a.x*TS-1,a.y*TS-1,2,2);ctx.fillStyle='#fff';ctx.fillRect(a.x*TS-ux*10-1,a.y*TS-uy*10-1,2,2)}
- drawPlayer();
+ if(NET)drawPeers();drawPlayer();
  if(P.fish){const f=P.fish,n=performance.now()/1000,a=P.rodAng||-1.3,c=Math.cos(a),sn=Math.sin(a),vx=22*Math.sin(2.15),vy=8-22*Math.cos(2.15),tx=1+vx*c-vy*sn,ty=-16+vx*sn+vy*c;
   const rx=(P.x+P.w/2)*TS+P.face*tx,ry=(P.y+P.h)*TS+ty;let bx=f.x*TS,by=f.y*TS+(f.bite>0?2+Math.sin(n*30)*1.5:Math.sin(n*3)*.6);
   if(f.cast>0){const k=1-f.cast/.5;if(k<.35){bx=rx;by=ry+3}else{const k2=(k-.35)/.65;bx=rx+(f.x*TS-rx)*k2;by=ry+(f.y*TS-ry)*k2-Math.sin(k2*Math.PI)*26}}
@@ -1741,8 +1743,107 @@ function drawHUD(dl){
 }
 // ---------- loop ----------
 let last=performance.now();
+// ---------- co-op (live multiplayer) ----------
+const WSURL=API.replace(/^http/,'ws')+'/ws';
+let NET=null,netApplying=false,mobSeq=0,lootTo=0,curMob=null;const peers=new Map();
+const isGuest=()=>!!(NET&&NET.role==='guest'),netOn=()=>!!(NET&&NET.ws.readyState===1);
+function netSend(o){if(netOn())NET.ws.send(JSON.stringify(o))}
+function netQueueTile(x,y,v){if(NET&&!netApplying)NET.q.push(x,y,v)}
+function netConnect(role,code,onMsg,onErr){return new Promise(async(res,rej)=>{
+ try{await api('/healthz')}catch(e){}
+ let a;try{a=await ensureAcct()}catch(e){return rej(new Error('Could not reach the game server. Try again in a minute.'))}
+ let ws;try{ws=new WebSocket(WSURL)}catch(e){return rej(e)}
+ const n={ws,role:role==='join'?'guest':'host',code:null,q:[],pT:0,mT:0,fT:0,ok:false};let done=false;
+ const tm=setTimeout(()=>{if(!done){done=true;try{ws.close()}catch(e){}rej(new Error('The server took too long to answer. Try again.'))}},20000);
+ ws.onopen=()=>ws.send(JSON.stringify({t:'hello',token:a.token,role,code,name:(SET.name||'Explorer'),char:SET.char}));
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(er){return}
+  if(!done){if(m.t==='err'){done=true;clearTimeout(tm);return rej(new Error(m.msg))}if(m.t==='hosting'||m.t==='joined'){done=true;clearTimeout(tm);n.ok=true;n.code=m.code||code;n.pid=m.pid||0;n.hostName=m.host;NET=n;res(m);return}}
+  onMsg(m)};
+ ws.onclose=()=>{clearTimeout(tm);if(!done){done=true;rej(new Error('Could not connect. Try again in a minute.'))}else if(NET===n){onErr&&onErr()}};
+ ws.onerror=()=>{}})}
+// --- peers ---
+function peerFrom(m){let pe=peers.get(m.from);if(!pe){pe={pid:m.from,name:m.name||'Friend',char:m.char||{g:'m',s:1,h:1,c:0},x:0,y:0,tx:0,ty:0,w:.65,h:1.75,vx:0,vy:0,face:1,hp:20,inv:0,kb:0,onGround:true,remote:m.from,armor:[],seen:0};peers.set(m.from,pe)}return pe}
+function applyPeerState(m){const pe=peerFrom(m);if(!pe.seen){pe.x=m.x;pe.y=m.y}pe.seen=performance.now();pe.tx=m.x;pe.ty=m.y;pe.vx=m.vx;pe.vy=m.vy;pe.face=m.f;pe.amt=m.a;pe.ph=m.ph;pe.ang=m.ang;pe.back=m.bk;pe.air=m.air;pe.held=m.held;pe.armor=(m.ar||[]).map(id=>id?{id}:null);pe.hp=m.hp;pe.onGround=!m.air;pe.hurt=m.hu;if(m.name)pe.name=m.name;if(m.char)pe.char=m.char;pe.pk=m.pk}
+function updatePeers(dt){for(const pe of peers.values()){const k=Math.min(1,dt*14);pe.x+=(pe.tx-pe.x)*k;pe.y+=(pe.ty-pe.y)*k;if(Math.abs(pe.tx-pe.x)>6||Math.abs(pe.ty-pe.y)>6){pe.x=pe.tx;pe.y=pe.ty}}}
+function drawPeers(){for(const pe of peers.values()){if(!pe.seen||pe.hp<=0)continue;ctx.save();ctx.translate(Math.round((pe.x+pe.w/2)*TS),Math.round((pe.y+pe.h)*TS));ctx.scale(pe.face||1,1);
+  if(pe.pk){const big=pe.pk===2,c=big?['#b89470','#e6d3b4','#7d5f42']:['#8a5a34','#b07a48','#5a3a20'],F=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h)};F(-8,-19,6,12,'#141826');F(-7,-18,4,10,c[0]);F(-7,-18,1,10,c[1]);F(-7,-15,4,1,c[2])}
+  drawChar(ctx,{char:pe.char,ph:pe.ph||0,amt:pe.amt||0,air:pe.air,armAng:pe.ang??.12,backAng:pe.back??-.12,held:pe.held,armor:pe.armor,hurt:pe.hurt,t:performance.now()/1000});ctx.restore();
+  drawTag(pe.name,(pe.x+pe.w/2)*TS,pe.y*TS-(pe.armor[0]?11:7),'#9cf0ff')}}
+function drawTag(nm,x,y,col){if(!nm)return;ctx.font='600 7px Fredoka,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';const w=ctx.measureText(nm).width+6;
+ ctx.fillStyle='rgba(8,14,32,.55)';ctx.fillRect(Math.round(x-w/2),Math.round(y-9),Math.round(w),9);ctx.fillStyle=col||'#ffffff';ctx.fillText(nm,x,y-.5);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+// --- messages ---
+function netTick(dt){if(!NET)return;updatePeers(dt);if(!netOn())return;
+ NET.pT-=dt;if(NET.pT<=0){NET.pT=1/12;const p=P;netSend({t:'p',x:+p.x.toFixed(3),y:+p.y.toFixed(3),vx:+p.vx.toFixed(2),vy:+p.vy.toFixed(2),f:p.face,a:+(p.amt||0).toFixed(2),ph:+((p.walkT||0)*11).toFixed(2),ang:+(p.lastAng||0).toFixed(2),bk:+(p.lastBack||0).toFixed(2),air:!p.onGround&&!p.wet&&!p.rope,held:inv[sel]&&inv[sel].id||null,ar:armor.map(a=>a&&a.id),hp:p.hp,hu:p.hitT>0,pk:hasAcc('big_pack')?2:hasAcc('backpack')?1:0,name:SET.name||'Explorer',char:SET.char})}
+ NET.fT-=dt;if(NET.fT<=0&&NET.q.length){NET.fT=.1;netSend({t:'set',c:NET.q});NET.q=[]}
+ if(NET.role==='host'&&peers.size){NET.mT-=dt;if(NET.mT<=0){NET.mT=1/8;sendMobs()}}}
+function sendMobs(){const L=[];for(const m of mobs){let near=false;for(const pe of peers.values())if(Math.abs(pe.x-m.x)<50&&Math.abs(pe.y-m.y)<40){near=true;break}if(!near)continue;
+  const fl=(m.baby?1:0)|(m.shorn>0?2:0)|(m.onGround?4:0)|(m.love>0?8:0)|(m.keep?16:0);const e=[m.id,m.type,+m.x.toFixed(2),+m.y.toFixed(2),m.face,Math.ceil(m.hp),m.max,+(m.vx||0).toFixed(1),fl,m.st||''];
+  if(m.seg)e.push(m.seg.map(s=>+s.x.toFixed(2)+','+(+s.y.toFixed(2))).join(';'),+(m.ang||0).toFixed(2));L.push(e)}
+ netSend({t:'mobs',m:L,time,day,s:bossShots.map(s=>[+s.x.toFixed(2),+s.y.toFixed(2),+s.vx.toFixed(1),+s.vy.toFixed(1),s.g,s.c,s.r])})}
+function applyMobs(msg){time=msg.time;day=msg.day;const old=new Map(mobs.map(m=>[m.id,m]));const out=[];
+ for(const e of msg.m){const [id,type,x,y,face,hp,max,vx,fl,st,seg,ang]=e;if(!MOB[type])continue;let g=old.get(id);
+  if(!g){const d=MOB[type];g={id,type,x,y,w:d.w,h:d.h,vx:0,vy:0,hp,max,face,hurt:0,hpShow:0,walkT:0,t:0,ghost:1,flap:0,ph:Math.random()*6};if(fl&1){g.baby=true;g.w*=.6;g.h*=.6}}
+  if(hp<g.hp){g.hurt=.2;g.hpShow=3}g.tx=x;g.ty=y;g.face=face;g.hp=hp;g.max=max;g.vx=vx;g.st=st;g.onGround=!!(fl&4);g.shorn=fl&2?1:0;g.love=fl&8?1:0;g.keep=!!(fl&16);if(MOB[type].boss)g.boss=1;
+  if(seg){const pts=seg.split(';').map(q=>{const [a,b]=q.split(',');return{x:+a,y:+b}});if(!g.seg||g.seg.length!==pts.length)g.seg=pts;g.tseg=pts;g.ang=ang}
+  out.push(g)}
+ mobs=out;bossShots=msg.s.map(([x,y,vx,vy,g,c,r])=>({x,y,vx,vy,g,c,r,dmg:0,life:1}))}
+function ghostTick(dt){for(const g of mobs){if(g.tx==null){g.tx=g.x;g.ty=g.y}const k=Math.min(1,dt*10);g.x+=(g.tx-g.x)*k;g.y+=(g.ty-g.y)*k;g.hurt-=dt;g.hpShow-=dt;g.t=(g.t||0)+dt;g.flap=(g.flap||0)+dt*20;g.ph=(g.ph||0)+dt;
+  if(g.onGround&&Math.abs(g.vx)>.2)g.walkT+=dt;if(g.tseg)for(let i=0;i<g.seg.length;i++){g.seg[i].x+=(g.tseg[i].x-g.seg[i].x)*k;g.seg[i].y+=(g.tseg[i].y-g.seg[i].y)*k}}}
+function applyTiles(c){netApplying=true;for(let i=0;i+2<c.length;i+=3){const x=c[i],y=c[i+1],v=c[i+2];if(x<0||y<0||x>=W||y>=H)continue;world.t[y*W+x]=v;if(v===T.WATER)world.wl[y*W+x]=8;else world.wl[y*W+x]=0;lightDirty=true}netApplying=false}
+function netMsg(m){
+ if(m.t==='p'){applyPeerState(m);return}
+ if(m.t==='set'){applyTiles(m.c||[]);return}
+ if(m.t==='join'){const pe=peerFrom(m);pe.name=m.name||'Friend';if(m.char)pe.char=m.char;toast(`${pe.name} joined the world!`,'#9cf0ff');
+  if(NET.role==='host')netSend({t:'world',to:m.from,seed:world.seed,ver:world.ver||1,tl:b64(world.t),wl:b64(world.wl),boxes:world.boxes,time,day,spawn:world.spawn,players:[{pid:0,name:SET.name||'Explorer',char:SET.char},...[...peers.values()].filter(q=>q.pid!==m.from).map(q=>({pid:q.pid,name:q.name,char:q.char}))]});return}
+ if(m.t==='leave'){const pe=peers.get(m.from);if(pe)toast(`${pe.name} left the world`,'#c8d8ff');peers.delete(m.from);return}
+ if(m.t==='box'){world.boxes[m.k]=m.items;return}
+ if(m.t==='chat'){const pe=peers.get(m.from);toast(`${pe?pe.name:'Friend'}: ${String(m.text).slice(0,80)}`,'#e8f2ff');return}
+ if(NET.role==='host'){
+  if(m.t==='hit'){const mb=mobs.find(o=>o.id===m.id);const pe=peers.get(m.from);if(mb&&pe){lootTo=m.from;hitFromX=pe.x+pe.w/2;try{hitMob(mb,Math.max(1,Math.min(30,+m.dmg||2)))}finally{lootTo=0;hitFromX=null}}return}
+ }else{
+  if(m.t==='world'){startGuest(m);return}
+  if(m.t==='mobs'){if(gameOn)applyMobs(m);return}
+  if(m.t==='dmg'){if(P&&P.hp>0){hurtPlayer(m.n,m.why);if(P.hp>0&&m.sx!=null){P.vx=(Math.sign(P.x+P.w/2-m.sx)||1)*3.6;P.vy=Math.min(P.vy,-3);P.kb=.12}}return}
+  if(m.t==='loot'){for(const [id,n,x,y] of m.items||[])if(IT[id])spawnDrop(id,n,x,y);return}
+  if(m.t==='kill'){const fake={type:m.type};if(MOB[m.type]){onKill(fake);if(MOB[m.type].boss){unlock('boss');unlock('boss_'+m.type);if(['alpha','titan','wraith','worm'].every(t=>ACHS['boss_'+t]))unlock('boss_all')}}return}
+ }}
+let hitFromX=null,lootBuf=null;
+function netLost(){const ov=document.getElementById('overlay');
+ if(isGuest()){save();NET=null;peers.clear();paused=true;document.getElementById('ovbox').innerHTML=`<h2>Disconnected</h2><p style="font-size:18px;color:#bcd3f0">The host closed their world or the connection dropped. Your items are saved for next time you join.</p><button class="btn" id="bBackT">Back to title</button>`;ov.classList.remove('hidden');document.getElementById('bBackT').onclick=()=>location.reload()}
+ else{NET=null;peers.clear();toast('Co-op connection closed. Your friends were disconnected.','#ff9a8a')}}
+// --- host ---
+async function startHosting(btn){if(NET){return}if(btn){btn.disabled=true;btn.textContent='Opening your world...'}
+ try{await netConnect('host',null,netMsg,netLost);toast(`Your world is open! Friends join with code ${NET.code}`,'#9cf0ff')}catch(e){toast(e.message,'#ff9a8a')}
+ if(btn)openInvite()}
+function stopHosting(){if(NET&&NET.role==='host'){const n=NET;NET=null;peers.clear();try{n.ws.close()}catch(e){}toast('Your world is closed to friends','#c8d8ff')}}
+function openInvite(){const on=NET&&NET.role==='host';
+ panelOpen(`<h2>Play with friends</h2>${on?`<p style="font-size:18px;color:#bcd3f0;margin:4px 0">Your world is open. Friends join with your code:</p><div style="font-size:40px;letter-spacing:6px;color:#ffd66b;margin:6px 0 10px">${NET.code}</div><p style="color:#bcd3f0;margin:0 0 8px">${peers.size?'Playing now: '+[...peers.values()].map(p=>escapeHtml(p.name)).join(', '):'Nobody has joined yet.'}</p><button class="btn alt" id="bStopH">Close my world</button>`
+  :`<p style="font-size:18px;color:#bcd3f0;margin:4px 0 10px">Open this world so up to 3 friends can join you live. They need your friend code.</p><button class="btn" id="bOpenH">Open my world</button>`}`,openSettings);
+ const o=document.getElementById('bOpenH');if(o)o.onclick=()=>startHosting(o);const s=document.getElementById('bStopH');if(s)s.onclick=()=>{stopHosting();openInvite()}}
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// --- guest ---
+function openJoin(){panelOpen(`<h2>Join a friend</h2><p style="font-size:18px;color:#bcd3f0;margin:4px 0 10px">Ask your friend to open their world (Settings, then Play with friends) and type their code here.</p>
+ <input id="jCode" maxlength="6" placeholder="ABC123" style="font:600 28px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:5px;width:200px;text-align:center;padding:6px;border-radius:10px;border:2px solid #4a6aa8;background:#0b1229;color:#fff"><div id="jMsg" style="min-height:24px;color:#ffb0a0;margin:8px 0"></div><button class="btn" id="bJoinGo">Join</button>`);
+ const inp=document.getElementById('jCode');inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()});setTimeout(()=>inp.focus(),50);
+ const go=async()=>{const code=inp.value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code)){document.getElementById('jMsg').textContent='Codes are 6 letters or numbers.';return}
+  const b=document.getElementById('bJoinGo');b.disabled=true;b.textContent='Connecting...';document.getElementById('jMsg').style.color='#bcd3f0';document.getElementById('jMsg').textContent='Waking up the server. This can take up to a minute.';
+  try{await netConnect('join',code,netMsg,netLost);document.getElementById('jMsg').textContent=`Joining ${NET.hostName}'s world...`}catch(e){document.getElementById('jMsg').style.color='#ffb0a0';document.getElementById('jMsg').textContent=e.message;b.disabled=false;b.textContent='Join'}};
+ document.getElementById('bJoinGo').onclick=go}
+const coopKey=()=>'frostbound_coop_'+(NET&&NET.code||'x');
+function startGuest(m){world=genWorld(m.seed,m.ver);world.t=unb64(m.tl);world.wl=unb64(m.wl);world.boxes=m.boxes||{};world.spawn=m.spawn||world.spawn;world.hc=1;world.seen=new Uint8Array(W*H).fill(1);world.guest=1;
+ for(const q of m.players||[]){const pe=peerFrom({from:q.pid});pe.name=q.name;if(q.char)pe.char=q.char}
+ let mine=null;try{mine=JSON.parse(localStorage.getItem(coopKey()))}catch(e){}
+ inv=(mine&&mine.inv)||Array(54).fill(null);while(inv.length<54)inv.push(null);armor=(mine&&mine.armor)||[null,null,null];acc=(mine&&mine.acc)||[null,null,null];got=(mine&&mine.got)||{};goalIdx=(mine&&mine.goalIdx)||0;
+ time=m.time;day=m.day;P=newPlayer();if(mine&&mine.p)Object.assign(P,mine.p,{x:P.x,y:P.y});
+ drops=[];mobs=[];bossShots=[];parts=[];arrows=[];lastPhase='';camX=P.x-VW/S/TS/2;camY=P.y-VH/S/TS/2;lightDirty=true;
+ document.getElementById('overlay').classList.add('hidden');document.getElementById('title').classList.add('hidden');
+ gameOn=true;paused=false;checkGoals();CYCLE=SET.daylen==='long'?900:480;document.getElementById('gear').classList.remove('hidden');applyMode();document.getElementById('goal').classList.toggle('hidden',!SET.goal);try{ac()}catch(e){}
+ toast(`You joined ${NET.hostName}'s world!`,'#9cf0ff')}
+function saveGuest(){try{localStorage.setItem(coopKey(),JSON.stringify({inv,armor,acc,got,goalIdx,p:{hp:Math.max(1,P.hp),maxhp:P.maxhp,food:P.food,warm:P.warm,gold:P.gold||0}}))}catch(e){}}
+
+function mobTarget(m,H0){if(!NET||!peers.size)return H0;let best=H0.hp>0?H0:null,bd=best?Math.hypot(H0.x-m.x,H0.y-m.y):1e9;const now=performance.now();for(const pe of peers.values()){if(pe.hp<=0||now-pe.seen>4000)continue;const d=Math.hypot(pe.x-m.x,pe.y-m.y);if(d<bd){bd=d;best=pe}}return best||H0}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;frame++;
- if(gameOn&&!paused){
+ if(gameOn&&(!paused||NET)){
   const prevPhase=lastPhase;time+=dt/CYCLE;if(time>=1){time-=1;day++;toast(`Day ${day}`,'#ffd66b')}
   const ph=time<.57?'day':time<.68?'dusk':time<.93?'night':'dawn';
   if(ph!==prevPhase&&prevPhase){if(ph==='dusk')toast('The sun is setting. Get inside before the snowstorm!','#ffb057');if(ph==='night')toast('Night: snowstorm! Stay sheltered and warm.','#9cd0ff');if(ph==='dawn')toast('Dawn breaks. The storm is fading.','#ffd66b')}
@@ -1751,7 +1852,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;frame++;
   if(P.hp>0){updatePlayer(dt);updateWarmth(dt);updateMining(dt);revT-=dt;if(revT<=0){revT=.15;reveal()}
    if(mouse.r&&!invOpen){rT+=dt;const s=inv[sel];if(rT>.25){rT=0;if(s&&(IT[s.id].block!=null||s.id==='seeds'))useAt()}}
    if(P.draw>0&&!(inv[sel]&&inv[sel].id==='bow'))P.draw=0;}
-  updateMobs(dt);updateArrows(dt);if(frame%30===0){musicTick();ambientSounds()}nameT-=dt;tickT-=dt;if(tickT<=0){tickT=.25;worldTick()}
+  updateMobs(dt);netTick(dt);updateArrows(dt);if(frame%30===0){musicTick();ambientSounds()}nameT-=dt;tickT-=dt;if(tickT<=0){tickT=.25;worldTick()}
   saveT+=dt;if(saveT>20){saveT=0;save()}
  }
  if(gameOn)render(dt);
@@ -1760,7 +1861,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;frame++;
 // ---------- save / start ----------
 function b64(arr){let s='';for(let i=0;i<arr.length;i+=0x8000)s+=String.fromCharCode.apply(null,arr.subarray(i,i+0x8000));return btoa(s)}
 function unb64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function save(){if(!world)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,ver:world.ver||1,seed:world.seed,t:b64(world.t),seen:b64(world.seen),wl:b64(world.wl),boxes:world.boxes,crops:world.crops,nests:world.nests,bed:world.bed,armor,acc,furn:world.furn,pets:mobs.filter(m=>m.keep).map(m=>({type:m.type,x:m.x,y:m.y,baby:m.baby,grow:m.grow,shorn:m.shorn})),inv,got,goalIdx,time,day,meta:{name:SET.name||'',at:Date.now()},p:{x:P.x,y:P.y,hp:Math.max(1,P.hp),warm:P.warm,food:P.food,maxhp:P.maxhp,gold:P.gold||0},drops:drops.slice(-120).map(d=>({id:d.id,n:d.n,x:d.x,y:d.y})),hc:world.hc||0,ps:1}))}catch(e){}}
+function save(){if(!world)return;if(world.guest){saveGuest();return}try{localStorage.setItem(KEY,JSON.stringify({v:1,ver:world.ver||1,seed:world.seed,t:b64(world.t),seen:b64(world.seen),wl:b64(world.wl),boxes:world.boxes,crops:world.crops,nests:world.nests,bed:world.bed,armor,acc,furn:world.furn,pets:mobs.filter(m=>m.keep).map(m=>({type:m.type,x:m.x,y:m.y,baby:m.baby,grow:m.grow,shorn:m.shorn})),inv,got,goalIdx,time,day,meta:{name:SET.name||'',at:Date.now()},p:{x:P.x,y:P.y,hp:Math.max(1,P.hp),warm:P.warm,food:P.food,maxhp:P.maxhp,gold:P.gold||0},drops:drops.slice(-120).map(d=>({id:d.id,n:d.n,x:d.x,y:d.y})),hc:world.hc||0,ps:1}))}catch(e){}}
 addEventListener('beforeunload',()=>{if(gameOn)save()});
 function startGame(data){
  if(data){world=genWorld(data.seed,data.ver||1);world.t=unb64(data.t);if(data.seen)world.seen=unb64(data.seen);if(data.wl)world.wl=unb64(data.wl);if(!data.ps)sealPonds(world.t,world.wl);world.boxes=data.boxes||{};world.crops=data.crops||[];world.nests=data.nests||{};world.bed=data.bed||null;inv=data.inv;while(inv.length<54)inv.push(null);got=data.got||{};goalIdx=data.goalIdx||0;time=data.time;day=data.day;P=newPlayer();Object.assign(P,data.p)}
@@ -1785,7 +1886,7 @@ function showCharPick(){document.getElementById('modePick').classList.add('hidde
 document.getElementById('charPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g)SET.char.g=b.dataset.g;else if(b.dataset.k)SET.char[b.dataset.k]=+b.dataset.i;else return;saveSet();renderCharPick()});
 document.getElementById('cName').addEventListener('keydown',e=>e.stopPropagation());
 document.getElementById('bCharOk').onclick=()=>{SET.name=document.getElementById('cName').value.trim().slice(0,16);saveSet();document.getElementById('charPick').classList.add('hidden');document.getElementById('worldPick').classList.remove('hidden')};
-document.getElementById('bChar').onclick=showCharPick;document.getElementById('bFr0').onclick=()=>openFriends();document.getElementById('bAch0').onclick=()=>openAch();
+document.getElementById('bChar').onclick=showCharPick;document.getElementById('bFr0').onclick=()=>openFriends();document.getElementById('bJoin0').onclick=()=>openJoin();document.getElementById('bAch0').onclick=()=>openAch();
 function pickMode(mob){SET.mobile=mob;saveSet();document.body.classList.toggle('mob',mob);document.getElementById('modePick').classList.add('hidden');if(!SET.name&&!SET.charDone){SET.charDone=1;saveSet();showCharPick()}else document.getElementById('worldPick').classList.remove('hidden');document.getElementById('pcHelp').classList.toggle('hidden',mob)}
 document.getElementById('bPC').onclick=()=>pickMode(false);document.getElementById('bMob').onclick=()=>pickMode(true);
 document.getElementById('bMode').onclick=()=>{document.getElementById('modePick').classList.remove('hidden');document.getElementById('worldPick').classList.add('hidden')};
@@ -1800,15 +1901,15 @@ function openSettings(){if(!gameOn)return;if(invOpen)toggleInv(false);paused=tru
   <div class="row">Controls${sel2('sMob',[['pc','Computer'],['mob','Mobile touch']],SET.mobile?'mob':'pc')}</div>
   <div class="row">Screen shake${sel2('sShake',[['1','On'],['0','Off']],SET.shake?'1':'0')}</div>
   <div class="row">Show goals${sel2('sGoal',[['1','On'],['0','Off']],SET.goal?'1':'0')}</div>
-  <div class="row2"><button class="btn alt" id="bFr">Friends</button><button class="btn alt" id="bAch">Achievements</button></div>
-  <button class="btn" id="bRes">Resume</button><button class="btn alt" id="bQuit">Save and quit to title</button></div>`;
+  ${isGuest()?'':'<button class="btn" id="bInv" style="background:#2a8a7a">Play with friends</button>'}<div class="row2"><button class="btn alt" id="bFr">Friends</button><button class="btn alt" id="bAch">Achievements</button></div>
+  <button class="btn" id="bRes">Resume</button><button class="btn alt" id="bQuit">${isGuest()?'Leave this world':'Save and quit to title'}</button></div>`;
  ov.classList.remove('hidden');const $=id=>document.getElementById(id);
  $('sMus').oninput=e=>{SET.music=+e.target.value;applyVol();saveSet()};$('sSfx').oninput=e=>{SET.sfx=+e.target.value;applyVol();saveSet()};
  $('sDiff').onchange=e=>{SET.diff=e.target.value;if(SET.diff==='peaceful')mobs=mobs.filter(m=>!MOB[m.type].dmg);saveSet()};
  $('sDay').onchange=e=>{SET.daylen=e.target.value;CYCLE=SET.daylen==='long'?900:480;saveSet()};
  $('sMob').onchange=e=>{SET.mobile=e.target.value==='mob';applyMode();saveSet()};
  $('sShake').onchange=e=>{SET.shake=e.target.value==='1';saveSet()};$('sGoal').onchange=e=>{SET.goal=e.target.value==='1';document.getElementById('goal').classList.toggle('hidden',!SET.goal);saveSet()};
- $('bRes').onclick=()=>{paused=false;ov.classList.add('hidden')};$('bFr').onclick=()=>openFriends(openSettings);$('bAch').onclick=()=>openAch(openSettings);$('bQuit').onclick=()=>{save();location.reload()}}
+ $('bRes').onclick=()=>{paused=false;ov.classList.add('hidden')};$('bFr').onclick=()=>openFriends(openSettings);$('bAch').onclick=()=>openAch(openSettings);if($('bInv'))$('bInv').onclick=openInvite;$('bQuit').onclick=()=>{save();location.reload()}}
 document.getElementById('gear').onclick=openSettings;
 function applyMode(){resize();document.body.classList.toggle('mob',SET.mobile);document.getElementById('touch').classList.toggle('hidden',!SET.mobile||!gameOn);
  const z=SET.mobile?Math.min(1,innerWidth/1180,innerHeight/680):1;document.querySelectorAll('#inv .mc,#map .mc').forEach(e=>e.style.zoom=z)}

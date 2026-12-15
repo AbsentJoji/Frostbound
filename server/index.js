@@ -72,7 +72,68 @@ async function auth(req) {
   return r.rows[0] || null;
 }
 
-http.createServer(async (req, res) => {
+
+// ---------- live co-op relay (WebSocket) ----------
+const { WebSocketServer } = require('ws');
+const rooms = new Map(); // host code -> { host, hostName, guests: Map(pid -> ws) }
+let nextPid = 1;
+function wsSend(ws, obj) { if (ws && ws.readyState === 1) ws.send(typeof obj === 'string' ? obj : JSON.stringify(obj)); }
+function attachRelay(server) {
+  const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 4 * 1024 * 1024 });
+  wss.on('connection', (ws) => {
+    ws.alive = true; ws.on('pong', () => { ws.alive = true; });
+    let me = null, room = null, role = null, pid = 0, budget = 200, last = Date.now();
+    const close = (msg) => { wsSend(ws, { t: 'err', msg }); ws.close(); };
+    ws.on('message', async (buf, isBin) => {
+      const now = Date.now(); budget = Math.min(200, budget + (now - last) * 0.12); last = now; budget -= 1;
+      if (budget < 0) return; // flood guard: drop
+      let m; try { m = JSON.parse(buf.toString()); } catch { return; }
+      if (!role) {
+        if (m.t !== 'hello' || !/^[a-f0-9]{48}$/.test(m.token || '')) return close('Bad hello');
+        try { const r = await pool.query('SELECT id, code, name FROM players WHERE token=$1', [m.token]); me = r.rows[0]; } catch { me = null; }
+        if (!me) return close('Unknown player. Open the Friends tab once to make an account.');
+        const nm = String(m.name || me.name).slice(0, 20);
+        if (m.role === 'host') {
+          const old = rooms.get(me.code); if (old) { for (const g of old.guests.values()) { wsSend(g, { t: 'closed' }); g.close(); } try { old.host.close(); } catch {} }
+          room = { host: ws, hostName: nm, guests: new Map() }; rooms.set(me.code, room); role = 'host';
+          return wsSend(ws, { t: 'hosting', code: me.code });
+        }
+        if (m.role === 'join') {
+          const code = String(m.code || '').toUpperCase().trim();
+          room = rooms.get(code);
+          if (!room) return close('That world is not open. Ask your friend to press "Invite friends" in their pause menu.');
+          if (code === me.code) return close('That is your own code.');
+          if (room.guests.size >= 3) return close('That world is full (4 players max).');
+          role = 'guest'; pid = nextPid++; ws.pid = pid; room.guests.set(pid, ws);
+          wsSend(ws, { t: 'joined', pid, host: room.hostName });
+          const hi = { t: 'join', from: pid, name: nm, char: m.char || null };
+          wsSend(room.host, hi); for (const [id, g] of room.guests) if (id !== pid) wsSend(g, hi);
+          return;
+        }
+        return close('Bad role');
+      }
+      if (role === 'host') {
+        m.from = 0; const s = JSON.stringify(m);
+        if (m.to) wsSend(room.guests.get(m.to), s); else for (const g of room.guests.values()) wsSend(g, s);
+      } else if (role === 'guest' && room) {
+        m.from = pid; const s = JSON.stringify(m);
+        wsSend(room.host, s);
+        if (m.t === 'p' || m.t === 'set' || m.t === 'chat' || m.t === 'fx') for (const [id, g] of room.guests) if (id !== pid) wsSend(g, s);
+      }
+    });
+    ws.on('close', () => {
+      if (role === 'host' && room && rooms.get(me.code) === room) {
+        rooms.delete(me.code); for (const g of room.guests.values()) { wsSend(g, { t: 'closed' }); g.close(); }
+      } else if (role === 'guest' && room) {
+        room.guests.delete(pid); const bye = { t: 'leave', from: pid };
+        wsSend(room.host, bye); for (const g of room.guests.values()) wsSend(g, bye);
+      }
+    });
+  });
+  setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch {} } }, 25000);
+}
+
+const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') return send(res, 204);
     const url = new URL(req.url, 'http://x'), p = url.pathname;
@@ -124,6 +185,8 @@ http.createServer(async (req, res) => {
     console.error(e);
     send(res, 500, { error: 'Server error.' });
   }
-}).listen(process.env.PORT || 10000, () => console.log('frostbound api up'));
+});
+attachRelay(server);
+server.listen(process.env.PORT || 10000, () => console.log('frostbound api up'));
 
 init().then(() => console.log('db ready')).catch(e => console.error('db init failed', e));
