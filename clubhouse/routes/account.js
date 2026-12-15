@@ -4,9 +4,10 @@ const { pool } = require('../lib/db');
 const { makeCookie, verifyGoogle, verifyGoogleAccess } = require('../lib/auth');
 const { send, readBody, cleanHero, cleanName, uniqueName } = require('../lib/http');
 const { ACH, statsFor } = require('../lib/progress');
+const chips = require('../lib/chips');
 
 module.exports = async function (req, res, url, p, m, me) {
-  if (p === '/api/config') return send(res, 200, { clientId: CLIENT_ID, ach: ACH });
+  if (p === '/api/config') return send(res, 200, { clientId: CLIENT_ID, ach: ACH, chips: chips.C });
 
   if (p === '/api/auth/google' && m === 'POST') {
     if (!CLIENT_ID) return send(res, 503, { error: 'Google sign-in is not set up yet' });
@@ -30,7 +31,8 @@ module.exports = async function (req, res, url, p, m, me) {
     if (!me) return send(res, 200, { me: null });
     const r = await pool.query('UPDATE club_players SET seen=now() WHERE id=$1 RETURNING id, name, picture, hero', [me]);
     if (!r.rows[0]) return send(res, 200, { me: null });
-    return send(res, 200, { me: { ...r.rows[0], ...(await statsFor(me)) } });
+    const gifts = await chips.checkIn(me); // weekly allowance, daily bailout, welcome chips
+    return send(res, 200, { me: { ...r.rows[0], ...(await statsFor(me)), wallet: await chips.wallet(me) }, gifts });
   }
   if (p === '/api/me' && m === 'POST') {
     if (!me) return send(res, 401, { error: 'Sign in first' });

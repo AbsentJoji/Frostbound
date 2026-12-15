@@ -34,7 +34,7 @@ function holeModal(v){
   const title=left?(v.winner==='you'?`${v.opp.name} left`:'You left the match'):last?(v.winner==='you'?'You win!':v.winner==='foe'?`${v.opp.name} wins`:'Tie game!'):`Hole ${v.hole} done`;
   const sub=left?(v.winner==='you'?'The win is yours.':''):last?`Final totals: You ${fmt(T[0])}, ${v.opp.name} ${fmt(T[1])}.`:v.me.ready?`Waiting for ${v.opp.name}…`:`On to hole ${v.hole+1} of ${v.holes}.`;
   const k=[title,sub].join('|');if(ON.modal===k)return;ON.modal=k;
-  if(last&&!ON.done){ON.done=true;clearInterval(ON.iv);try{parent!==window&&parent.postMessage({clubhouse:1,game:'golf',win:v.winner==='you',score:left&&!v.me.holes.length?null:T[0]},'*')}catch(e){}}
+  if(last&&!ON.done){ON.done=true;clearInterval(ON.iv);try{parent!==window&&parent.postMessage({clubhouse:1,game:'golf',live:1,win:v.winner==='you',score:left&&!v.me.holes.length?null:T[0]},'*')}catch(e){}}
   const rows=v.phase==='over'||last&&!left?`<div class="res">${P.map((p,i)=>{const r=score(p.grid.every(x=>x.up)?p.grid:p.grid.map(x=>x),p.grid.every(x=>x.up)?null:0);
     return `<div class="rrow ${T[i]===low?'win':''}"><div class="ogrid">${p.grid.map((x,j)=>cardHTML(x.c,x.up,'mini'+(x.up&&r.z.has(j)?' z':'')+(x.up&&r.kk.has(j)?' kk':''))).join('')}</div><div class="oname">${p.name}</div><div class="rscore"><b>${p.holes.length?fmt(p.holes.at(-1)):'–'}</b>total ${fmt(T[i])}</div></div>`}).join('')}</div>`:'';
   showModal(`<h2>${title}</h2><p>${sub}</p>${rows}${last?`<button class="go" id="next">Rematch</button>`:v.me.ready?'':`<button class="go" id="next">Deal next hole</button>`}`);

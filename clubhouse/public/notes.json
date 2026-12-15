@@ -1,6 +1,21 @@
 [
  {
   "date": "Dec 15, 2026",
+  "title": "Chips are here",
+  "tags": [
+   "Chips"
+  ],
+  "items": [
+   "Every signed-in player gets 250 chips to start, plus 250 more every Monday",
+   "Win against bots for 10, 15 or 20 chips (Easy, Normal, Hard)",
+   "Live matches with a friend cost 10 chips each, and the winner gets 30",
+   "Frostbound pays 10 chips for each new best day survived, and new badges pay 25 or more",
+   "A new weekly chips board: the top 3 get 500, 300 and 150 chips every Monday",
+   "Your profile shows your balance, chips earned all-time, and every chip in and out"
+  ]
+ },
+ {
+  "date": "Dec 15, 2026",
   "title": "Broadside is now Battleships",
   "tags": [
    "Battleships"

@@ -5,6 +5,9 @@ const { PORT } = require('./lib/config');
 const { init } = require('./lib/db');
 const { send, limited, serveStatic } = require('./lib/http');
 const { who } = require('./lib/auth');
+const chips = require('./lib/chips');
+const { notify } = require('./lib/notify');
+const { pool } = require('./lib/db');
 
 // Each route file answers the requests it knows and ignores the rest. Order matters only for "not found".
 const ROUTES = [
@@ -15,6 +18,7 @@ const ROUTES = [
   require('./routes/live'),          // live matches and Frostbound co-op invites
   require('./routes/notifications'), // the bell
   require('./routes/players'),       // scoreboard, player pages
+  require('./routes/chips'),         // chips wallet, history, weekly chips leaderboard
 ];
 
 async function api(req, res, url) {
@@ -43,5 +47,11 @@ const server = http.createServer(async (req, res) => {
 
 // Start serving games even if the database is not connected yet (guest play still works).
 server.listen(PORT, () => console.log('Clubhouse on', PORT));
-if (process.env.DATABASE_URL) init().then(() => console.log('DB ready')).catch(e => console.error('DB init failed', e.message));
+if (process.env.DATABASE_URL) init().then(chips.init).then(() => {
+  console.log('DB ready');
+  // Pay last week's chips leaderboard once, soon after Monday starts (checked every 10 minutes).
+  const topBadge = (id) => pool.query(`INSERT INTO club_ach(player, ach) VALUES($1,'week_top') ON CONFLICT DO NOTHING`, [id]);
+  const pay = () => chips.payWeekly(notify, topBadge).catch(e => console.error('weekly payout', e.message));
+  pay(); setInterval(pay, 10 * 60e3).unref();
+}).catch(e => console.error('DB init failed', e.message));
 else console.warn('DATABASE_URL is not set: running in guest-only mode');

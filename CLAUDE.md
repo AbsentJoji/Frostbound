@@ -132,6 +132,8 @@ Node server (`node server.js`, no framework) plus static pages in `clubhouse/pub
 | Notifications bell | `public/hub/notifications.js` |
 | Trooper creator | `public/hub/trooper-creator.js` |
 | Hub styles | `public/hub/app.css` |
+| Chips: top-bar balance, weekly chips board, how to get chips, my chip history | `public/hub/chips.js` |
+| Chip picture (gold planet coin) | `public/img/chip.svg` |
 | Patch notes text | `public/notes.json` |
 | Trooper pictures (shared by all pages) | `public/heroes.js`, `public/mytrooper.js` |
 | Game card pictures | `public/img/` |
@@ -183,7 +185,8 @@ scores, the `broadside` game id in the database), so old scores carry over. Don'
 | Badges, XP, levels, stats | `lib/progress.js` |
 | Challenges logic | `lib/challenges.js` |
 | Adding a notification | `lib/notify.js` |
-| Live match bookkeeping | `lib/live/matches.js` |
+| Chips: amounts (`C`), wallet, history, allowance, bailout, bot-win caps, weekly payout | `lib/chips.js` |
+| Live match bookkeeping, entry fees and prizes | `lib/live/matches.js` |
 | Live Battleships rules | `lib/live/broadside.js` |
 | Live Golf rules | `lib/live/golf.js` |
 | API: config, sign-in, my profile | `routes/account.js` |
@@ -193,6 +196,7 @@ scores, the `broadside` game id in the database), so old scores carry over. Don'
 | API: live matches, Frostbound co-op invites | `routes/live.js` |
 | API: notifications | `routes/notifications.js` |
 | API: scoreboard, player pages | `routes/players.js` |
+| API: my chips and history, weekly chips board | `routes/chips.js` |
 
 A route file is `async (req, res, url, p, m, me)`; it answers the paths it knows and ignores the
 rest. To add API routes, add a new file in `routes/` and list it in `ROUTES` in `server.js`.

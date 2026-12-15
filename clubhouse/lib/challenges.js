@@ -1,6 +1,7 @@
 // Challenges: beat a friend's best score within 7 days.
 const { pool } = require('./db');
 const { notify } = require('./notify');
+const chips = require('./chips');
 
 /* ---------- challenges: beat a friend's best ---------- */
 const CH = {
@@ -21,7 +22,7 @@ async function checkChallenges(me, game, value) {
     if (!CH[game].beats(value, c.target)) continue;
     await pool.query(`UPDATE club_challenges SET status='beaten', result=$2, done=now() WHERE id=$1`, [c.id, value]);
     await notify(c.a, 'challenge', `${myName} beat your ${CH[game].name} challenge (${value} vs your ${c.target})`, '#friends-challenges');
-    out.push({ id: c.id, from: c.name, game, target: c.target, result: value });
+    out.push({ id: c.id, from: c.name, game, target: c.target, result: value, chips: await chips.challenge(me, c.name) });
   }
   return out;
 }

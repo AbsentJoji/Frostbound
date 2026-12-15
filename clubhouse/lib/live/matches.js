@@ -1,6 +1,8 @@
 // Live matches with friends: shared match bookkeeping (kept in memory; a restart ends them).
 // Each game's rules live in its own file: broadside.js, golf.js.
 
+const chips = require('../chips');
+
 /* ---------- live matches (kept in memory; a restart ends them) ---------- */
 const MATCHES = new Map(), COOPS = new Map();
 const COOP_MS = 30 * 60 * 1000;
@@ -17,6 +19,26 @@ function newMatch(game, pa, pb) {
 function finishMatch(mt, winner, reason) {
   if (mt.status === 'over') return;
   mt.status = 'over'; mt.winner = winner; mt.reason = reason; mt.done = Date.now();
+  settleFees(mt);
+}
+// Chips: both players paid the entry fee when the match started. Winner takes the prize; a tie or an
+// unfinished match gives the fees back. A site restart is refunded by chips.init().
+async function chargeFees(mt) {
+  const ref = 'match-' + mt.id, fee = chips.C.LIVE_ENTRY, what = `${LIVE[mt.game].name} vs `;
+  if (await chips.move(mt.b, -fee, 'entry', ref, what + mt.pa.name) == null) return `You need ${fee} chips to play a live match.`;
+  if (await chips.move(mt.a, -fee, 'entry', ref, what + mt.pb.name) == null) {
+    await chips.move(mt.b, fee, 'refund', ref, `${mt.pa.name} was out of chips`);
+    return `${mt.pa.name} is out of chips for this match.`;
+  }
+  mt.fee = fee; return null;
+}
+function settleFees(mt) {
+  if (!mt.fee || mt.paid) return;
+  mt.paid = true;
+  const ref = 'match-' + mt.id, won = mt.winner === 'a' ? mt.a : mt.winner === 'b' ? mt.b : null;
+  const job = won ? chips.move(won, chips.C.LIVE_PRIZE, 'prize', ref, `${LIVE[mt.game].name} vs ${won === mt.a ? mt.pb.name : mt.pa.name}`)
+    : Promise.all([mt.a, mt.b].map(id => chips.move(id, mt.fee, 'refund', ref, 'Match ended without a winner')));
+  job.catch(e => console.error('match chips', e.message));
 }
 function tickMatch(mt) {
   const now = Date.now();
@@ -26,7 +48,7 @@ function tickMatch(mt) {
   }
   if (mt.status === 'battle' && LIVE[mt.game].tick) LIVE[mt.game].tick(mt, now);
 }
-setInterval(() => { const now = Date.now(); for (const [id, c] of COOPS) if (now - c.created > COOP_MS) COOPS.delete(id); for (const [id, mt] of MATCHES) if ((mt.done && now - mt.done > 30 * 60e3) || now - mt.created > 6 * 3600e3) MATCHES.delete(id); }, 60e3).unref();
+setInterval(() => { const now = Date.now(); for (const [id, c] of COOPS) if (now - c.created > COOP_MS) COOPS.delete(id); for (const [id, mt] of MATCHES) if ((mt.done && now - mt.done > 30 * 60e3) || now - mt.created > 6 * 3600e3) { settleFees(mt); MATCHES.delete(id); } }, 60e3).unref();
 function matchView(mt, side, since) {
   const opp = side === 'a' ? 'b' : 'a';
   return { id: mt.id, game: mt.game, status: mt.status, you: side, opp: side === 'a' ? mt.pb : mt.pa,
@@ -35,7 +57,7 @@ function matchView(mt, side, since) {
     ...LIVE[mt.game].state(mt, side, opp) };
 }
 
-module.exports = { MATCHES, COOPS, COOP_MS, LIVE, nextId, newMatch, finishMatch, tickMatch, matchView };
+module.exports = { MATCHES, COOPS, COOP_MS, LIVE, nextId, newMatch, finishMatch, tickMatch, matchView, chargeFees };
 // each game's live rules (loaded after the exports above, because they use them)
 LIVE.broadside = require('./broadside');
 LIVE.golf = require('./golf');

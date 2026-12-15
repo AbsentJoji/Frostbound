@@ -187,7 +187,27 @@ dialog input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(
 .pick button span{font-family:var(--mono);font-size:10px;color:var(--mut)}
 .pick button[aria-pressed=true]{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(76,201,255,.25)}
 
+/* chips */
+.chipic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none}
+.camt{display:inline-flex;align-items:center;gap:.3em;white-space:nowrap}
+.cbal{display:flex;align-items:center;border:1px solid var(--line2);background:var(--p1);border-radius:12px;padding:0 12px;min-height:40px;text-decoration:none;font-family:var(--mono);font-size:13px;font-weight:700;color:#ffd76a}
+.chipsrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--gap);align-items:start}
+.chipsrow .hd h3 .chipic{width:20px;height:20px}
+.weekme{padding:12px 20px 16px;border-top:1px solid var(--line)}
+.earn{padding:8px 0 10px}
+.earn div{display:flex;justify-content:space-between;gap:12px;padding:8px 20px;border-top:1px solid var(--line);font-size:14px}
+.earn div:first-child{border-top:0}
+.earn b{font-family:var(--mono);font-size:13px;color:#ffd76a;white-space:nowrap;display:inline-flex;align-items:center;gap:.3em}
+.stats4.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chipsbox .stats4 b{font-size:22px;color:#ffd76a}
+.stats4 .camt,.kv .camt{font:inherit;color:inherit}
+#cHist{max-height:440px;overflow:auto}
+.chipsbox .hd h3 .chipic{width:20px;height:20px}
+.hist .cr{display:flex;gap:14px;align-items:center;white-space:nowrap}
+.hist .cr b{font-family:var(--mono);font-size:13px}
+.hist .pos{color:var(--good)}.hist .neg{color:#e98a7a}
 @media(max-width:980px){
+ .chipsrow{grid-template-columns:minmax(0,1fr)}
  .top,.three{grid-template-columns:minmax(0,1fr)}
  .games,.pgames{grid-template-columns:minmax(0,1fr)}
  nav a.l{display:none}
@@ -285,3 +305,4 @@ dialog input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(
 .st.beaten{color:#7fd3a8;border-color:rgba(127,211,168,.35)}
 .btn:disabled{opacity:.45;cursor:default}
 .toast{pointer-events:auto}.toast a{color:var(--cyan);font-weight:600}
+@media(max-width:520px){#acct .chip>span:not(.av){display:none}#acct .chip{padding:3px}.cbal{padding:0 9px}}

@@ -1,13 +1,13 @@
 // Hub: home page pieces (account chip, player card, game cards, scoreboard, badges, patch notes, trooper picker).
 /* ---------- renderers (each only if its spot exists on the page) ---------- */
 function renderAcct(){const a=$('acct');if(!a)return;
-  a.innerHTML=ME?`<a class="chip" href="#player-${ME.id}">${avatar(ME)}<span>${esc(ME.name)}</span><span class="lv">${lvl(ME.xp).l}</span></a>`:gbtn('Sign in')}
+  a.innerHTML=ME?`${ME.wallet?`<a class="cbal" href="#player-${ME.id}" title="Your chips">${chipAmt(ME.wallet.chips)}</a>`:''}<a class="chip" href="#player-${ME.id}">${avatar(ME)}<span>${esc(ME.name)}</span><span class="lv">${lvl(ME.xp).l}</span></a>`:gbtn('Sign in')}
 function renderCard(){const box=$('myCard');if(!box)return;
   const hero=heroOf(ME);
   const tile=tileHTML(hero,'<button data-hero type="button">Edit</button>');
   if(!ME){box.innerHTML=`${tile}<div class="who"><span>Guest</span><span class="mono">${esc(HERO_NAME(hero))}</span></div><div class="mono">Guests play everything. Sign in to rank up.</div>${gbtn('Continue with Google')}`;return}
   const L=lvl(ME.xp);
-  box.innerHTML=`${tile}<div class="who"><span>${esc(ME.name)}</span><span class="lv">${L.l}</span></div><div class="mono">${L.rank} · ${L.pct} / 100 XP</div><div class="xp"><i style="width:${L.pct}%"></i></div>
+  box.innerHTML=`${tile}<div class="who"><span>${esc(ME.name)}</span><span class="lv">${L.l}</span></div><div class="mono">${L.rank} · ${L.pct} / 100 XP</div><div class="xp"><i style="width:${L.pct}%"></i></div>${ME.wallet?`<div class="mono">${chipAmt(ME.wallet.chips)} chips · ${fmt(ME.wallet.earned)} earned all-time</div>`:''}
    <div class="mono" style="display:flex;gap:12px;flex-wrap:wrap"><a href="#player-${ME.id}">Stats</a><a href="#hero">Edit trooper</a><a href="#friends">Friends</a><a href="#" data-logout>Sign out</a></div>`}
 document.addEventListener('click',async e=>{
   if(e.target.closest('[data-logout]')){e.preventDefault();await j('/api/logout',{method:'POST'}).catch(()=>{});ME=null;myAch=[];renderAll();loadNotes();setFriendBadge(0);if($('fBody'))$('fBody').dataset.ready='';route()}
@@ -57,4 +57,4 @@ function achGrid(got){const m=Object.fromEntries((got||[]).map(a=>[a.ach,a.at]))
 function renderAch(){const el=$('achList');if(!el)return;el.innerHTML=achGrid(myAch);
   if($('achNote'))$('achNote').textContent=ME?`${myAch.length} / ${CFG.ach.length} unlocked`:`${CFG.ach.length} to unlock · sign in to start`}
 document.addEventListener('click',e=>{if(e.target.id==='moreNotes'){const n=$('notes');const all=n.dataset.n==='99';n.dataset.n=all?'2':'99';e.target.textContent=all?'All patch notes →':'Show fewer ↑';renderNotes()}});
-function renderAll(){renderAcct();renderCard();renderGames();renderBoard();renderAch();renderNotes()}
+function renderAll(){renderAcct();renderCard();renderGames();renderBoard();renderAch();renderNotes();renderWeek();renderEarn()}

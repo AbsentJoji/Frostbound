@@ -2,6 +2,7 @@
 const { pool } = require('./db');
 const { CH_DAYS } = require('./challenges');
 const { notify } = require('./notify');
+const chips = require('./chips');
 
 /* ---------- achievements ---------- */
 const ACH = [
@@ -21,6 +22,7 @@ const ACH = [
   ['fr_5', 'Frostbitten', 'Survive 5 days in Frostbound'],
   ['fr_20', 'Ice veteran', 'Survive 20 days in Frostbound'],
   ['fr_deep', 'Deep diver', 'Dig 100 m deep in Frostbound'],
+  ['week_top', 'Top of the week', 'Finish #1 on the weekly chips leaderboard'],
 ];
 const xpOf = (s) => {
   let x = 0;
@@ -79,13 +81,13 @@ async function checkAch(id, xpBefore) {
     fr_20: !!(fr && fr.days >= 20),
     fr_deep: !!(fr && fr.deepest >= 100),
   };
-  const fresh = ACH.filter(a => ok[a[0]] && !got.has(a[0]));
+  const fresh = ACH.filter(a => ok[a[0]] && !got.has(a[0])), paid = {};
   for (const a of fresh) {
     const r = await pool.query('INSERT INTO club_ach(player, ach) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING 1', [id, a[0]]);
-    if (r.rows.length) await notify(id, 'badge', `Badge unlocked: ${a[1]}`, '#achievements');
+    if (r.rows.length) { const c = await chips.badge(id, a[0], a[1]); paid[a[0]] = c; await notify(id, 'badge', `Badge unlocked: ${a[1]} (+${c} chips)`, '#achievements'); }
   }
   if (xpBefore != null && level(s.xp) > level(xpBefore)) await notify(id, 'level', `You reached level ${level(s.xp)}`, '#player-' + id);
-  return { stats: s, fresh: fresh.map(a => ({ id: a[0], name: a[1] })) };
+  return { stats: s, fresh: fresh.map(a => ({ id: a[0], name: a[1], chips: paid[a[0]] || 0 })) };
 }
 
 module.exports = { ACH, xpOf, level, challengesFor, statsFor, notify, checkAch };

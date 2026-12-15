@@ -26,7 +26,7 @@ module.exports = async function (req, res, url, p, m, me) {
   const pm = /^\/api\/player\/(\d+)$/.exec(p);
   if (pm && m === 'GET') {
     const id = +pm[1];
-    const r = await pool.query('SELECT id, name, picture, hero, created FROM club_players WHERE id=$1', [id]);
+    const r = await pool.query('SELECT id, name, picture, hero, created, chips, chips_earned::int AS chips_earned FROM club_players WHERE id=$1', [id]);
     if (!r.rows[0]) return send(res, 404, { error: 'No such player' });
     const s = await statsFor(id);
     const ach = (await pool.query('SELECT ach, at FROM club_ach WHERE player=$1', [id])).rows;
