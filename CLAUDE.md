@@ -209,6 +209,20 @@ Texas Hold'em for chips with friends. The server deals, runs the betting and pay
 | Shop looks: card backs and felts (also used by the hub shop page) | `looks.css` |
 | Chips on a table are held in `club_escrow` and refunded after a restart | `lib/chips.js` (`hold`, `release`) |
 
+### Gun Range (`public/range.html`, code in `public/games/range/`)
+
+Sessions (which gun, typed free) with a target photo per shooter; photos are shrunk in the browser, scanned
+by Claude vision (needs `ANTHROPIC_API_KEY` on Render; otherwise typed by hand), ranked by accuracy (100 = bullseye).
+Opens from the hub like a game (`range:1` entry in `GAMES`).
+
+| Part | File |
+|---|---|
+| Page layout | `public/range.html` |
+| Page code: form, photo shrink, scan call, lists | `public/games/range/range.js` |
+| Styles | `public/games/range/range.css` |
+| Tables, saving, listing, scan with Claude | `lib/range.js` |
+| API: sessions, shots, photos, scan, delete | `routes/range.js` |
+
 ### Server (`clubhouse/`)
 
 | Part | File |

@@ -26,6 +26,8 @@ const GAMES=[
   text:'Buy in with your chips and play no-limit Hold\'em at a friend\'s table. No house cut: every chip stays between friends.',meta:['chips','with friends','cards']},
  {id:'golf',name:'Golf',tag:'The 9-card game. Lowest score wins.',color:'var(--golf)',img:'/img/golf-play.webp',title:'/img/golf-title.webp',
   text:'Flip, draw and swap across nine holes against computer players. Match a column to wipe it out.',meta:['vs bots','10–20 min','cards']},
+ {id:'range',range:1,url:'/range.html',name:'Gun Range',tag:'Upload your targets. Closest to center wins.',color:'#c0392b',img:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%2310181f'/%3E%3Ccircle cx='160' cy='90' r='78' fill='%23eee'/%3E%3Ccircle cx='160' cy='90' r='62' fill='%23222'/%3E%3Ccircle cx='160' cy='90' r='46' fill='%23eee'/%3E%3Ccircle cx='160' cy='90' r='30' fill='%23c0392b'/%3E%3Ccircle cx='160' cy='90' r='12' fill='%23ffd23f'/%3E%3C/svg%3E",title:'',
+  text:'Pick the gun, snap a photo of each target and it gets scanned. Ranked by who landed closest to the bullseye.',meta:['with friends','photos','scoring']},
 ];
 window.CLUB_GAMES=GAMES;
 

@@ -1,0 +1,107 @@
+// Gun Range page code: sessions list, closest-to-center leaderboard, new session / add shooter form, photo shrink + scan.
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let ME = null, SESS = [], ADD_TO = 0, SLOTS = [];
+const dayTxt = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong');
+  return j;
+}
+async function load() {
+  const j = await api('/api/range');
+  ME = j.me; SESS = j.sessions;
+  $('who').textContent = ME ? 'Pick the gun, snap each target, and see who landed closest to center.' : 'Sign in on the Clubhouse (top right) to add targets, then tap the button. You can still look around.';
+  $('addBtn').textContent = ME ? '+ New session' : '↻ I signed in';
+  render();
+}
+const medal = i => ['🥇', '🥈', '🥉'][i] || i + 1;
+function render() {
+  const best = new Map();
+  for (const s of SESS) for (const t of s.shots) { const k = t.shooter.toLowerCase(), b = best.get(k); if (!b || t.acc > b.t.acc) best.set(k, { t, s }); }
+  const rows = [...best.values()].sort((a, b) => b.t.acc - a.t.acc).slice(0, 10);
+  $('best').innerHTML = rows.length ? rows.map(({ t, s }, i) => `<li><span class="rk">${medal(i)}</span><img class="th" src="/api/range/img/${t.id}" data-i="${t.id}" alt=""><span class="nm">${esc(t.shooter)}<br><small>${esc(s.gun)}</small></span><b>${t.acc}</b></li>`).join('') : '<li class="empty">No targets yet. Be the first!</li>';
+  $('sessions').innerHTML = SESS.length ? SESS.map(s => `<div class="card sess"><h2>${esc(s.gun)}</h2><div class="meta">${dayTxt(s.day)} · started by ${esc(s.host_name)}${s.note ? ' · ' + esc(s.note) : ''}</div>
+    <ol class="lb">${s.shots.map((t, i) => `<li><span class="rk">${medal(i)}</span><img class="th" src="/api/range/img/${t.id}" data-i="${t.id}" loading="lazy" alt="Target by ${esc(t.shooter)}"><span class="nm">${esc(t.shooter)}<br><small class="sc">${t.holes != null ? t.holes + ' holes' : ''}${t.scanned ? ' · scanned' : ''}</small></span><span><b>${t.acc}</b>${ME === t.player ? `<br><button class="del" data-del="${t.id}">Delete</button>` : ''}</span></li>`).join('') || '<li class="empty">No photos yet.</li>'}</ol>
+    <div class="acts">${ME ? `<button class="btn" data-add="${s.id}">+ Add a shooter</button>` : ''}${ME === s.host ? `<button class="btn" data-delsess="${s.id}">Delete session</button>` : ''}</div></div>`).join('') : '';
+}
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-del],[data-delsess],[data-add],[data-i],#lb');
+  if (!t) return;
+  try {
+    if (t.dataset.del) { if (confirm('Delete this target?')) { await api('/api/range/delete', { id: +t.dataset.del }); await load(); } }
+    else if (t.dataset.delsess) { if (confirm('Delete this whole session and its photos?')) { await api('/api/range/delete', { id: +t.dataset.delsess, session: 1 }); await load(); } }
+    else if (t.dataset.add) openForm(+t.dataset.add);
+    else if (t.dataset.i) { const id = t.dataset.i; $('lbImg').src = `/api/range/img/${id}`; const s = SESS.find(s => s.shots.some(x => x.id == id)), x = s.shots.find(x => x.id == id); $('lbTxt').textContent = `${x.shooter}: ${x.acc} · ${s.gun} · ${dayTxt(s.day)}`; $('lb').hidden = false; }
+    else if (t.id === 'lb') $('lb').hidden = true;
+  } catch (x) { alert(x.message); }
+});
+
+/* ---------- form ---------- */
+function addSlot(name) {
+  const i = SLOTS.length, el = document.createElement('div'); el.className = 'slot';
+  el.innerHTML = `<div class="row"><label class="grow">Shooter ${i + 1}<input class="nm" maxlength="24" value="${esc(name || '')}" placeholder="Name"></label><label>Accuracy (0-100)<input class="acc" type="number" inputmode="numeric" min="0" max="100" placeholder="auto"></label></div>
+    <label class="pick"><input type="file" accept="image/*"><span class="pt">📷 Take or choose a photo</span><img hidden alt=""></label><div class="st"></div>`;
+  $('slots').append(el);
+  const s = { el, img: null, holes: null, scanned: false, busy: null };
+  SLOTS.push(s);
+  el.querySelector('input[type=file]').onchange = ev => { const f = ev.target.files[0]; if (f) s.busy = pickPhoto(s, f); };
+  el.querySelector('.acc').oninput = () => { s.scanned = false; };
+}
+async function pickPhoto(s, file) {
+  const st = s.el.querySelector('.st'), pt = s.el.querySelector('.pt'), img = s.el.querySelector('img'), acc = s.el.querySelector('.acc');
+  st.textContent = 'Preparing photo…';
+  try { s.img = await shrink(file); } catch { s.img = null; st.textContent = 'Could not read that photo, try another.'; return; }
+  img.src = s.img; img.hidden = false; pt.textContent = 'Tap to change photo'; s.holes = null; s.scanned = false;
+  st.textContent = 'Scanning target…';
+  try {
+    const r = await api('/api/range/scan', { img: s.img });
+    if (r.error) st.textContent = r.error;
+    else { acc.value = r.acc; s.holes = r.holes; s.scanned = true; st.textContent = `Scanned: ${r.holes} holes, accuracy ${r.acc}. ${r.note || ''} Fix the number if it looks off.`; }
+  } catch (x) { st.textContent = 'Could not scan: ' + x.message + ' Type the accuracy by hand.'; }
+}
+function openForm(addTo) {
+  if (!ME) return;
+  ADD_TO = addTo || 0; SLOTS = []; $('slots').innerHTML = ''; $('err').textContent = '';
+  const s = SESS.find(s => s.id === ADD_TO);
+  $('formTitle').textContent = s ? `Add shooters: ${s.gun}` : 'New session';
+  $('sessRow').hidden = !!s; $('gun').value = ''; $('day').value = today();
+  addSlot(''); addSlot(''); if (!s) addSlot('');
+  $('form').hidden = false; $('form').scrollIntoView({ behavior: 'smooth' });
+}
+$('addBtn').onclick = async () => { if (!ME) { await load(); if (!ME) return; } openForm(0); };
+$('moreSlot').onclick = () => addSlot('');
+$('cancel').onclick = () => { $('form').hidden = true; };
+
+// Shrink the photo: longest side 1100px, JPEG, roughly 100-250 KB.
+async function shrink(file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { bmp = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); }); }
+  const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight, k = Math.min(1, 1100 / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  for (const q of [0.78, 0.65, 0.5]) { const u = c.toDataURL('image/jpeg', q); if (u.length < 600 * 1024 * 1.33 || q === 0.5) return u; }
+}
+
+$('form').onsubmit = async e => {
+  e.preventDefault(); $('err').textContent = '';
+  await Promise.all(SLOTS.map(s => s.busy));
+  const used = SLOTS.filter(s => s.img);
+  if (!ADD_TO && !$('gun').value.trim()) { $('err').textContent = 'Type which gun you are using.'; return; }
+  if (!used.length) { $('err').textContent = 'Add at least one target photo.'; return; }
+  for (const s of used) if (s.el.querySelector('.acc').value === '') { $('err').textContent = 'Type an accuracy for every photo (the scan could not).'; return; }
+  $('save').disabled = true; $('save').textContent = 'Uploading…';
+  try {
+    let sess = ADD_TO;
+    if (!sess) sess = (await api('/api/range/session', { gun: $('gun').value, day: $('day').value })).id;
+    for (const s of used) await api('/api/range/shot', { sess, img: s.img, shooter: s.el.querySelector('.nm').value, acc: +s.el.querySelector('.acc').value, holes: s.holes, scanned: s.scanned });
+    $('form').hidden = true; await load();
+  } catch (x) { $('err').textContent = x.message; }
+  $('save').disabled = false; $('save').textContent = 'Upload all';
+};
+load().catch(() => { $('who').textContent = 'Could not load. Try again in a moment.'; });
