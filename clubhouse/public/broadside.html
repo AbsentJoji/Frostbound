@@ -62,6 +62,7 @@ body.narrow .stage{flex-direction:column;align-items:center}
 .bwrap{display:flex;flex-direction:column;gap:6px;position:relative}
 .bhead{display:flex;align-items:center;gap:10px;height:36px;padding-left:calc(var(--lab) + 14px)}
 .av{width:34px;height:34px;border-radius:50%;background:#0e2230;border:2px solid var(--brass);display:grid;place-items:center;flex:none}
+.online .opt.solo,.online #bPause{display:none}
 .av.trooper{border-radius:8px;overflow:hidden;width:44px;height:44px;border-width:1px;border-style:solid}.av.trooper svg{width:100%;height:100%;display:block}
 .av svg{width:22px;height:22px}
 .av.foe{border-color:var(--red)}
@@ -338,7 +339,7 @@ body.narrow .pane{max-height:300px}
       </div>
 
       <div class="bwrap" id="wrapEnemy">
-        <div class="bhead"><span class="av foe"><svg style="color:#ff8a80"><use href="#i-skull"/></svg></span><span class="bname" id="foeName">Admiral Bot</span><span class="tag" id="foeTag">NORMAL</span><span class="bleft" id="foeLeft"></span></div>
+        <div class="bhead"><span class="av foe" id="foeAv"><svg style="color:#ff8a80"><use href="#i-skull"/></svg></span><span class="bname" id="foeName">Admiral Bot</span><span class="tag" id="foeTag">NORMAL</span><span class="bleft" id="foeLeft"></span></div>
         <div class="bgrid"><div></div><div class="lab c" id="ecols"></div><div class="lab r" id="erows"></div>
           <div class="board" id="boardFoe"><div class="water"></div><div class="layer ships" id="shipsFoe"></div><div class="layer cells" id="cellsFoe"></div><div class="fx" id="fxFoe"></div><div class="tst" id="tstFoe"></div></div>
         </div>
@@ -353,8 +354,8 @@ body.narrow .pane{max-height:300px}
           <button class="sbtn" id="bRand">Random<kbd>shuffle</kbd></button>
           <button class="sbtn" id="bClear">Clear<kbd>start over</kbd></button>
         </div>
-        <div class="opt"><span>OPPONENT</span><div class="seg" id="segDiff"></div></div>
-        <div class="opt"><span>TURN TIMER</span><div class="seg" id="segTime"></div></div>
+        <div class="opt solo"><span>OPPONENT</span><div class="seg" id="segDiff"></div></div>
+        <div class="opt solo"><span>TURN TIMER</span><div class="seg" id="segTime"></div></div>
         <button class="go" id="bStart" disabled>Place all ships</button>
       </aside>
     </section>
@@ -518,6 +519,55 @@ let S;
 const T={dead:0,left:0,iv:null,pausedLeft:0,lastWhole:-1};
 let bot=null;
 let place_={sel:0,d:0,hover:-1};
+/* ---------- live match with a friend (?match=ID, run from the Clubhouse) ---------- */
+const MID=new URLSearchParams(location.search).get('match');
+const ON=MID&&/^\d+$/.test(MID)?{id:MID,n:0,v:null,iv:null,q:Promise.resolve(),over:false,shown:false}:null;
+async function api(path,body){const r=await fetch('/api/match/'+ON.id+(path&&path[0]!=='?'?'/':'')+path,{method:body?'POST':'GET',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Connection problem');return d}
+function onStatus(t){$('who').textContent=t}
+function startOnline(){
+  document.body.classList.add('online');
+  $('mNew').hidden=true;
+  ON.iv=setInterval(poll,1000);poll();
+}
+async function poll(){
+  if(ON.busy)return;ON.busy=true;
+  let v;try{v=await api('?since='+ON.n)}catch(e){ON.busy=false;onStatus(e.message);if(/over|exist|Sign in/.test(e.message)){clearInterval(ON.iv)}return}
+  ON.busy=false;ON.v=v;
+  if(!ON.shown){ON.shown=true;S.foeName=v.opp.name;
+    if(typeof heroSVG==='function'){const a=$('foeAv');a.innerHTML=heroSVG(v.opp.hero||'trooper');a.classList.add('trooper');a.setAttribute('style',heroBg(v.opp.hero||'trooper'))}
+    cfg.secs=v.secs;addLog('sys',`Live match vs <b>${v.opp.name}</b>. Deploy your fleet.`);render()}
+  if(v.total<ON.n&&!v.events.length&&v.status==='battle')return; // stale reply from before my last shot
+  for(const e of v.events){ON.n=Math.max(ON.n,e.n+1);if(e.by==='foe'){ON.pend=(ON.pend||0)+1;ON.q=ON.q.then(()=>foeEvent(e)).catch(()=>{S.busy=false}).finally(()=>ON.pend--)}}
+  ON.q=ON.q.then(()=>sync(v)).catch(()=>{});
+}
+function sync(v){
+  if(ON.over)return;
+  if(v.status==='declined'||v.status==='expired'){clearInterval(ON.iv);ON.over=true;onStatus(v.status==='declined'?`${v.opp.name} can't play right now`:'Invite expired');banner(v.status==='declined'?'INVITE DECLINED':'INVITE EXPIRED','Go back to the Clubhouse to try again','#8fb3c9');return}
+  if(v.status==='invited'){onStatus(`Waiting for ${v.opp.name} to join…`);return}
+  if(v.status==='over'){clearInterval(ON.iv);ON.over=true;
+    if(S.phase!=='over'){if(v.reason==='left')addLog('sys',v.winner==='you'?`<b>${v.opp.name}</b> left the match.`:'You left the match.');
+      if(v.winner==='foe'&&v.reason==='sunk')S.me.ships.forEach(s=>s.sunk=true);
+      end(v.winner==='you',v.reason)}return}
+  if(v.status==='placing'){if(S.ready)onStatus(`Waiting for ${v.opp.name} to deploy…`);else if(S.phase==='place')onStatus(v.oppReady?`${v.opp.name} is ready. Deploy your fleet!`:`${v.opp.name} joined. Deploy your fleet!`);return}
+  if(v.status==='battle'){
+    if(S.phase==='place'){S.phase='battle';S.ready=false;place_.sel=-1;SFX.click();render();layout();
+      banner('BATTLE STATIONS',`vs ${v.opp.name}`,'#ffc93c');addLog('sys',`Battle stations! ${v.turn==='you'?'You fire first.':v.opp.name+' fires first.'}`)}
+    if(S.busy)return;
+    if(v.turn==='you'&&S.turn!=='you'){S.turn='you';render();startTimer();if(v.left!=null)T.dead=performance.now()+Math.max(1000,v.left-1500)}
+    else if(v.turn==='foe'&&S.turn==='you'&&!S.busy){stopTimer();S.turn='foe';render()}
+  }
+}
+async function foeEvent(e){
+  if(S.phase!=='battle')return;
+  if(e.kind==='pass'){addLog('time',`<b>${S.foeName}</b> ran out of time.`);toast('tstMe','TIME UP','miss');return}
+  const quick=ON.pend>1; // catching up: skip the shell flight
+  S.busy=true;SFX.fire();
+  if(!quick)await shellFly(foeGun(),boardPt('boardMe',e.i));
+  const r=fire(S.me,e.i);S.st.foeShots++;S.last.me=e.i;if(r&&r.res!=='miss')S.st.foeHits++;
+  if(r)report('me',e.i,r,false);
+  await sleep(quick?120:r&&r.res==='sunk'?1500:400);
+  S.busy=false;render();
+}
 
 function newGame(keepLayout){
   stopTimer();clearTimeout(bot);bot=null;
@@ -525,7 +575,7 @@ function newGame(keepLayout){
   S={phase:'place',turn:'you',busy:false,me:makeSide(),foe:makeSide(),paused:false,log:[],
      st:{shots:0,hits:0,foeShots:0,foeHits:0,timeouts:0,streak:0,best:0,foeStreak:0},foeName:FOES[rand(FOES.length)],last:{me:-1,foe:-1}};
   if(keepLayout&&old)old.ships.forEach(s=>{if(s.cells)place(S.me,s.i,s.cells.slice(),s.d)});
-  randomFleet(S.foe);
+  if(ON)S.foeName=ON.v?ON.v.opp.name:'Opponent';else randomFleet(S.foe); // live: the enemy fleet stays on the server
   place_.sel=S.me.ships.findIndex(s=>!s.cells);place_.hover=-1;
   $('endM').hidden=true;$('pauseM').hidden=true;
   addLog('sys','New game. Deploy your fleet, Captain.');
@@ -533,6 +583,8 @@ function newGame(keepLayout){
 }
 function startBattle(){
   if(S.me.ships.some(s=>!s.cells))return;
+  if(ON){if(S.ready||ON.over)return;S.ready=true;render();
+    api('fleet',{owner:Array.from(S.me.owner)}).then(()=>{SFX.click();addLog('sys','Fleet deployed. Waiting for the enemy…');poll()}).catch(e=>{S.ready=false;render();onStatus(e.message)});return}
   S.phase='battle';S.turn='you';place_.sel=-1;
   addLog('sys',`Battle stations! Enemy: <b>${S.foeName}</b> (${cfg.diff}). ${cfg.secs}s per turn.`);
   SFX.click();render();layout();banner('BATTLE STATIONS',`vs ${S.foeName}`,'#ffc93c');startTimer();
@@ -565,6 +617,7 @@ function timeout(){
   S.st.timeouts++;SFX.timeout();
   addLog('time',`Time's up! You lost your shot.`);
   toast('tstFoe','TIME UP','sunk');
+  if(ON){api('pass',{}).catch(()=>{})}
   toEnemy();
 }
 
@@ -660,7 +713,7 @@ setInterval(()=>{
     const fx=$(fid),cs=$(bid).clientWidth/N;if(!cs)continue;
     const at=i=>[(i%N+.5)*cs,((i/N|0)+.5)*cs];
     for(const s of side.ships){
-      if(!s.sunk){ if(showLive&&s.hits&&amb%3===0){const hc=s.cells.filter(c=>side.shot[c]===2);const [x,y]=at(hc[rand(hc.length)]);smoke(fx,x,y,cs,true)} continue}
+      if(!s.sunk){ if(showLive&&s.hits&&amb%3===0){const hc=(s.cells||side.owner.map((o,c)=>o===s.i?c:-1).filter(c=>c>=0)).filter(c=>side.shot[c]===2);const [x,y]=at(hc[rand(hc.length)]);smoke(fx,x,y,cs,true)} continue}
       const age=now-(s.sunkAt||0),[x,y]=at(s.cells[rand(s.cells.length)]);
       if(age<4800){flame(fx,x,y,cs);if(amb%2===0)smoke(fx,x,y,cs,true);if(age>1500)for(let k=0;k<3;k++)bubble(fx,x,y,cs)}
       else if(amb%8===0)smoke(fx,x,y,cs,false);
@@ -680,9 +733,13 @@ async function playerFire(i){
   S.busy=true;stopTimer();render();SFX.fire();
   await shellFly(myGun(),boardPt('boardFoe',i));
   if(S.phase!=='battle')return;
+  if(ON){let e;try{e=await api('fire',{i})}catch(err){S.busy=false;onStatus(err.message);render();return}
+    ON.n=Math.max(ON.n,e.n+1);
+    S.foe.owner[i]=e.res==='miss'?-1:e.ship;
+    if(e.res!=='miss'){if(e.res==='sunk'){const sh=S.foe.ships[e.ship];sh.cells=e.cells;sh.d=e.cells[1]-e.cells[0]===1?0:1;e.cells.forEach(x=>S.foe.owner[x]=e.ship)}}}
   const r=fire(S.foe,i);S.st.shots++;S.last.foe=i;if(r.res!=='miss')S.st.hits++;
   report('foe',i,r,true);
-  if(!afloat(S.foe)){S.busy=false;return end(true)}
+  if(!afloat(S.foe)){S.busy=false;if(ON)ON.over=true,clearInterval(ON.iv);return end(true)}
   if(r.res!=='miss'){
     S.st.streak++;S.st.best=Math.max(S.st.best,S.st.streak);
     await sleep(r.res==='sunk'?1900:650);
@@ -697,7 +754,7 @@ async function playerFire(i){
   await sleep(450);
   S.busy=false;toEnemy();
 }
-function toEnemy(){S.turn='foe';S.st.streak=0;render();schedule(botTurn,550+rand(500))}
+function toEnemy(){S.turn='foe';S.st.streak=0;render();if(ON){stopTimer();return}schedule(botTurn,550+rand(500))}
 function schedule(fn,ms){clearTimeout(bot);bot=setTimeout(()=>{bot=null;if(S.paused){S.pending=fn;return}fn()},ms)}
 async function botTurn(){
   if(S.phase!=='battle')return;
@@ -762,20 +819,21 @@ function botPick(){
 function neighbours(i){const r=i/N|0,c=i%N,o=[];if(r>0)o.push(i-N);if(r<N-1)o.push(i+N);if(c>0)o.push(i-1);if(c<N-1)o.push(i+1);return o}
 
 /* ---------- end ---------- */
-function end(win){
+function end(win,why){
   S.phase='over';stopTimer();clearTimeout(bot);
-  try{parent!==window&&parent.postMessage({clubhouse:1,game:'broadside',win:!!win,acc:S.st.shots?Math.round(100*S.st.hits/S.st.shots):null,diff:cfg.diff},'*')}catch(e){}
+  try{parent!==window&&parent.postMessage({clubhouse:1,game:'broadside',win:!!win,acc:S.st.shots?Math.round(100*S.st.hits/S.st.shots):null,diff:ON?'Live':cfg.diff},'*')}catch(e){}
   addLog('sys',win?`Victory! You sank ${S.foeName}'s whole fleet.`:`Defeat. ${S.foeName} sank your fleet.`);
   render();
   setTimeout(()=>{win?SFX.win():SFX.lose();
     const acc=S.st.shots?Math.round(100*S.st.hits/S.st.shots)+'%':'–';
     $('endBox').innerHTML=`<h2 class="${win?'':'lose'}">${win?'VICTORY':'DEFEAT'}</h2>
-      <p>${win?`${S.foeName}'s fleet is resting on the sea floor.`:`${S.foeName} had ${afloat(S.foe)} ship${afloat(S.foe)>1?'s':''} left afloat.`}</p>
+      <p>${why==='left'?(win?`${S.foeName} left the match.`:'You left the match.'):win?`${S.foeName}'s fleet is resting on the sea floor.`:`${S.foeName} had ${afloat(S.foe)} ship${afloat(S.foe)>1?'s':''} left afloat.`}</p>
       <div class="stats"><div class="stat"><small>SHOTS</small><b>${S.st.shots}</b></div><div class="stat"><small>HIT %</small><b>${acc}</b></div><div class="stat"><small>BEST STREAK</small><b>${S.st.best}</b></div></div>
       <div class="row2"><button class="ghostbtn" id="eView">View boards</button><button class="go" id="eAgain" style="padding:12px;font-size:18px">Play again</button></div>`;
     $('endM').hidden=false;
     $('eView').onclick=()=>{$('endM').hidden=true};
     $('eAgain').onclick=()=>newGame(true);
+    if(ON){$('eAgain').textContent='Rematch';$('eAgain').onclick=async()=>{$('eAgain').disabled=true;try{const r=await fetch('/api/match',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:ON.v.opp.id,game:'broadside'})}).then(x=>x.json());if(!r.id)throw new Error(r.error);parent!==window?parent.postMessage({clubhouse:1,openMatch:r.id},'*'):location.search='?match='+r.id}catch(err){$('eAgain').textContent=err.message||'Could not invite'}}}
     $('eAgain').focus();
   },1400);
 }
@@ -815,7 +873,7 @@ function drawShips(){
   if(g){const s=S.me.ships[place_.sel];me+=shipEl(s,g,place_.d,'ghost'+(canPlace(S.me,g,place_.sel)?'':' bad'))}
   $('shipsMe').innerHTML=me;
   let fo='';
-  for(const s of S.foe.ships)if(s.sunk)fo+=shipEl(s,s.cells,s.d,'dead');else if(S.phase==='over')fo+=shipEl(s,s.cells,s.d,'reveal');
+  for(const s of S.foe.ships)if(s.sunk)fo+=shipEl(s,s.cells,s.d,'dead');else if(S.phase==='over'&&s.cells)fo+=shipEl(s,s.cells,s.d,'reveal');
   $('shipsFoe').innerHTML=fo;
 }
 function drawCells(id,side,lastI){
@@ -841,7 +899,7 @@ function render(){
   drawTray('trayMe',S.me,true);drawTray('trayFoe',S.foe,false);
   $('meLeft').innerHTML=S.phase==='place'?'':`<b>${afloat(S.me)}</b> AFLOAT`;
   $('foeLeft').innerHTML=`<b>${afloat(S.foe)}</b> AFLOAT`;
-  $('foeName').textContent=S.foeName;$('foeTag').textContent=cfg.diff.toUpperCase();
+  $('foeName').textContent=S.foeName;$('foeTag').textContent=ON?'LIVE':cfg.diff.toUpperCase();
   $('rMe').textContent=`${afloat(S.me)} / 5`;$('rFoe').textContent=`${afloat(S.foe)} / 5`;
   const h=hitsOn(S.foe);$('ammoN').textContent=`${h} / ${TOTAL}`;
   [...$('belt').children].forEach((u,k)=>u.className=k<h?'f':'');
@@ -850,6 +908,7 @@ function render(){
   else if(S.phase==='over'){const w=!afloat(S.foe);pill.className='pill '+(w?'':'bad');pill.textContent=w?'Victory':'Defeat';$('who').textContent='Game over'}
   else if(S.turn==='you'){pill.className='pill';pill.textContent='Your turn';$('who').textContent=`vs ${S.foeName}`}
   else{pill.className='pill off';pill.textContent='Incoming fire';$('who').textContent=`${S.foeName} is aiming…`}
+  if(ON&&S.phase==='place'){pill.textContent=S.ready?'Fleet ready':'Deploy fleet'}
   $('hint').innerHTML=S.phase==='over'?'Game over':S.turn==='you'?(S.busy?'Shell <em>away</em>…':'Pick a target in <em>enemy waters</em>'):'Enemy is <em>aiming</em>…';
   const sk=$('streak'),on=S.phase==='battle'&&S.st.streak>0;if(on&&sk.dataset.n!==String(S.st.streak)){sk.innerHTML=`STREAK x${S.st.streak}<small>BONUS SHOT</small>`;sk.classList.remove('on');void sk.offsetWidth}sk.dataset.n=on?S.st.streak:'';sk.classList.toggle('on',on);
   $('sShots').textContent=S.st.shots;$('sAcc').textContent=S.st.shots?Math.round(100*S.st.hits/S.st.shots)+'%':'–';
@@ -863,7 +922,7 @@ function drawDock(){
   $('fleet').innerHTML=S.me.ships.map(s=>`<button class="sc ${s.cells?'done':''} ${place_.sel===s.i?'sel':''}" data-s="${s.i}" style="--c:${s.c}"><span><span class="nm">${s.name}</span><span class="st">${place_.sel===s.i?(s.cells?'Moving':'Placing · '+s.len+' squares'):s.cells?'Deployed ✓':s.len+' squares'}</span></span><span class="pv" style="--n:${s.len}">${SVGS[s.k]}</span></button>`).join('');
   $('segDiff').innerHTML=DIFFS.map(d=>`<button class="${cfg.diff===d?'on':''}" data-d="${d}">${d}</button>`).join('');
   $('segTime').innerHTML=TIMES.map(t=>`<button class="${cfg.secs===t?'on':''}" data-t="${t}">${t}s</button>`).join('');
-  const b=$('bStart');b.disabled=n<5;b.textContent=n<5?`Place ${5-n} more ship${5-n>1?'s':''}`:'START BATTLE';
+  const b=$('bStart');b.disabled=n<5||!!S.ready||!!(ON&&ON.over);b.textContent=n<5?`Place ${5-n} more ship${5-n>1?'s':''}`:S.ready?'WAITING FOR ENEMY…':ON?'READY':'START BATTLE';
 }
 function drawSound(){$('bSound').innerHTML=cfg.sound?'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'}
 
@@ -893,7 +952,7 @@ function layout(){
 $('cellsMe').addEventListener('mousemove',e=>{const c=e.target.closest('.cell');if(!c||S.phase!=='place')return;const i=+c.dataset.i;if(i!==place_.hover){place_.hover=i;drawShips()}});
 $('cellsMe').addEventListener('mouseleave',()=>{place_.hover=-1;if(S.phase==='place')drawShips()});
 $('cellsMe').addEventListener('click',e=>{
-  const c=e.target.closest('.cell');if(!c||S.phase!=='place')return;
+  const c=e.target.closest('.cell');if(!c||S.phase!=='place'||S.ready)return;
   const i=+c.dataset.i;place_.hover=i;
   const g=ghostCells();
   if(g&&canPlace(S.me,g,place_.sel)){place(S.me,place_.sel,g,place_.d);SFX.place();place_.sel=S.me.ships.findIndex(s=>!s.cells)}
@@ -906,11 +965,11 @@ $('cellsFoe').addEventListener('click',e=>{const c=e.target.closest('.cell');if(
 function rotate(back){if(S.phase!=='place')return;place_.d=(place_.d+(back?3:1))%4;SFX.click();drawShips();drawRot()}
 const ARROWS=['→','↓','←','↑'];
 function drawRot(){$('bRot').innerHTML=`Rotate ${ARROWS[place_.d]}<kbd>R / right-click</kbd>`}
-$('fleet').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b)return;const i=+b.dataset.s,s=S.me.ships[i];
+$('fleet').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b||S.ready)return;const i=+b.dataset.s,s=S.me.ships[i];
   if(place_.sel===i&&!s.cells){place_.sel=-1}else{place_.sel=i;if(s.cells){place_.d=s.d;unplace(S.me,i)}}SFX.click();render()});
 $('bRot').onclick=()=>rotate();
-$('bRand').onclick=()=>{randomFleet(S.me);place_.sel=-1;SFX.place();render()};
-$('bClear').onclick=()=>{for(let i=0;i<SHIPS.length;i++)unplace(S.me,i);place_.sel=0;SFX.click();render()};
+$('bRand').onclick=()=>{if(S.ready)return;randomFleet(S.me);place_.sel=-1;SFX.place();render()};
+$('bClear').onclick=()=>{if(S.ready)return;for(let i=0;i<SHIPS.length;i++)unplace(S.me,i);place_.sel=0;SFX.click();render()};
 $('bStart').onclick=startBattle;
 $('segDiff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.diff=b.dataset.d;save();SFX.click();render()});
 $('segTime').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.secs=+b.dataset.t;save();SFX.click();render()});
@@ -918,7 +977,7 @@ $('bSound').onclick=()=>{cfg.sound=!cfg.sound;save();drawSound();SFX.click()};
 $('bMusic').onclick=e=>{e.stopPropagation();cfg.music=!cfg.music;save();musicSync()};
 $('bSide').onclick=()=>{cfg.side=!$('bSide').classList.contains('on');save();layout()};
 function setPause(p){
-  if(S.phase!=='battle')p=false;
+  if(S.phase!=='battle'||ON)p=false;
   if(p===S.paused)return;S.paused=p;
   if(p){T.pausedLeft=T.left;$('pauseM').hidden=false;$('bResume').focus()}
   else{$('pauseM').hidden=true;T.dead=performance.now()+T.pausedLeft;if(S.pending){const f=S.pending;S.pending=null;f()}}
@@ -930,7 +989,7 @@ $('bMenu').onclick=e=>{e.stopPropagation();$('menu').hidden=!$('menu').hidden};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('menu').hidden=true});
 $('mNew').onclick=()=>{$('menu').hidden=true;newGame(true)};
 $('mRules').onclick=()=>{$('menu').hidden=true;cfg.side=true;save();layout();showTab('rules')};
-$('mForfeit').onclick=()=>{$('menu').hidden=true;if(S.phase==='battle'){addLog('sys','You surrendered.');S.me.ships.forEach(s=>s.sunk=true);end(false)}};
+$('mForfeit').onclick=()=>{$('menu').hidden=true;if(ON&&!ON.over){ON.over=true;clearInterval(ON.iv);api('leave',{}).catch(()=>{});if(S.phase!=='over'){addLog('sys','You surrendered.');S.me.ships.forEach(s=>s.sunk=true);end(false,'left')}return}if(S.phase==='battle'){addLog('sys','You surrendered.');S.me.ships.forEach(s=>s.sunk=true);end(false)}};
 function showTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('logPane').hidden=t!=='log';$('rulesPane').hidden=t!=='rules'}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)});
 addEventListener('keydown',e=>{
@@ -941,7 +1000,8 @@ addEventListener('keydown',e=>{
 });
 addEventListener('resize',layout);
 
-buildBoards();drawSound();newGame();$('bMusic').classList.toggle('on',cfg.music);
+buildBoards();drawSound();newGame();$('bMusic').classList.toggle('on',cfg.music);if(ON)startOnline();
+window.__bs={get S(){return S},playerFire,afloat,ON};
 }
 </script>
 <script src="/heroes.js"></script><script src="/mytrooper.js"></script>

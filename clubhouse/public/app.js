@@ -125,14 +125,27 @@ async function showPlayer(id){const P=$('pBody');
    <div class="sec box"><div class="hd"><h3>Recent games</h3></div><div class="hist" style="padding:8px 0">${d.recent.length?d.recent.map(r=>`<div><span>${r.win?'<span class="won">Won</span>':'Played'} ${esc(N[r.game]||r.game)}${r.game==='golf'&&r.score!=null?` · total ${r.score}`:''}${r.game==='broadside'&&r.acc!=null?` · ${r.acc}% accuracy${r.diff?' · '+esc(r.diff):''}`:''}</span><time>${ago(r.at)}</time></div>`).join(''):'<div><span class="mono">No Golf or Broadside games yet.</span></div>'}</div></div>`}
 
 /* ---------- routing ---------- */
-let cur=null;
+let cur=null,curMatch=null;
+async function openMatch(id){
+  if(curMatch===id&&$('play').classList.contains('on'))return;
+  if(!ME){toast('Sign in to join live matches');location.hash='';return}
+  let v;try{v=await j('/api/match/'+id)}catch(e){toast(esc(e.message));location.hash='';return}
+  cur=v.game;curMatch=id;
+  $('frame').src=`/${v.game}.html?match=${id}`;
+  $('playName').textContent=`${GN(v.game)} · live vs ${v.opp.name}`;
+  $('playTip').textContent='Live match · win to bank XP';
+  $('play').classList.add('on');document.body.style.overflow='hidden';
+  $('fside').classList.add('hide');$('fsBtn').setAttribute('aria-expanded',false);
+}
 function route(){
-  const h=location.hash.slice(1),g=GAMES.find(g=>g.id===h),pm=/^player-(\d+)$/.exec(h);
-  if(g){if(cur!==g.id){cur=g.id;$('frame').src=g.url||('/'+g.id+'.html');$('playName').textContent=g.name}
+  const h=location.hash.slice(1),pm=/^player-(\d+)$/.exec(h),mm=/^match-(\d+)$/.exec(h);
+  if(mm){openMatch(+mm[1]);return}
+  const g=GAMES.find(g=>g.id===h);
+  if(g){if(cur!==g.id||curMatch){cur=g.id;curMatch=null;$('frame').src=g.url||('/'+g.id+'.html');$('playName').textContent=g.name}
     $('playTip').textContent=ME?'Finish a game to bank XP':'Guest game: sign in to earn XP';
     $('play').classList.add('on');document.body.style.overflow='hidden';loadSide();return}
   $('play').classList.remove('on');document.body.style.overflow='';
-  if(cur){cur=null;$('frame').src='about:blank';loadMe();loadBoard()}
+  if(cur){cur=null;curMatch=null;$('frame').src='about:blank';loadMe();loadBoard()}
   const view=pm?'player':h==='hero'?'heroPage':/^friends/.test(h)?'friendsPage':'home';
   for(const v of ['home','player','heroPage','friendsPage'])$(v).classList.toggle('hide',v!==view);
   if(view!=='home')scrollTo(0,0);
@@ -150,6 +163,7 @@ let lastRes=0;
 addEventListener('message',async e=>{
   if(e.source!==$('frame').contentWindow)return;{const g=GAMES.find(x=>x.id===cur),ok=g&&g.url?new URL(g.url).origin:location.origin;if(e.origin!==ok)return}
   const m=e.data;if(!m||m.clubhouse!==1)return;
+  if(m.openMatch){location.hash='match-'+(+m.openMatch);return}
   if(m.game==='frostbound'&&m.progress){if(!ME)return;try{after(await j('/api/frost',{method:'POST',body:{progress:m.progress}}),0)}catch(_){}return}
   if(!['golf','broadside'].includes(m.game))return;
   if(Date.now()-lastRes<3000)return;lastRes=Date.now();
@@ -167,7 +181,7 @@ function after(r,gain){const before=ME?lvl(ME.xp).l:1;
   if(r.fresh&&r.fresh.length)loadAch();renderCard();renderGames()}
 
 /* ---------- data ---------- */
-async function loadMe(){try{ME=(await j('/api/me')).me}catch(_){ME=null}await loadAch();renderAll();loadNotes();loadFriendCounts()}
+async function loadMe(){try{ME=(await j('/api/me')).me}catch(_){ME=null}await loadAch();renderAll();loadNotes();loadFriendCounts();loadInvites()}
 async function loadAch(){if(!ME){myAch=[];return}try{myAch=(await j('/api/player/'+ME.id)).ach}catch(_){myAch=[]}renderAch()}
 async function loadBoard(){try{BOARD=await j('/api/board')}catch(_){BOARD={top:[],feed:[],games:0,players:0}}renderBoard()}
 async function boot(){renderAll();route();
@@ -253,9 +267,9 @@ function chalHTML(c,showGame){
   return `<div class="chal${!c.mine&&c.status==='open'?' in':''}">${head} ${st}<span class="mono">${esc(goalOf(c.game,c.target))}${showGame?'':''}</span>${acts}</div>`}
 async function loadSide(){const A=$('fside');if(!A||!cur)return;const game=cur;
   if(!ME){A.innerHTML=`<div class="fs-sec"><h4>Friends</h4><div class="empty">Sign in to see how your friends do in ${esc(GN(game))} and challenge them.</div><div style="padding:0 16px 16px">${gbtn('Continue with Google')}</div></div>`;$('fsDot').classList.add('hide');return}
-  let d;try{d=await j('/api/friends/game/'+game)}catch(e){A.innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}
+  let d;try{d=await j('/api/friends/game/'+game);await loadInvites(true)}catch(e){A.innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}
   if(cur!==game)return;
-  const inc=d.challenges.filter(c=>!c.mine);
+  const inc=[...d.challenges.filter(c=>!c.mine),...INVITES.filter(x=>x.game===game)];
   $('fsDot').textContent=inc.length;$('fsDot').classList.toggle('hide',!inc.length);
   const sub=x=>game==='frostbound'?(x.best!=null?`${x.extra||0} m deep`:'not played yet'):`${plural(x.played,'game')} · ${x.wins} won`;
   const lbl=game==='golf'?'Best total':game==='broadside'?'Best win acc.':'Most days';
@@ -269,12 +283,26 @@ async function loadSide(){const A=$('fside');if(!A||!cur)return;const game=cur;
    ${friends.length?`<div class="fs-sec"><h4><span>Challenge a friend</span></h4>
      <div class="empty" style="padding:0 16px 8px">${meRow&&meRow.best!=null?`They have ${CH_DAYS_TXT} to beat your ${lbl.toLowerCase()} of <b style="color:var(--ink)">${metric(game,meRow.best)}</b>.`:game==='broadside'?'Win a game first to set a score to beat.':'Finish a game first to set a score to beat.'}</div>
      ${friends.map(x=>`<div class="fsrow"><span></span>${avatar(x)}<span><b>${esc(x.name)}</b><small>best ${metric(game,x.best)}</small></span><button class="btn sm" type="button" data-chal="${x.id}" ${meRow&&meRow.best!=null&&!sentTo.has(x.id)?'':'disabled'}>${sentTo.has(x.id)?'Sent':'Challenge'}</button></div>`).join('')}<div style="height:8px"></div></div>`:''}
+   ${LIVE_GAMES.includes(game)&&friends.length?`<div class="fs-sec"><h4><span>Play live</span><span>real time</span></h4>
+     ${INVITES.filter(x=>x.game===game).map(x=>`<div class="chal in"><b>${esc(x.from.name)}</b> invited you to a live match<div class="acts"><a class="btn sm pri" href="#match-${x.id}">Join</a><button class="btn sm" type="button" data-mdecline="${x.id}">Not now</button></div></div>`).join('')}
+     ${friends.map(x=>`<div class="fsrow"><span></span>${avatar(x)}<span><b>${esc(x.name)}</b><small>${Date.now()-new Date(x.seen)<5*60e3?'<span style="color:var(--cyan)">online now</span>':'seen '+ago(x.seen)}</small></span><button class="btn sm pri" type="button" data-live="${x.id}">Invite</button></div>`).join('')}<div style="height:8px"></div></div>`:''}
    ${d.recent.length?`<div class="fs-sec"><h4><span>Friends' recent games</span></h4><div class="hist">${d.recent.map(r=>`<div><span><b>${esc(r.name)}</b> ${r.win?'<span class="won">won</span>':'played'}${r.score!=null&&game==='golf'?' · '+r.score:''}${r.acc!=null&&game==='broadside'?' · '+r.acc+'%':''}</span><time>${ago(r.at)}</time></div>`).join('')}</div></div>`:''}`}
 const CH_DAYS_TXT='7 days';
+const LIVE_GAMES=['broadside','golf'];
+let INVITES=[];const SEEN_INV=new Set();let invFirst=true;
+async function loadInvites(quiet){if(!ME){INVITES=[];return}
+  try{INVITES=(await j('/api/matches')).invites}catch(_){return}
+  for(const x of INVITES)if(!SEEN_INV.has(x.id)){SEEN_INV.add(x.id);if(!invFirst&&curMatch!==x.id)toast(`<b>${esc(x.from.name)}</b> invited you to live ${esc(GN(x.game))}. <a href="#match-${x.id}">Join →</a>`)}
+  invFirst=false}
+setInterval(async()=>{if(!ME||document.hidden)return;const before=INVITES.map(x=>x.id).join();await loadInvites();if(INVITES.map(x=>x.id).join()!==before&&cur&&!$('fside').classList.contains('hide'))loadSide()},10000);
 $('fsBtn').onclick=()=>{const A=$('fside');const open=A.classList.toggle('hide')===false;$('fsBtn').setAttribute('aria-expanded',open);if(open)loadSide()};
 document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-chal]');
   if(c){c.disabled=true;try{const r=await j('/api/challenges',{method:'POST',body:{to:+c.dataset.chal,game:cur}});toast(`Challenge sent to <b>${esc(r.name)}</b>`);loadSide()}catch(err){toast(esc(err.message));c.disabled=false}return}
+  const lv=e.target.closest('[data-live]');
+  if(lv){lv.disabled=true;try{const r=await j('/api/match',{method:'POST',body:{to:+lv.dataset.live,game:cur}});toast('Invite sent. Waiting for them to join…');location.hash='match-'+r.id}catch(err){toast(esc(err.message));lv.disabled=false}return}
+  const md=e.target.closest('[data-mdecline]');
+  if(md){md.disabled=true;try{await j(`/api/match/${md.dataset.mdecline}/decline`,{method:'POST'})}catch(_){}await loadInvites(true);loadSide();return}
   const d=e.target.closest('[data-decline]');
   if(d){d.disabled=true;try{await j(`/api/challenges/${d.dataset.decline}/decline`,{method:'POST'});if(cur)loadSide();else showFriends('challenges')}catch(err){toast(esc(err.message));d.disabled=false}}
 });
@@ -282,7 +310,7 @@ $('play').addEventListener('click',e=>{const a=e.target.closest('#fside a[href^=
 
 /* ---------- notifications bell ---------- */
 let NOTE_DATA={notes:[],unread:0};
-const NICON={request:'＋',friend:'✓',badge:'★',level:'▲',challenge:'⚔'};
+const NICON={request:'＋',friend:'✓',badge:'★',level:'▲',challenge:'⚔',match:'⚡'};
 async function loadNotes(){if(!ME){NOTE_DATA={notes:[],unread:0};renderBell();return}try{NOTE_DATA=await j('/api/notifications')}catch(_){}renderBell()}
 function renderBell(){const b=$('bell');if(!b)return;b.classList.toggle('hide',!ME);
   const d=$('bellDot');d.textContent=NOTE_DATA.unread>9?'9+':NOTE_DATA.unread;d.classList.toggle('hide',!NOTE_DATA.unread);

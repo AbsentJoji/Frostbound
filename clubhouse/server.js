@@ -123,6 +123,205 @@ async function checkChallenges(me, game, value) {
   return out;
 }
 
+/* ---------- live matches (kept in memory; a restart ends them) ---------- */
+const MATCHES = new Map();
+let matchId = Math.floor(Date.now() / 1000) % 900000 + 1000;
+const INVITE_MS = 10 * 60 * 1000, GONE_MS = 50 * 1000;
+function newMatch(game, pa, pb) {
+  const mt = { id: ++matchId, game, a: pa.id, b: pb.id, pa, pb, status: 'invited', created: Date.now(), done: 0,
+    seen: { a: Date.now(), b: 0 }, ev: [], winner: null, reason: null, ...LIVE[game].init() };
+  MATCHES.set(mt.id, mt);
+  return mt;
+}
+function finishMatch(mt, winner, reason) {
+  if (mt.status === 'over') return;
+  mt.status = 'over'; mt.winner = winner; mt.reason = reason; mt.done = Date.now();
+}
+function tickMatch(mt) {
+  const now = Date.now();
+  if (mt.status === 'invited' && now - mt.created > INVITE_MS) { mt.status = 'expired'; mt.done = now; }
+  if (mt.status === 'placing' || mt.status === 'battle') {
+    for (const [x, y] of [['a', 'b'], ['b', 'a']]) if (mt.seen[x] && now - mt.seen[x] > GONE_MS && now - mt.seen[y] < GONE_MS) finishMatch(mt, y, 'left');
+  }
+  if (mt.status === 'battle' && LIVE[mt.game].tick) LIVE[mt.game].tick(mt, now);
+}
+setInterval(() => { const now = Date.now(); for (const [id, mt] of MATCHES) if ((mt.done && now - mt.done > 30 * 60e3) || now - mt.created > 6 * 3600e3) MATCHES.delete(id); }, 60e3).unref();
+function matchView(mt, side, since) {
+  const opp = side === 'a' ? 'b' : 'a';
+  return { id: mt.id, game: mt.game, status: mt.status, you: side, opp: side === 'a' ? mt.pb : mt.pa,
+    winner: mt.winner ? (mt.winner === side ? 'you' : 'foe') : null, reason: mt.reason,
+    total: mt.ev.length, events: mt.ev.slice(since).map((e, k) => LIVE[mt.game].view(e, side, since + k)),
+    ...LIVE[mt.game].state(mt, side, opp) };
+}
+
+/* Broadside: the server holds both fleets and decides every shot. */
+const SHIP_LENS = [5, 4, 3, 3, 2];
+function validFleet(o) {
+  if (!Array.isArray(o) || o.length !== 100) return false;
+  for (const v of o) if (!Number.isInteger(v) || v < -1 || v > 4) return false;
+  return SHIP_LENS.every((len, k) => {
+    const c = []; o.forEach((v, i) => { if (v === k) c.push(i); });
+    if (c.length !== len) return false;
+    const h = c.every(i => Math.floor(i / 10) === Math.floor(c[0] / 10)) && c.every((i, j) => i === c[0] + j);
+    const v = c.every((i, j) => i === c[0] + j * 10);
+    return h || v;
+  });
+}
+const BS_SECS = 25;
+const LIVE = {
+  broadside: {
+    name: 'Broadside',
+    init: () => ({ fleet: { a: null, b: null }, shot: { a: new Uint8Array(100), b: new Uint8Array(100) }, hits: { a: [0, 0, 0, 0, 0], b: [0, 0, 0, 0, 0] }, turn: 'a', turnAt: 0 }),
+    state: (mt, side, opp) => ({ youReady: !!mt.fleet[side], oppReady: !!mt.fleet[opp], turn: mt.turn === side ? 'you' : 'foe', secs: BS_SECS,
+      left: mt.status === 'battle' ? Math.max(0, BS_SECS * 1000 - (Date.now() - mt.turnAt)) : null }),
+    view: (e, side, n) => {
+      const mine = e.by === side, o = { n, by: mine ? 'you' : 'foe', kind: e.kind };
+      if (e.kind === 'shot') { o.i = e.i; o.res = e.res; if (mine || e.res !== 'miss') o.ship = e.ship; if (e.res === 'sunk') o.cells = e.cells; }
+      return o;
+    },
+    tick: (mt, now) => { // a player who runs out of time loses the shot
+      if (now - mt.turnAt > (BS_SECS + 4) * 1000) { mt.ev.push({ kind: 'pass', by: mt.turn }); mt.turn = mt.turn === 'a' ? 'b' : 'a'; mt.turnAt = now; }
+    },
+    act: (mt, side, opp, act, b) => {
+      if (act === 'fleet') {
+        if (mt.status !== 'placing' && mt.status !== 'invited') return [409, { error: 'Fleets are already set.' }];
+        if (!validFleet(b.owner)) return [400, { error: 'That fleet layout is not valid.' }];
+        mt.fleet[side] = b.owner.slice();
+        if (mt.fleet.a && mt.fleet.b) { mt.status = 'battle'; mt.turn = Math.random() < 0.5 ? 'a' : 'b'; mt.turnAt = Date.now(); }
+        return [200, { ok: true }];
+      }
+      if (mt.status !== 'battle') return [409, { error: 'The battle is not on.' }];
+      if (mt.turn !== side) return [409, { error: 'Not your turn.' }];
+      if (act === 'pass') { mt.ev.push({ kind: 'pass', by: side }); mt.turn = opp; mt.turnAt = Date.now(); return [200, { ok: true }]; }
+      if (act !== 'fire') return [404, { error: 'not found' }];
+      const i = +b.i;
+      if (!Number.isInteger(i) || i < 0 || i > 99 || mt.shot[opp][i]) return [400, { error: 'Pick a fresh target.' }];
+      const f = mt.fleet[opp], k = f[i];
+      let e;
+      if (k < 0) { mt.shot[opp][i] = 1; e = { kind: 'shot', by: side, i, res: 'miss' }; mt.turn = opp; }
+      else {
+        mt.shot[opp][i] = 2; mt.hits[opp][k]++;
+        const sunk = mt.hits[opp][k] >= SHIP_LENS[k];
+        e = { kind: 'shot', by: side, i, res: sunk ? 'sunk' : 'hit', ship: k };
+        if (sunk) e.cells = f.map((v, x) => v === k ? x : -1).filter(x => x >= 0);
+      }
+      mt.turnAt = Date.now();
+      mt.ev.push(e);
+      if (mt.hits[opp].every((h, x) => h >= SHIP_LENS[x])) finishMatch(mt, side, 'sunk');
+      return [200, LIVE.broadside.view(e, side, mt.ev.length - 1)];
+    },
+  },
+
+  /* Golf: the server deals, keeps the deck hidden and enforces every move. Two players, 5 holes, columns match. */
+  golf: {
+    name: 'Golf',
+    init: () => ({ holes: 5, hole: 1, dealer: 'b', tot: { a: [], b: [] }, phase: 'wait', turn: 'a', turnAt: 0, flips: { a: 2, b: 2 },
+      grid: { a: [], b: [] }, deck: [], discard: [], held: null, src: null, closer: null, ready: { a: false, b: false }, last: null }),
+    join: (mt) => { mt.status = 'battle'; golfDeal(mt); },
+    state: (mt, side, opp) => {
+      const show = (g) => g.map(x => x.up ? { c: x.c, up: true } : { c: null, up: false });
+      return { phase: mt.phase, turn: mt.turn === side ? 'you' : 'foe', hole: mt.hole, holes: mt.holes,
+        me: { grid: show(mt.grid[side]), holes: mt.tot[side], flips: mt.flips[side], ready: mt.ready[side] },
+        foe: { grid: show(mt.grid[opp]), holes: mt.tot[opp], flips: mt.flips[opp], ready: mt.ready[opp] },
+        deck: mt.deck.length, top: mt.discard[mt.discard.length - 1] || null, held: mt.held, src: mt.src,
+        closer: mt.closer ? (mt.closer === side ? 'you' : 'foe') : null, last: mt.last ? { by: mt.last.by === side ? 'you' : 'foe', i: mt.last.i } : null,
+        left: ['draw', 'hold', 'flip'].includes(mt.phase) ? Math.max(0, GOLF_SECS * 1000 - (Date.now() - mt.turnAt)) : null };
+    },
+    view: (e, side, n) => ({ n, by: e.by === side ? 'you' : e.by ? 'foe' : null, kind: 'log', t: e.t }),
+    tick: (mt, now) => {
+      if (['draw', 'hold', 'flip'].includes(mt.phase) && now - mt.turnAt > (GOLF_SECS + 3) * 1000) golfAuto(mt);
+      if (mt.phase === 'over' && now - mt.turnAt > 25000) golfNext(mt);
+    },
+    act: (mt, side, opp, act, b) => {
+      if (mt.status !== 'battle') return [409, { error: 'The match is not on.' }];
+      if (act !== 'move') return [404, { error: 'not found' }];
+      const err = golfMove(mt, side, b.a, b.i);
+      if (err) return [409, { error: err }];
+      return [200, matchView(mt, side, +b.since || 0)];
+    },
+  },
+};
+const GOLF_SECS = 40;
+const G_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const gval = (c) => ({ A: 1, J: 10, Q: -2, K: 0 })[c.r] ?? +c.r;
+const gname = (c) => c.r + { h: '♥', d: '♦', c: '♣', s: '♠' }[c.s];
+function gscore(g) {
+  let t = 0; const z = new Set();
+  for (const L of [[0, 3, 6], [1, 4, 7], [2, 5, 8]]) if (L.every(i => g[i].c.r === g[L[0]].c.r)) { L.forEach(i => z.add(i)); if (g[L[0]].c.r === 'K') t -= 10; }
+  g.forEach((x, i) => { if (!z.has(i)) t += gval(x.c); });
+  return t;
+}
+function golfDeal(mt) {
+  const d = []; for (const s of 'hdcs') for (const r of G_RANKS) d.push({ r, s });
+  for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+  mt.deck = d;
+  for (const x of ['a', 'b']) mt.grid[x] = Array.from({ length: 9 }, () => ({ c: d.pop(), up: false }));
+  mt.discard = [d.pop()];
+  Object.assign(mt, { held: null, src: null, closer: null, phase: 'flip2', flips: { a: 2, b: 2 }, ready: { a: false, b: false }, turnAt: Date.now(), last: null });
+  mt.turn = mt.dealer === 'a' ? 'b' : 'a';
+  mt.ev.push({ t: `Hole ${mt.hole} dealt. Everyone flips 2 cards.` });
+}
+function golfDraw(mt) {
+  if (!mt.deck.length) { const top = mt.discard.pop(); mt.deck = mt.discard.sort(() => Math.random() - 0.5); mt.discard = [top]; mt.ev.push({ t: 'Deck reshuffled from the discard pile.' }); }
+  return mt.deck.pop();
+}
+function golfEndTurn(mt) {
+  const side = mt.turn, other = side === 'a' ? 'b' : 'a';
+  mt.held = null; mt.src = null;
+  if (!mt.closer && mt.grid[side].every(x => x.up)) { mt.closer = side; mt.ev.push({ by: side, t: 'flipped their last card. One more turn for the other player!' }); }
+  if (mt.closer && other === mt.closer) return golfEndHole(mt);
+  mt.turn = other; mt.phase = 'draw'; mt.turnAt = Date.now();
+}
+function golfEndHole(mt) {
+  for (const x of ['a', 'b']) { mt.grid[x].forEach(c => c.up = true); mt.tot[x].push(gscore(mt.grid[x])); }
+  mt.phase = 'over'; mt.turnAt = Date.now();
+  mt.ev.push({ t: `Hole ${mt.hole} scored.` });
+  if (mt.hole >= mt.holes) {
+    const ta = mt.tot.a.reduce((p, q) => p + q, 0), tb = mt.tot.b.reduce((p, q) => p + q, 0);
+    finishMatch(mt, ta < tb ? 'a' : tb < ta ? 'b' : null, ta === tb ? 'tie' : 'score');
+  }
+}
+function golfNext(mt) {
+  if (mt.phase !== 'over' || mt.status !== 'battle') return;
+  mt.hole++; mt.dealer = mt.dealer === 'a' ? 'b' : 'a'; golfDeal(mt);
+}
+function golfAuto(mt) { // the player on the clock ran out of time: finish their turn for them
+  const side = mt.turn, g = mt.grid[side];
+  if (mt.phase === 'hold') { mt.discard.push(mt.held); mt.held = null; }
+  const downs = g.map((x, i) => x.up ? -1 : i).filter(i => i >= 0);
+  if (mt.phase !== 'flip' || downs.length) {
+    if (downs.length && mt.phase !== 'draw') { const i = downs[Math.floor(Math.random() * downs.length)]; g[i].up = true; mt.last = { by: side, i }; }
+  }
+  mt.ev.push({ by: side, t: 'ran out of time.' });
+  golfEndTurn(mt);
+}
+function golfMove(mt, side, a, i) {
+  const g = mt.grid[side], cell = Number.isInteger(i) && i >= 0 && i < 9 ? g[i] : null;
+  if (a === 'next') { if (mt.phase !== 'over') return 'The hole is still going.'; mt.ready[side] = true; if (mt.ready.a && mt.ready.b) golfNext(mt); return null; }
+  if (a === 'flip2') {
+    if (mt.phase !== 'flip2' || !mt.flips[side] || !cell || cell.up) return 'Pick a face-down card.';
+    cell.up = true; mt.flips[side]--; mt.last = { by: side, i };
+    if (!mt.flips.a && !mt.flips.b) { mt.phase = 'draw'; mt.turnAt = Date.now(); }
+    return null;
+  }
+  if (mt.turn !== side) return 'Not your turn.';
+  if (a === 'deck' && mt.phase === 'draw') { mt.held = golfDraw(mt); mt.src = 'deck'; mt.phase = 'hold'; mt.ev.push({ by: side, t: 'drew from the deck' }); return null; }
+  if (a === 'pile' && mt.phase === 'draw' && mt.discard.length) { mt.held = mt.discard.pop(); mt.src = 'pile'; mt.phase = 'hold'; mt.ev.push({ by: side, t: `took the ${gname(mt.held)} from the discard` }); return null; }
+  if (a === 'unpile' && mt.phase === 'hold' && mt.src === 'pile') { mt.discard.push(mt.held); mt.held = null; mt.src = null; mt.phase = 'draw'; mt.ev.push({ by: side, t: 'put it back' }); return null; }
+  if (a === 'discard' && mt.phase === 'hold' && mt.src === 'deck') {
+    mt.ev.push({ by: side, t: `discarded the ${gname(mt.held)}` }); mt.discard.push(mt.held); mt.held = null;
+    if (g.some(x => !x.up)) { mt.phase = 'flip'; return null; }
+    golfEndTurn(mt); return null;
+  }
+  if (a === 'swap' && mt.phase === 'hold' && cell) {
+    const old = cell.c; mt.ev.push({ by: side, t: `swapped in the ${gname(mt.held)} for ${cell.up ? 'a' : 'a face-down'} ${gname(old)}` });
+    g[i] = { c: mt.held, up: true }; mt.discard.push(old); mt.held = null; mt.last = { by: side, i };
+    golfEndTurn(mt); return null;
+  }
+  if (a === 'flip' && mt.phase === 'flip' && cell && !cell.up) { cell.up = true; mt.last = { by: side, i }; mt.ev.push({ by: side, t: `flipped a ${gname(cell.c)}` }); golfEndTurn(mt); return null; }
+  return "You can't do that right now.";
+}
+
 async function challengesFor(me) {
   const r = await pool.query(`SELECT c.id, c.a, c.b, c.game, c.target, c.result, c.at, c.done,
       CASE WHEN c.status='open' AND c.at <= now() - interval '${CH_DAYS} days' THEN 'expired' ELSE c.status END status,
@@ -230,7 +429,7 @@ const hits = new Map();
 function limited(ip) {
   const now = Date.now(), w = (hits.get(ip) || []).filter(t => now - t < 60000);
   w.push(now); hits.set(ip, w);
-  return w.length > 120;
+  return w.length > (+process.env.RATE_LIMIT || 120);
 }
 setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (!v.some(t => now - t < 60000)) hits.delete(k); }, 60000).unref();
 
@@ -464,6 +663,48 @@ async function api(req, res, url) {
     return r.rows.length ? send(res, 200, { ok: true }) : send(res, 404, { error: 'No such challenge.' });
   }
 
+  /* ----- live matches ----- */
+  if (p === '/api/match' && m === 'POST') {
+    if (!me) return send(res, 401, { error: 'Sign in first' });
+    const b = await readBody(req), to = +b.to;
+    if (!LIVE[b.game]) return send(res, 400, { error: 'That game has no live matches yet.' });
+    if (!to || to === me || !(await isFriend(me, to))) return send(res, 400, { error: 'You can only invite friends.' });
+    const ps = (await pool.query('SELECT id, name, hero FROM club_players WHERE id = ANY($1)', [[me, to]])).rows;
+    const P = (id) => { const x = ps.find(q => q.id === id); return { id, name: x.name, hero: x.hero }; };
+    const mt = newMatch(b.game, P(me), P(to));
+    await notify(to, 'match', `${mt.pa.name} invited you to a live ${LIVE[b.game].name} match`, '#match-' + mt.id);
+    return send(res, 200, { id: mt.id });
+  }
+  if (p === '/api/matches' && m === 'GET') {
+    if (!me) return send(res, 200, { invites: [] });
+    const out = [];
+    for (const mt of MATCHES.values()) { tickMatch(mt); if (mt.status === 'invited' && mt.b === me) out.push({ id: mt.id, game: mt.game, from: mt.pa, at: mt.created }); }
+    return send(res, 200, { invites: out });
+  }
+  const mm = /^\/api\/match\/(\d+)(?:\/(fleet|fire|pass|leave|decline|move))?$/.exec(p);
+  if (mm) {
+    if (!me) return send(res, 401, { error: 'Sign in first' });
+    const mt = MATCHES.get(+mm[1]);
+    if (!mt || (mt.a !== me && mt.b !== me)) return send(res, 404, { error: 'That match is over or does not exist.' });
+    const side = mt.a === me ? 'a' : 'b', opp = side === 'a' ? 'b' : 'a';
+    mt.seen[side] = Date.now();
+    tickMatch(mt);
+    const act = mm[2];
+    if (!act && m === 'GET') {
+      if (mt.status === 'invited' && side === 'b') { mt.status = 'placing'; mt.seen.a = Math.max(mt.seen.a, Date.now() - 20000); if (LIVE[mt.game].join) LIVE[mt.game].join(mt); }
+      return send(res, 200, matchView(mt, side, +url.searchParams.get('since') || 0));
+    }
+    if (m !== 'POST') return send(res, 405, { error: 'method' });
+    const b = await readBody(req);
+    if (act === 'decline') { if (mt.status === 'invited') { mt.status = 'declined'; mt.done = Date.now(); } return send(res, 200, { ok: true }); }
+    if (act === 'leave') {
+      if (mt.status === 'invited') { mt.status = 'declined'; mt.done = Date.now(); }
+      else if (mt.status === 'placing' || mt.status === 'battle') finishMatch(mt, opp, 'left');
+      return send(res, 200, { ok: true });
+    }
+    return send(res, ...LIVE[mt.game].act(mt, side, opp, act, b));
+  }
+
   /* ----- notifications ----- */
   if (p === '/api/notifications' && m === 'GET') {
     if (!me) return send(res, 200, { notes: [], unread: 0 });
@@ -520,7 +761,8 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/healthz') return send(res, 200, { ok: true });
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (url.pathname.startsWith('/api/')) {
-    if (limited(ip)) return send(res, 429, { error: 'Too many requests' });
+    const poll = req.method === 'GET' && /^\/api\/match\/\d+$/.test(url.pathname); // live-match polling is cheap
+    if (!poll && limited(ip)) return send(res, 429, { error: 'Too many requests' });
     try { await api(req, res, url); } catch (e) { console.error(e); if (!res.headersSent) send(res, 500, { error: 'Server error' }); }
     return;
   }

@@ -1,6 +1,21 @@
 [
  {
   "date": "Dec 15, 2026",
+  "title": "Live matches with friends",
+  "tags": [
+   "Broadside",
+   "Golf"
+  ],
+  "items": [
+   "Invite a friend to a live Broadside or Golf match from the Friends button while you play",
+   "They get a notification and a pop-up on the site, and can join with one tap",
+   "Broadside: both of you place fleets, then trade shots in real time. A hit still earns another shot, and each turn lasts 25 seconds",
+   "Golf: 5 holes head to head, 40 seconds a turn. The server deals, so nobody can peek at the deck",
+   "Rematch with one tap when it's over. Live wins count toward XP, badges and challenges"
+  ]
+ },
+ {
+  "date": "Dec 15, 2026",
   "title": "Friends in every game",
   "tags": [
    "Golf",
