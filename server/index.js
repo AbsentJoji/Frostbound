@@ -103,8 +103,12 @@ function attachRelay(server) {
           room = rooms.get(code);
           if (!room) return close('That world is not open. Ask your friend to press "Invite friends" in their pause menu.');
           if (code === me.code) return close('That is your own code.');
+          for (const [id, g] of [...room.guests]) if (g.uid === me.id) { // same player rejoining: drop the stale connection
+            room.guests.delete(id); g.stale = true; try { g.terminate(); } catch {}
+            const bye = { t: 'leave', from: id }; wsSend(room.host, bye); for (const o of room.guests.values()) wsSend(o, bye);
+          }
           if (room.guests.size >= 3) return close('That world is full (4 players max).');
-          role = 'guest'; pid = nextPid++; ws.pid = pid; room.guests.set(pid, ws);
+          role = 'guest'; pid = nextPid++; ws.pid = pid; ws.uid = me.id; room.guests.set(pid, ws);
           wsSend(ws, { t: 'joined', pid, host: room.hostName });
           const hi = { t: 'join', from: pid, name: nm, char: m.char || null };
           wsSend(room.host, hi); for (const [id, g] of room.guests) if (id !== pid) wsSend(g, hi);
@@ -124,7 +128,7 @@ function attachRelay(server) {
     ws.on('close', () => {
       if (role === 'host' && room && rooms.get(me.code) === room) {
         rooms.delete(me.code); for (const g of room.guests.values()) { wsSend(g, { t: 'closed' }); g.close(); }
-      } else if (role === 'guest' && room) {
+      } else if (role === 'guest' && room && !ws.stale) {
         room.guests.delete(pid); const bye = { t: 'leave', from: pid };
         wsSend(room.host, bye); for (const g of room.guests.values()) wsSend(g, bye);
       }
