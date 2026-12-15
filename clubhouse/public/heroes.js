@@ -75,6 +75,41 @@ const BG=[
  {n:'Steel',bg:'linear-gradient(#45505e,#2b333d)',bd:'#c3ccd6'},
  {n:'Void',bg:'linear-gradient(#0e1015,#050608)',bd:'#4cc9ff'},
 ];
+
+// ---- Shop gear (worn items live in the hero as x:[ids]); rarity gives the tile its border colour ----
+const RAR={common:{n:'Common',c:'#9aa5b1'},rare:{n:'Rare',c:'#4c9aff'},epic:{n:'Epic',c:'#b06bff'},legendary:{n:'Legendary',c:'#ffc83d'}};
+const RK=['common','rare','epic','legendary'];
+const R=(x,y,w,h,f,e)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${e||''}/>`;
+const AN=(a,v,d)=>`<animate attributeName="${a}" values="${v}" dur="${d}s" repeatCount="indefinite"/>`;
+const pulse=(x,y,w,h,f,d)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}">${AN('opacity','1;.45;1',d||1.2)}</rect>`;
+const sword=c=>`<g>${R(16,6,3,11,c[0],' opacity=".28"')}${R(17,6,1,11,c[1])}${R(17,5,1,1,c[1])}${R(15,17,5,1,'#6b7785')}${R(17,18,1,3,'#2a3340')}${R(17,21,1,1,c[0])}${pulse(16,6,3,11,c[0],.9)}</g>`;
+// pal: recolours the trooper; back: drawn behind; front: drawn on top; wide: needs the roomy canvas
+const GEAR={
+ g_visor_orange:{r:'common',pal:{v:'#ff8a2b'}},
+ g_visor_green:{r:'common',pal:{v:'#5dff7a'}},
+ g_visor_pink:{r:'common',pal:{v:'#ff6bd6'}},
+ g_blaster:{r:'common',wide:1,front:R(16,16,4,2,'#4a5361')+R(16,16,4,1,'#8794a3')+R(16,18,1,2,'#2a3340')+R(20,16,2,1,'#aab4bf')+R(22,16,1,1,'#ffb86b')},
+ g_baton:{r:'common',wide:1,front:R(16,7,3,9,'#7ff0ff',' opacity=".25"')+R(17,7,1,9,'#c9f9ff')+R(16,16,3,1,'#6b7785')+R(17,17,1,4,'#2a3340')+pulse(16,7,3,9,'#7ff0ff',1)},
+ g_flash:{r:'common',wide:1,front:'<polygon points="22,15 28,12 28,22 22,19" fill="#fff6b0" opacity=".3">'+AN('opacity','.15;.35;.15',1.6)+'</polygon>'+R(16,16,4,2,'#3a404c')+R(20,15,2,4,'#d5dbe2')+R(22,16,1,2,'#fff6b0')},
+ g_plasma:{r:'rare',wide:1,front:R(13,17,3,2,'#2a3340')+R(15,16,8,2,'#3a4a66')+R(15,16,8,1,'#5a74a0')+R(23,16,3,1,'#6fe8ff')+R(16,18,1,2,'#2a3340')+pulse(18,15,4,1,'#34e5ff',.8)+pulse(24,15,2,1,'#34e5ff',.8)},
+ g_ray:{r:'rare',wide:1,front:R(15,14,2,1,'#c9d3de')+R(16,15,5,3,'#c9d3de')+R(16,15,5,1,'#fff')+R(16,18,1,2,'#6b7785')+R(21,16,2,1,'#ff6bd6')+R(18,16,2,1,'#ff6bd6')+'<rect x="23" y="16" width="2" height="1" fill="#7dff6b">'+AN('x','23;28','.9')+AN('opacity','1;0','.9')+'</rect>'},
+ g_jetpack:{r:'rare',wide:1,back:R(-1,12,2,8,'#6b7785')+R(18,12,2,8,'#6b7785')+R(-1,12,2,1,'#aab4bf')+R(18,12,2,1,'#aab4bf')+R(1,14,1,1,'#2a3340')+R(18,14,1,1,'#2a3340')+R(-1,20,2,1,'#2a3340')+R(18,20,2,1,'#2a3340')
+  +['-1,21 1,21 0','18,21 20,21 19'].map(t=>{const[a,b,c]=t.split(' ');const[x1]=a.split(','),[x2]=b.split(','),cx=c;return `<polygon fill="#ff8a2b" points="${x1},21 ${x2},21 ${cx},25">${AN('points',`${x1},21 ${x2},21 ${cx},25;${x1},21 ${x2},21 ${cx},28;${x1},21 ${x2},21 ${cx},25`,.35)}</polygon><polygon fill="#ffe27a" points="${+x1+.5},21 ${+x2-.5},21 ${cx},23">${AN('points',`${+x1+.5},21 ${+x2-.5},21 ${cx},23;${+x1+.5},21 ${+x2-.5},21 ${cx},25.5;${+x1+.5},21 ${+x2-.5},21 ${cx},23`,.35)}</polygon>`}).join('')},
+ g_sword_blue:{r:'epic',wide:1,front:sword(['#3d8bff','#bfe0ff'])},
+ g_sword_red:{r:'epic',wide:1,front:sword(['#ff3d3d','#ffc4c4'])},
+ g_sword_green:{r:'epic',wide:1,front:sword(['#3dff6a','#c8ffd4'])},
+ g_sword_purple:{r:'epic',wide:1,front:sword(['#b06bff','#e6ccff'])},
+ g_sword_gold:{r:'epic',wide:1,front:sword(['#ffc83d','#fff0b8'])},
+ g_goldarmor:{r:'epic',wide:1,pal:{H:'#f2c94c',h:'#c99a2e',d:'#8a6a1c',L:'#e0b53f',S:'#b8892b'},
+  back:'<polygon fill="#b3202e" points="5,13 15,13 17,20 12,26 4,25 -2,24">'+AN('points','5,13 15,13 17,20 12,26 4,25 -2,24;5,13 15,13 18,19 13,24 5,26 -4,22;5,13 15,13 17,20 12,26 4,25 -2,24',1.5)+'</polygon><polygon fill="#e0b53f" points="5,13 15,13 15,14 5,14"/>'},
+ g_drone:{r:'epic',wide:1,front:'<g><animateTransform attributeName="transform" type="rotate" from="0 10 12" to="360 10 12" dur="4s" repeatCount="indefinite"/>'+R(21,10.5,4,3,'#c3ccd6')+R(22.2,11.5,1.6,1,'#ff4d4d')+'<rect x="20" y="9.5" width="6" height=".8" fill="#fff">'+AN('opacity','1;.3;1',.15)+'</rect></g>'},
+ g_gravity:{r:'legendary',wide:1,front:R(11,15,10,4,'#2a2f3a')+R(11,15,10,1,'#4a5361')+R(14,19,1,2,'#14171c')+R(21,14,2,6,'#8b7bff')+'<g><circle cx="26" cy="17" r="2.3" fill="#000" stroke="#a99bff" stroke-width=".6"/><circle cx="26" cy="17" r="3.8" fill="none" stroke="#8b7bff" stroke-width=".5" stroke-dasharray="1.3 1.3"><animateTransform attributeName="transform" type="rotate" from="0 26 17" to="360 26 17" dur="1.6s" repeatCount="indefinite"/></circle></g>'},
+ g_wings:{r:'legendary',wide:1,back:[0,1].map(m=>{const X=x=>m?20-x:x,P=[[3,13],[-1,6],[-6,-3],[-4,6],[-7,8],[-3,11],[-5,15],[0,15],[3,17]].map(([x,y])=>X(x)+','+y).join(' ');return `<g><animateTransform attributeName="transform" type="rotate" values="${m?'6':'-6'} ${X(3)} 13;${m?'-6':'6'} ${X(3)} 13;${m?'6':'-6'} ${X(3)} 13" dur="1.4s" repeatCount="indefinite"/><polygon points="${P}" fill="#7a1f2b" stroke="#ff6a3d" stroke-width=".6"/><line x1="${X(3)}" y1="13" x2="${X(-6)}" y2="-3" stroke="#ff6a3d" stroke-width=".4"/><line x1="${X(3)}" y1="13" x2="${X(-7)}" y2="8" stroke="#ff6a3d" stroke-width=".4"/></g>`}).join('')},
+ g_aura:{r:'legendary',wide:1,back:'<circle cx="10" cy="12" r="13" fill="#ffd76a" opacity=".07"/><circle cx="10" cy="12" r="10" fill="#ffd76a" opacity=".1"/><circle cx="10" cy="12" r="7.5" fill="#ffe9a0" opacity=".12"/>'+[[-2,2],[22,5],[0,22],[21,20],[10,-3],[4,26],[16,-1]].map(([x,y],i)=>`<g transform="translate(${x} ${y})">${R(-.5,-1.5,1,3,'#fff3b0')}${R(-1.5,-.5,3,1,'#fff3b0')}${AN('opacity','1;.2;1',.8+i*.15)}</g>`).join('')},
+};
+const GEAR_RANK=x=>RK.indexOf((GEAR[x]||{}).r);
+function heroGear(o){return (Array.isArray(o.x)?o.x:[]).filter(id=>GEAR[id])}
+function heroRarity(hero){const g=heroGear(parseHero(hero));if(!g.length)return null;return RAR[RK[Math.max(...g.map(GEAR_RANK))]]}
 function parseHero(h){
   if(h&&typeof h==='object')return h;
   if(typeof h==='string'&&h[0]==='{'){try{return JSON.parse(h)}catch(_){}}
@@ -89,15 +124,18 @@ function heroSVG(hero,label){
     if(ARMOR[o.a]){const A=ARMOR[o.a];Object.assign(pal,{H:A.H,h:A.h,d:A.d,L:A.L})}
     if(VISOR[o.v])pal.v=VISOR[o.v].v;
     if(ACCENT[o.g])pal.G=ACCENT[o.g].g;
+    const gear=heroGear(o);let back='',front='',wide=false;
+    for(const id of gear){const G=GEAR[id];if(G.pal)Object.assign(pal,G.pal);back+=G.back||'';front+=G.front||'';if(G.wide)wide=true}
     const g=T.map(r=>r.split(''));
     for(const [x,y,c] of (h.add||[]))g[y][x]=c;
     let r='';
     g.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];if(c==='.'){x++;continue}let w=1;while(row[x+w]===c)w++;r+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${pal[c]||'#f0f'}"/>`;x+=w}});
-    cache[key]=r;
+    cache[key]={r:back+r+front,wide};
   }
-  return `<svg viewBox="0 0 20 25" shape-rendering="crispEdges" ${label?`role="img" aria-label="${h.name} trooper"`:'aria-hidden="true"'}>${cache[key]}</svg>`;
+  const C=cache[key];
+  return `<svg viewBox="${C.wide?'-8 -5 36 34':'0 0 20 25'}" shape-rendering="crispEdges" ${label?`role="img" aria-label="${h.name} trooper"`:'aria-hidden="true"'}>${C.r}</svg>`;
 }
-function heroBg(hero){const o=parseHero(hero),b=BG[o.b]||BG[0];return `background:${b.bg};border-color:${b.bd}`}
+function heroBg(hero){const o=parseHero(hero),b=BG[o.b]||BG[0],r=heroRarity(o);return `background:${b.bg};border-color:${r?r.c:b.bd}${r&&r!==RAR.common?`;box-shadow:0 0 ${r===RAR.legendary?18:10}px ${r.c}`:''}`}
 function heroClass(hero){return (HEROES.find(x=>x.id===parseHero(hero).c)||HEROES[0])}
-Object.assign(window,{HEROES,ARMOR,VISOR,ACCENT,BG,heroSVG,heroBg,heroClass,parseHero});
+Object.assign(window,{RAR,RK,GEAR,heroRarity,HEROES,ARMOR,VISOR,ACCENT,BG,heroSVG,heroBg,heroClass,parseHero});
 }

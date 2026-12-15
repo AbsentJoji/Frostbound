@@ -134,9 +134,9 @@ Node server (`node server.js`, no framework) plus static pages in `clubhouse/pub
 | Hub styles | `public/hub/app.css` |
 | Chips: top-bar balance, weekly chips board, how to get chips, my chip history | `public/hub/chips.js` |
 | Chip picture (gold planet coin) | `public/img/chip.svg` |
-| Shop page (#shop): card backs and felts | `public/hub/shop.js` |
+| Shop page (#shop): card backs, felts and trooper gear | `public/hub/shop.js` |
 | Patch notes text | `public/notes.json` |
-| Trooper pictures (shared by all pages) | `public/heroes.js`, `public/mytrooper.js` |
+| Trooper pictures (shared by all pages); shop gear art and rarity borders live in `GEAR` in `heroes.js` | `public/heroes.js`, `public/mytrooper.js` |
 | Game card pictures | `public/img/` |
 
 ### Golf (`public/golf.html`, code in `public/games/golf/`)
@@ -232,7 +232,7 @@ Texas Hold'em for chips with friends. The server deals, runs the betting and pay
 | API: notifications | `routes/notifications.js` |
 | API: scoreboard, player pages | `routes/players.js` |
 | API: my chips and history, weekly chips board | `routes/chips.js` |
-| Shop items, prices, buying and equipping | `lib/shop.js` |
+| Shop items, prices, rarities, buying and equipping (worn gear is saved in the hero as `x`) | `lib/shop.js` |
 | API: shop | `routes/shop.js` |
 
 A route file is `async (req, res, url, p, m, me)`; it answers the paths it knows and ignores the

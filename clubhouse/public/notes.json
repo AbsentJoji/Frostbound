@@ -1,6 +1,20 @@
 [
  {
   "date": "Dec 15, 2026",
+  "title": "Trooper gear in the Shop",
+  "tags": [
+   "Shop",
+   "Trooper"
+  ],
+  "items": [
+   "New gear for your trooper: weapons, visor colors, a jetpack, dragon wings, gold armor, a mini drone and a star aura",
+   "Your gear shows on your trooper everywhere: games, boards and your profile",
+   "The tile border shows its rarity: gray common, blue rare, purple epic, gold legendary",
+   "Prices run from 100 to 6000 chips. Energy swords come in 5 colors: 1500 for the first, then 300 for each recolor"
+  ]
+ },
+ {
+  "date": "Dec 15, 2026",
   "title": "The Shop is open",
   "tags": [
    "Shop",

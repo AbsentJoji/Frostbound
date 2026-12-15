@@ -5,6 +5,7 @@ const { makeCookie, verifyGoogle, verifyGoogleAccess } = require('../lib/auth');
 const { send, readBody, cleanHero, cleanName, uniqueName } = require('../lib/http');
 const { ACH, statsFor } = require('../lib/progress');
 const chips = require('../lib/chips');
+const shop = require('../lib/shop');
 
 module.exports = async function (req, res, url, p, m, me) {
   if (p === '/api/config') return send(res, 200, { clientId: CLIENT_ID, ach: ACH, chips: chips.C });
@@ -43,7 +44,7 @@ module.exports = async function (req, res, url, p, m, me) {
       if (t.rows.length) return send(res, 409, { error: 'That name is taken. Try another.' });
       await pool.query('UPDATE club_players SET name=$2 WHERE id=$1', [me, n]);
     }
-    if (b.hero !== undefined) { const h = cleanHero(b.hero); if (h) await pool.query('UPDATE club_players SET hero=$2 WHERE id=$1', [me, h]); }
+    if (b.hero !== undefined) { const h = cleanHero(b.hero); if (h) { await pool.query('UPDATE club_players SET hero=$2 WHERE id=$1', [me, h]); await shop.syncHero(me); } }
     return send(res, 200, { ok: true });
   }
 

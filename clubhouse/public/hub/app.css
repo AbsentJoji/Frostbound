@@ -326,3 +326,11 @@ dialog input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(
   .bellpanel{position:fixed;left:12px;right:12px;top:64px;width:auto;max-height:calc(100dvh - 80px);display:flex;flex-direction:column}
   .bellpanel .belllist{flex:1;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
 }
+
+.shopprev.gear{height:150px}
+.shopprev.gear .tile{height:128px;aspect-ratio:1;border-width:2px}
+.shopprev.gear .tile svg{width:96%}
+.rar{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.r-common{color:#9aa5b1}.r-rare{color:#4c9aff}.r-epic{color:#b06bff}.r-legendary{color:#ffc83d}
+.rarh{margin:18px 0 10px;font-size:15px}
+.shopitem:has(.rar.r-rare){border-color:#4c9aff}.shopitem:has(.rar.r-epic){border-color:#b06bff}.shopitem:has(.rar.r-legendary){border-color:#ffc83d}

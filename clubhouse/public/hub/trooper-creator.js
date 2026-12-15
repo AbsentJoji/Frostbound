@@ -3,7 +3,7 @@
 let DRAFT=null;
 function showCreator(){
   const P=$('hBody');const base=parseHero(heroOf(ME));
-  DRAFT={c:base.c,a:base.a??null,v:base.v??null,g:base.g??null,b:base.b??0,name:ME?ME.name:''};
+  DRAFT={x:base.x,c:base.c,a:base.a??null,v:base.v??null,g:base.g??null,b:base.b??0,name:ME?ME.name:''};
   const sw=(key,list,field)=>`<div class="swatches" data-key="${key}">${list.map((x,i)=>`<button type="button" data-sw="${key}" data-i="${i}" title="${x.n}" aria-label="${x.n}" style="background:${field(x)}"></button>`).join('')}</div>`;
   P.innerHTML=`<a class="back" href="#">← BACK TO THE CLUBHOUSE</a>
   <div class="creator">
@@ -28,7 +28,7 @@ function showCreator(){
   </div>`;
   paintCreator();
 }
-function draftHero(){const o={c:DRAFT.c};for(const k of ['a','v','g','b'])if(DRAFT[k]!=null)o[k]=DRAFT[k];return o}
+function draftHero(){const o={c:DRAFT.c};for(const k of ['a','v','g','b'])if(DRAFT[k]!=null)o[k]=DRAFT[k];if(DRAFT.x)o.x=DRAFT.x;return o}
 function paintCreator(){
   const h=draftHero(),xp=ME?ME.xp:0,L=lvl(xp);
   $('cTile').innerHTML=tileHTML(h);
