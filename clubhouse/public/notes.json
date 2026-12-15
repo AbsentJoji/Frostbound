@@ -1,6 +1,21 @@
 [
  {
   "date": "Dec 15, 2026",
+  "title": "Friends in every game",
+  "tags": [
+   "Golf",
+   "Broadside",
+   "Frostbound"
+  ],
+  "items": [
+   "New Friends button while you play: a friends-only scoreboard for that game, plus your friends' recent games",
+   "Challenge a friend to beat your best: lowest Golf total, best Broadside win accuracy, or most Frostbound days",
+   "Challenges last 7 days. You get a notification when you're challenged and when someone beats yours",
+   "New Challenges tab on the Friends page"
+  ]
+ },
+ {
+  "date": "Dec 15, 2026",
   "title": "Your trooper joins the table",
   "tags": [
    "Golf",

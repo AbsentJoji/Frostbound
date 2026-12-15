@@ -130,7 +130,7 @@ function route(){
   const h=location.hash.slice(1),g=GAMES.find(g=>g.id===h),pm=/^player-(\d+)$/.exec(h);
   if(g){if(cur!==g.id){cur=g.id;$('frame').src=g.url||('/'+g.id+'.html');$('playName').textContent=g.name}
     $('playTip').textContent=ME?'Finish a game to bank XP':'Guest game: sign in to earn XP';
-    $('play').classList.add('on');document.body.style.overflow='hidden';return}
+    $('play').classList.add('on');document.body.style.overflow='hidden';loadSide();return}
   $('play').classList.remove('on');document.body.style.overflow='';
   if(cur){cur=null;$('frame').src='about:blank';loadMe();loadBoard()}
   const view=pm?'player':h==='hero'?'heroPage':/^friends/.test(h)?'friendsPage':'home';
@@ -138,7 +138,7 @@ function route(){
   if(view!=='home')scrollTo(0,0);
   if(pm)showPlayer(+pm[1]);
   if(view==='heroPage')showCreator();
-  if(view==='friendsPage')showFriends(h==='friends-requests'?'incoming':h==='friends-sent'?'outgoing':'friends');
+  if(view==='friendsPage')showFriends(h==='friends-requests'?'incoming':h==='friends-sent'?'outgoing':h==='friends-challenges'?'challenges':'friends');
 }
 $('back').onclick=()=>{location.hash='games'};
 addEventListener('hashchange',route);
@@ -162,6 +162,8 @@ function after(r,gain){const before=ME?lvl(ME.xp).l:1;
   if(gain)toast(`<b>+${gain} XP</b> ${gain>10?'for the win':'for finishing'}`);
   if(ME&&r.stats){Object.assign(ME,r.stats);if(lvl(ME.xp).l>before)toast(`<b>Level up!</b> You are now level ${lvl(ME.xp).l}`)}
   for(const a of r.fresh||[])toast(`Achievement unlocked: <b>${esc(a.name)}</b>`);
+  for(const c of r.beaten||[])toast(`Challenge beaten! You topped <b>${esc(c.from)}</b>'s ${c.game==='broadside'?c.target+'%':c.target}`);
+  if(r.beaten&&r.beaten.length&&!$('fside').classList.contains('hide'))loadSide();
   if(r.fresh&&r.fresh.length)loadAch();renderCard();renderGames()}
 
 /* ---------- data ---------- */
@@ -223,8 +225,12 @@ async function showFriends(tab){
   $('myUser').textContent=ME.name;
   try{FDATA=await j('/api/friends')}catch(err){$('flist').innerHTML=`<div class="empty">${esc(err.message)}</div>`;return}
   setFriendBadge(FDATA.incoming.length);
-  const tabs=[['friends','Friends',FDATA.friends.length],['incoming','Requests',FDATA.incoming.length],['outgoing','Sent',FDATA.outgoing.length]];
-  $('ftabs').innerHTML=tabs.map(([k,l,n])=>`<a role="tab" href="#${k==='friends'?'friends':k==='incoming'?'friends-requests':'friends-sent'}" aria-selected="${k===tab}">${l} (${n})</a>`).join('');
+  let CHS=[];try{CHS=(await j('/api/challenges')).challenges}catch(_){}
+  const openCh=CHS.filter(c=>c.status==='open');
+  const tabs=[['friends','Friends',FDATA.friends.length],['incoming','Requests',FDATA.incoming.length],['outgoing','Sent',FDATA.outgoing.length],['challenges','Challenges',openCh.length]];
+  const HREF={friends:'friends',incoming:'friends-requests',outgoing:'friends-sent',challenges:'friends-challenges'};
+  $('ftabs').innerHTML=tabs.map(([k,l,n])=>`<a role="tab" href="#${HREF[k]}" aria-selected="${k===tab}">${l} (${n})</a>`).join('');
+  if(tab==='challenges'){$('flist').innerHTML=CHS.length?CHS.map(c=>chalHTML(c,true)).join(''):`<div class="empty" style="padding:20px">No challenges yet. Open a game and press <b>Friends</b> to challenge someone to beat your best.</div>`;return}
   const list=FDATA[tab];
   const empty={friends:'No friends yet. Add someone by their username above.',incoming:'No requests right now.',outgoing:'No pending requests sent.'}[tab];
   $('flist').innerHTML=list.length?list.map(f=>{const L=lvl(f.xp),rate=f.played?Math.round(100*f.wins/f.played):0;
@@ -234,9 +240,49 @@ async function showFriends(tab){
     return `<div class="frow"><a href="#player-${f.id}">${avatar(f)}</a><div class="fmain"><a href="#player-${f.id}"><b>${esc(f.name)}</b></a><span class="mono">LVL ${L.l} ${L.rank.toUpperCase()} · ${plural(f.played,'game')} · ${rate}% wins · seen ${ago(f.seen)}</span></div><div class="fact">${act}</div></div>`}).join(''):`<div class="empty" style="padding:20px">${empty}</div>`;
 }
 
+/* ---------- friends inside a game ---------- */
+const GN=g=>(GAMES.find(x=>x.id===g)||{}).name||g;
+const metric=(g,v)=>v==null?'–':g==='broadside'?v+'%':g==='frostbound'?plural(v,'day'):String(v);
+const goalOf=(g,t)=>g==='golf'?`Finish Golf under ${t}`:g==='broadside'?`Win Broadside with over ${t}% accuracy`:`Survive more than ${plural(t,'day')} in Frostbound`;
+function chalHTML(c,showGame){
+  const left=Math.max(0,Math.ceil((new Date(c.expires)-Date.now())/864e5));
+  const st=c.status==='open'?`<span class="st open">${left?left+'d left':'last day'}</span>`:`<span class="st ${c.status}">${c.status==='beaten'?'Beaten'+(c.result!=null?' · '+metric(c.game,c.result):''):c.status==='declined'?'Declined':'Expired'}</span>`;
+  const head=c.mine?`You challenged <a href="#player-${c.who.id}"><b>${esc(c.who.name)}</b></a>`:`<a href="#player-${c.who.id}"><b>${esc(c.who.name)}</b></a> challenged you`;
+  const acts=c.status!=='open'?'':c.mine?`<div class="acts"><button class="btn sm" type="button" data-decline="${c.id}">Cancel</button></div>`
+    :`<div class="acts">${showGame?`<a class="btn sm pri" href="#${c.game}">Play ${esc(GN(c.game))}</a>`:''}<button class="btn sm" type="button" data-decline="${c.id}">Decline</button></div>`;
+  return `<div class="chal${!c.mine&&c.status==='open'?' in':''}">${head} ${st}<span class="mono">${esc(goalOf(c.game,c.target))}${showGame?'':''}</span>${acts}</div>`}
+async function loadSide(){const A=$('fside');if(!A||!cur)return;const game=cur;
+  if(!ME){A.innerHTML=`<div class="fs-sec"><h4>Friends</h4><div class="empty">Sign in to see how your friends do in ${esc(GN(game))} and challenge them.</div><div style="padding:0 16px 16px">${gbtn('Continue with Google')}</div></div>`;$('fsDot').classList.add('hide');return}
+  let d;try{d=await j('/api/friends/game/'+game)}catch(e){A.innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}
+  if(cur!==game)return;
+  const inc=d.challenges.filter(c=>!c.mine);
+  $('fsDot').textContent=inc.length;$('fsDot').classList.toggle('hide',!inc.length);
+  const sub=x=>game==='frostbound'?(x.best!=null?`${x.extra||0} m deep`:'not played yet'):`${plural(x.played,'game')} · ${x.wins} won`;
+  const lbl=game==='golf'?'Best total':game==='broadside'?'Best win acc.':'Most days';
+  const friends=d.rows.filter(x=>!x.me);
+  const meRow=d.rows.find(x=>x.me);
+  const sentTo=new Set(d.challenges.filter(c=>c.mine).map(c=>c.who.id));
+  A.innerHTML=`<div class="fs-sec"><h4><span>Friends board</span><span>${lbl}</span></h4>
+    ${d.rows.map((x,i)=>`<a class="fsrow${x.me?' me':''}" href="#player-${x.id}" target="_top"><span class="n">${String(i+1).padStart(2,'0')}</span>${avatar(x.me?ME:x)}<span><b>${esc(x.me?'You':x.name)}</b><small>${sub(x)}</small></span><span class="sc">${metric(game,x.best)}</span></a>`).join('')}
+    ${friends.length?'':`<div class="empty">Add friends to compare scores. <a href="#friends">Friends →</a></div>`}</div>
+   ${d.challenges.length?`<div class="fs-sec" style="padding-bottom:8px"><h4><span>Open challenges</span><span>${d.challenges.length}</span></h4>${d.challenges.map(c=>chalHTML(c,false)).join('')}</div>`:''}
+   ${friends.length?`<div class="fs-sec"><h4><span>Challenge a friend</span></h4>
+     <div class="empty" style="padding:0 16px 8px">${meRow&&meRow.best!=null?`They have ${CH_DAYS_TXT} to beat your ${lbl.toLowerCase()} of <b style="color:var(--ink)">${metric(game,meRow.best)}</b>.`:game==='broadside'?'Win a game first to set a score to beat.':'Finish a game first to set a score to beat.'}</div>
+     ${friends.map(x=>`<div class="fsrow"><span></span>${avatar(x)}<span><b>${esc(x.name)}</b><small>best ${metric(game,x.best)}</small></span><button class="btn sm" type="button" data-chal="${x.id}" ${meRow&&meRow.best!=null&&!sentTo.has(x.id)?'':'disabled'}>${sentTo.has(x.id)?'Sent':'Challenge'}</button></div>`).join('')}<div style="height:8px"></div></div>`:''}
+   ${d.recent.length?`<div class="fs-sec"><h4><span>Friends' recent games</span></h4><div class="hist">${d.recent.map(r=>`<div><span><b>${esc(r.name)}</b> ${r.win?'<span class="won">won</span>':'played'}${r.score!=null&&game==='golf'?' · '+r.score:''}${r.acc!=null&&game==='broadside'?' · '+r.acc+'%':''}</span><time>${ago(r.at)}</time></div>`).join('')}</div></div>`:''}`}
+const CH_DAYS_TXT='7 days';
+$('fsBtn').onclick=()=>{const A=$('fside');const open=A.classList.toggle('hide')===false;$('fsBtn').setAttribute('aria-expanded',open);if(open)loadSide()};
+document.addEventListener('click',async e=>{
+  const c=e.target.closest('[data-chal]');
+  if(c){c.disabled=true;try{const r=await j('/api/challenges',{method:'POST',body:{to:+c.dataset.chal,game:cur}});toast(`Challenge sent to <b>${esc(r.name)}</b>`);loadSide()}catch(err){toast(esc(err.message));c.disabled=false}return}
+  const d=e.target.closest('[data-decline]');
+  if(d){d.disabled=true;try{await j(`/api/challenges/${d.dataset.decline}/decline`,{method:'POST'});if(cur)loadSide();else showFriends('challenges')}catch(err){toast(esc(err.message));d.disabled=false}}
+});
+$('play').addEventListener('click',e=>{const a=e.target.closest('#fside a[href^="#player-"],#fside a[href="#friends"]');if(a){$('fside').classList.add('hide');$('fsBtn').setAttribute('aria-expanded',false)}});
+
 /* ---------- notifications bell ---------- */
 let NOTE_DATA={notes:[],unread:0};
-const NICON={request:'＋',friend:'✓',badge:'★',level:'▲'};
+const NICON={request:'＋',friend:'✓',badge:'★',level:'▲',challenge:'⚔'};
 async function loadNotes(){if(!ME){NOTE_DATA={notes:[],unread:0};renderBell();return}try{NOTE_DATA=await j('/api/notifications')}catch(_){}renderBell()}
 function renderBell(){const b=$('bell');if(!b)return;b.classList.toggle('hide',!ME);
   const d=$('bellDot');d.textContent=NOTE_DATA.unread>9?'9+':NOTE_DATA.unread;d.classList.toggle('hide',!NOTE_DATA.unread);
