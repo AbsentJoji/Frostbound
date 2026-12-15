@@ -1229,7 +1229,7 @@ const lc=mk(1,1),lctx=lc.getContext('2d');
 // ---------- render ----------
 const STARS=Array.from({length:140},(_,i)=>({x:hash2(i,1,9),y:hash2(i,2,9)*.6,s:hash2(i,3,9)<.15?2:1}));
 const FLAKES=Array.from({length:320},()=>({x:Math.random(),y:Math.random(),v:.6+Math.random()*.9,s:Math.random()<.3?3:2}));
-const CLOUDS=(()=>{const out=[];for(let k=0;k<10;k++){const r=mulberry32(k*97+3),w=90+(r()*80|0),h=34+(r()*18|0),c=mk(w,h),g=c.getContext('2d'),P=[];
+let cloudKey='',cloudTint=null;const CLOUDS=(()=>{const out=[];for(let k=0;k<10;k++){const r=mulberry32(k*97+3),w=90+(r()*80|0),h=34+(r()*18|0),c=mk(w,h),g=c.getContext('2d'),P=[];
  const n1=5+(r()*3|0);for(let i=0;i<n1;i++)P.push([w*(.12+.76*i/(n1-1))+(r()-.5)*6,h-10-r()*3,h*(.24+r()*.08)]);
  const n2=2+(r()*2|0);for(let i=0;i<n2;i++)P.push([w*(.3+.4*i/Math.max(1,n2-1))+(r()-.5)*10,h*.52-r()*4,h*(.26+r()*.08)]);
  P.push([w*(.42+r()*.16),h*.36,h*(.24+r()*.06)]);
@@ -1264,7 +1264,7 @@ function drawSky(dl,t){
   if(dl>.5){ctx.globalAlpha=.12*dl;ctx.fillStyle='#fff8e0';const fx=VW/2+(VW/2-cx)*.6,fy=VH/2+(VH/2-cy)*.6;ctx.beginPath();ctx.arc(fx,fy,R0*.6,0,7);ctx.fill();ctx.beginPath();ctx.arc(VW/2+(VW/2-cx)*1.1,VH/2+(VH/2-cy)*1.1,R0*.35,0,7);ctx.fill();ctx.globalAlpha=1}}
  else{const R0=Math.max(15,VH*.026),ph=moonPhase();let g2=ctx.createRadialGradient(cx,cy,R0*.8,cx,cy,R0*(ph===4?6:4));g2.addColorStop(0,`rgba(200,215,255,${ph===4?.35:.18})`);g2.addColorStop(1,'rgba(200,215,255,0)');ctx.fillStyle=g2;ctx.fillRect(cx-R0*6,cy-R0*6,R0*12,R0*12);moonShape(ctx,cx,cy,R0,ph)}
  // clouds
- ctx.save();ctx.globalAlpha=(.35+.55*dl)*(1-dusk*.35);ctx.filter=`brightness(${.32+.68*dl}) sepia(${(dusk*.6).toFixed(2)})`;for(const c of CLOUDP){const im=CLOUDS[c.k],sc=c.far?Math.max(2,S):Math.max(2,S),w=im.width*sc,span=VW+w*2;const x=((c.x+now*(c.far?1.2:2.4)*sc-camX*TS*S*c.p)%span+span)%span-w,y=c.y*VH-(camY-40)*TS*S*.02;
+ ctx.save();ctx.globalAlpha=(.35+.55*dl)*(1-dusk*.35);const ck=Math.round(dl*20)+'_'+Math.round(dusk*10);if(cloudKey!==ck){cloudKey=ck;cloudTint=CLOUDS.map(im=>{const c2=mk(im.width,im.height),g2=c2.getContext('2d');g2.filter=`brightness(${.32+.68*Math.round(dl*20)/20}) sepia(${(Math.round(dusk*10)/10*.6).toFixed(2)})`;g2.drawImage(im,0,0);return c2})}for(const c of CLOUDP){const im=cloudTint[c.k],sc=c.far?Math.max(2,S):Math.max(2,S),w=im.width*sc,span=VW+w*2;const x=((c.x+now*(c.far?1.2:2.4)*sc-camX*TS*S*c.p)%span+span)%span-w,y=c.y*VH-(camY-40)*TS*S*.02;
   ctx.drawImage(im,Math.round(x),Math.round(y),w,im.height*sc)}ctx.restore();
  // mountains: far blue range, mid snowy peaks, near pines. Horizon follows the ground near the camera.
  let sAvg=0;{const cx=Math.floor(camX+VW/S/TS/2);let n=0;for(let i=-24;i<=24;i+=4){sAvg+=world.surf[clamp(cx+i,0,W-1)];n++}sAvg/=n}
@@ -1663,7 +1663,7 @@ function aimHit(){const cx=P.x+P.w/2,cy=P.y+P.h/2;let best=null,bd=4.2;for(const
  let wx,wy;if(best){wx=best.x+best.w/2;wy=best.y+best.h/2}else{const fx=Math.floor(cx+P.face*.9),ys=[Math.floor(P.y+.5),Math.floor(P.y+P.h-.2),Math.floor(P.y+P.h+.2)];let ty=ys[0];for(const y of ys)if(tileAt(fx,y)!==T.AIR){ty=y;break}
   if(tileAt(fx,ty)===T.AIR&&tileAt(Math.floor(cx),Math.floor(P.y+P.h+.2))!==T.AIR&&keys.KeyS){wx=cx;wy=P.y+P.h+.5}else{wx=fx+.5;wy=ty+.5}}
  mouse.x=(wx-camX)*S*TS;mouse.y=(wy-camY)*S*TS;mouse.l=true}
-const th=document.getElementById('tHit');th.addEventListener('touchstart',e=>{e.preventDefault();hitHeld=true;aimHit()},{passive:false});th.addEventListener('touchend',e=>{e.preventDefault();hitHeld=false;mouse.l=false},{passive:false});
+const th=document.getElementById('tHit');th.addEventListener('touchstart',e=>{e.preventDefault();hitHeld=true;aimHit()},{passive:false});const thEnd=e=>{e.preventDefault();hitHeld=false;mouse.l=false};th.addEventListener('touchend',thEnd,{passive:false});th.addEventListener('touchcancel',thEnd,{passive:false});addEventListener('touchend',e=>{if(!e.touches.length){hitHeld=false;mouse.l=false}});
 const tj=document.getElementById('tJump');tj.addEventListener('touchstart',e=>{e.preventDefault();tJumpHeld=true;touchJump=true;jumpQ=true;if(P&&P.hook)P.hook=null},{passive:false});tj.addEventListener('touchend',e=>{e.preventDefault();tJumpHeld=false;touchJump=false},{passive:false});
 document.getElementById('tInv').addEventListener('touchstart',e=>{e.preventDefault();if(P.hp>0){if(mapOpen)toggleMap(false);toggleInv()}},{passive:false});
 document.getElementById('tMap').addEventListener('touchstart',e=>{e.preventDefault();if(P.hp>0)toggleMap()},{passive:false});
