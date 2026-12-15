@@ -45,3 +45,8 @@ input{background:#0e161d;color:#fff;border:1px solid var(--line);border-radius:1
 .sess .acts{display:flex;gap:8px;margin-top:8px}.sess .acts button{font-size:14px;padding:8px 12px;min-height:38px}
 .lb li .nm small.sc{color:var(--mut)}
 .del{background:none;border:0;color:#ff8a8a;cursor:pointer;font-size:13px}
+.slot label:not(.grow):not(.pick){min-width:110px;max-width:130px}
+.del{padding:10px 8px;min-height:40px}
+.lb img.th{width:52px;height:52px}
+input,.btn{font-size:16px}
+img{max-width:100%}

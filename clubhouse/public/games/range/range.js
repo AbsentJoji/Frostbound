@@ -44,7 +44,7 @@ document.addEventListener('click', async e => {
 /* ---------- form ---------- */
 function addSlot(name) {
   const i = SLOTS.length, el = document.createElement('div'); el.className = 'slot';
-  el.innerHTML = `<div class="row"><label class="grow">Shooter ${i + 1}<input class="nm" maxlength="24" value="${esc(name || '')}" placeholder="Name"></label><label>Accuracy (0-100)<input class="acc" type="number" inputmode="numeric" min="0" max="100" placeholder="auto"></label></div>
+  el.innerHTML = `<div class="row"><label class="grow">Shooter ${i + 1}<input class="nm" maxlength="24" value="${esc(name || '')}" placeholder="Name"></label><label>Accuracy<input class="acc" type="number" inputmode="numeric" min="0" max="100" placeholder="0-100"></label></div>
     <label class="pick"><input type="file" accept="image/*"><span class="pt">📷 Take or choose a photo</span><img hidden alt=""></label><div class="st"></div>`;
   $('slots').append(el);
   const s = { el, img: null, holes: null, scanned: false, busy: null };
