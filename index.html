@@ -1265,7 +1265,7 @@ let achT=0;function achTick(dt){STATS.playSec=(STATS.playSec||0)+dt;achT-=dt;if(
  const b=bioAt(P.x+P.w/2);ACHS._bio=ACHS._bio||{};if(!ACHS._bio[b]){ACHS._bio[b]=1;saveAch()}if(Object.keys(ACHS._bio).length>=4)unlock('explorer');
  if(got.glacite)unlock('diamond');if(got.aurorite)unlock('emerald');if(got.pick_glacite)unlock('diamond_pick');if(hasAcc('backpack')||hasAcc('big_pack'))unlock('pack');if(P.maxhp>=40)unlock('lionheart');
  STATS.hearts=P.maxhp/2;const tools=['pick_aurorite','pick_glacite','pick_iron','pick_stone','pick_wood'];const bt=tools.find(t=>countItem(t));if(bt&&(!STATS.bestTool||tools.indexOf(bt)<tools.indexOf(STATS.bestToolId||'zz'))){STATS.bestToolId=bt;STATS.bestTool=IT[bt].name}
- if(Math.random()<.1)saveAch();syncT-=1;if(syncT<=0){syncT=90;syncStats()}}
+ if(Math.random()<.1)saveAch();try{if(parent!==window&&(STATS.playSec|0)%20<1)parent.postMessage({clubhouse:1,game:'frostbound',progress:statPack()},'https://carters-clubhouse.onrender.com')}catch(e){}syncT-=1;if(syncT<=0){syncT=90;syncStats()}}
 function placeHearts(){let made=0;for(let k=0;k<40000&&made<28;k++){const x=4+Math.floor(Math.random()*(W-8)),y=world.surf[x]+30+Math.floor(Math.random()*(H-world.surf[x]-40));
   if(world.t[y*W+x]===T.AIR&&BP[world.t[(y+1)*W+x]].solid&&world.t[(y+1)*W+x]!==T.BED&&world.t[(y-1)*W+x]===T.AIR){world.t[y*W+x]=T.HEARTC;made++}}world.hc=1}
 function spawnDrop(id,n,x,y){if(!IT[id]||n<=0)return;if(lootTo){netSend({t:'loot',to:lootTo,items:[[id,n,x,y]]});return}const ex=drops.find(d=>d.id===id&&Math.abs(d.x-x)<.8&&Math.abs(d.y-y)<.8&&d.n+n<=IT[id].max);if(ex){ex.n+=n;ex.t=Math.min(ex.t,.2);return}
