@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carter's Clubhouse</title>
+<meta name="description" content="Carter's Clubhouse: play Golf, Broadside and Frostbound, earn XP, unlock achievements and climb the board with your friends.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239e3a2e'/%3E%3Ctext x='16' y='23' font-family='Arial Black' font-size='18' text-anchor='middle' fill='%23f3e3c3'%3EC%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1eb,#151010);--ink:light-dark(#241a17,#f1e7e1);--mut:light-dark(#6e5d57,#b9a49c);
+--card:light-dark(#fffdfa,#211817);--line:light-dark(#e7dcd2,#3a2b28);
+--red:light-dark(#9e3a2e,#86302a);--deep:light-dark(#4f1d17,#260d0b);--felt:light-dark(#25493c,#16302a);
+--gold:#d6ad55;--goldt:light-dark(#8a6a1f,#d6ad55);--good:light-dark(#2f7d55,#5cc08a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:Bungee,Impact,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.hide{display:none!important}
+
+/* nav */
+nav{background:var(--deep);color:#f3e7e2;position:sticky;top:0;z-index:20}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:62px}
+.brand{font-size:19px;color:#f3e3c3;text-decoration:none;margin-inline-end:auto;display:flex;align-items:center;gap:10px}
+.brand i{width:30px;height:30px;border-radius:8px;background:var(--red);display:grid;place-items:center;font-style:normal;font-size:16px;color:#f3e3c3;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+nav a.l{color:#e9d8d2;text-decoration:none;font-weight:500;padding:10px 2px}
+nav a.l:hover{color:#fff}
+#acct{display:flex;align-items:center;gap:10px;min-height:44px}
+.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:0;color:#fff;border-radius:99px;padding:4px 14px 4px 4px;font-weight:500;font-size:14px;text-decoration:none}
+.av{width:34px;height:34px;border-radius:50%;background:var(--gold);color:#2a1d10;display:grid;place-items:center;font-family:Bungee;font-size:14px;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,.35);color:#f3e7e2;border-radius:10px;min-height:40px;padding:0 14px}
+
+/* hero */
+.hero{background:radial-gradient(120% 90% at 80% 20%,#b24636 0%,var(--red) 45%,#7c2a21 100%);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr);gap:24px;align-items:center;padding-block:44px 52px}
+.hero h1{font-size:clamp(40px,6vw,62px);color:#fff;text-shadow:0 4px 0 rgba(60,15,10,.55)}
+.hero h1 span{display:block;color:#f3e3c3}
+.hero p{font-size:18px;max-width:30em;margin:18px 0 26px;color:#f7e9e4}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;border:0;font-weight:700;text-decoration:none;font-size:16px}
+.btn.cream{background:#f3e3c3;color:#3a1a12;box-shadow:0 4px 0 #b59a6c}
+.btn.cream:hover{transform:translateY(-1px)}
+.btn.line{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.hero svg{width:100%;height:auto;display:block}
+
+/* me strip */
+.strip{background:var(--deep);color:#f3e7e2}
+.strip .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding-block:18px}
+.strip .av{width:56px;height:56px;font-size:22px}
+.strip b{font-size:18px}
+.strip small{display:block;color:#d9bfb7;font-size:13px}
+.xp{height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin-top:7px;max-width:340px}
+.xp i{display:block;height:100%;background:var(--gold);width:0;transition:width .6s}
+.stats{display:flex;gap:26px}
+.stat{text-align:center}
+.stat b{font-family:Bungee;font-size:24px;color:#f3e3c3;display:block;line-height:1.1}
+.gbox{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+
+/* sections */
+section.band{padding:60px 0}
+.hd{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.hd h2{font-size:clamp(28px,4vw,38px)}
+.hd p{margin:0;color:var(--mut);max-width:36em}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.game{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;box-shadow:0 10px 30px -18px rgba(40,10,5,.45)}
+.game svg{aspect-ratio:16/9;display:block;width:100%;height:auto}
+.game .body{padding:18px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.game h3{font-size:26px}
+.game .tag{font-weight:700;color:var(--red)}
+:root[data-theme=dark] .game .tag{color:#e48a7c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .game .tag{color:#e48a7c}}
+.game p{margin:0}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.meta span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 11px;font-size:14px;color:var(--mut)}
+.rec{font-size:14px;color:var(--mut)}
+.rec b{color:var(--ink)}
+.game .btn{margin-top:auto;align-self:flex-start;background:var(--red);color:#fff;box-shadow:0 4px 0 var(--deep)}
+
+/* board */
+.boardband{background:var(--felt);color:#eef3ee;background-image:radial-gradient(90% 70% at 50% 0%,rgba(255,255,255,.07),transparent)}
+.boardband .hd p{color:#bcd0c4}
+.totals{display:flex;gap:30px;margin-bottom:22px;flex-wrap:wrap}
+.totals div b{display:block;font-family:Bungee;font-size:34px;color:#f3e3c3;line-height:1}
+.totals div span{color:#bcd0c4;font-size:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+.panel{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:6px 20px 12px}
+.panel h3{font-size:16px;padding:14px 0 6px;color:#f3e3c3}
+.row{display:grid;grid-template-columns:30px 38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);text-decoration:none}
+a.row:hover .nm{text-decoration:underline}
+.row .n{font-family:Bungee;font-size:18px;color:#9fb8aa;text-align:center}
+.row.p1 .n{color:var(--gold)}
+.row .av{width:38px;height:38px}
+.row .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm small{display:block;font-weight:400;color:#bcd0c4;font-size:13px}
+.row .w{font-family:Bungee;font-size:18px;text-align:end;color:#f3e3c3}
+.row .w small{display:block;font-family:Rubik;font-size:12px;color:#bcd0c4}
+.row.mine{background:rgba(214,173,85,.12);margin-inline:-20px;padding-inline:20px}
+.empty{padding:16px 0;color:#bcd0c4}
+.feed div{padding:10px 0;border-top:1px solid rgba(255,255,255,.08);font-size:15px}
+.feed time{display:block;font-size:13px;color:#bcd0c4}
+.won{color:#8fdcb1;font-weight:700}
+
+/* achievements */
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.ach{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.ach b{display:block;font-size:15px}
+.ach span{font-size:13px;color:var(--mut)}
+.ach svg{width:48px;height:48px}
+.ach.off{opacity:.55}
+.ach.off svg{filter:grayscale(1)}
+.ach time{display:block;font-size:12px;color:var(--goldt)}
+
+/* player page */
+#player{padding:40px 0 60px}
+.phead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;background:var(--deep);color:#f3e7e2;border-radius:20px;padding:22px 24px;margin-bottom:28px}
+.phead .av{width:84px;height:84px;font-size:32px}
+.phead h2{font-size:clamp(26px,4vw,38px);color:#fff}
+.phead small{color:#d9bfb7}
+.pgames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-bottom:34px}
+.pg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.pg h3{font-size:20px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.pg h3 i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kv div span{display:block;font-size:13px;color:var(--mut)}
+.kv div b{font-family:Bungee;font-size:22px;font-weight:400}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--good)}
+.sub{font-size:20px;margin:30px 0 14px}
+.hist div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.hist time{color:var(--mut);font-size:13px;white-space:nowrap}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:12px;color:var(--mut);text-decoration:none;font-weight:500}
+
+footer{background:var(--deep);color:#d9bfb7;padding:26px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer .brand{font-size:15px;margin:0}
+
+/* play view */
+#play{position:fixed;inset:0;z-index:50;background:#000;display:none;flex-direction:column}
+#play.on{display:flex}
+#play header{display:flex;align-items:center;gap:12px;background:var(--deep);color:#fff;padding:6px 12px;min-height:52px}
+#play header button{background:#f3e3c3;color:#3a1a12;border:0;border-radius:10px;min-height:40px;padding:0 14px;font-weight:700}
+#play header .brand{font-size:15px;margin:0}
+#play header .t{margin-inline-start:auto;font-size:14px;color:#d9bfb7;text-align:end}
+#play iframe{flex:1;border:0;width:100%;background:#000}
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 32px);pointer-events:none}
+.toast{background:#2a1d18;color:#f3e3c3;font-weight:500;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);border:1px solid #5a3a2a;animation:tin .35s ease-out}
+.toast b{color:var(--gold)}
+@keyframes tin{from{transform:translateY(20px);opacity:0}}
+
+/* dialog */
+#dlg{border:0;border-radius:18px;padding:24px;max-width:420px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+#dlg::backdrop{background:rgba(20,8,6,.6)}
+#dlg h3{font-size:22px;margin-bottom:8px}
+#dlg input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px;margin:10px 0 16px}
+#dlg .btn{background:var(--red);color:#fff}
+#dlg .row2{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#dlg .plain{background:transparent;border:1px solid var(--line);color:var(--ink)}
+
+@media(max-width:860px){
+ .hero .wrap{grid-template-columns:minmax(0,1fr);padding-block:30px 36px}
+ .hero svg{max-width:560px;margin:0 auto}
+ .strip .wrap{grid-template-columns:auto minmax(0,1fr)}
+ .strip .stats{grid-column:1/-1;justify-content:space-around}
+ .cols{grid-template-columns:minmax(0,1fr)}
+ nav a.l{display:none}
+ .phead{grid-template-columns:auto minmax(0,1fr)}
+ .phead .stats{grid-column:1/-1;justify-content:space-around}
+}
+@media(max-width:480px){.brand span{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#"><i>C</i><span>Carter's Clubhouse</span></a>
+  <a class="l" href="#games">Games</a>
+  <a class="l" href="#board">Scoreboard</a>
+  <a class="l" href="#achievements">Achievements</a>
+  <div id="acct"></div>
+</div></nav>
+
+<main id="home">
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Carter's<span>Clubhouse</span></h1>
+    <p>Pull up a chair. Play a round of Golf, sink a fleet in Broadside or survive the ice in Frostbound. Every game you finish earns XP on the clubhouse board.</p>
+    <div class="cta">
+      <a class="btn cream" href="#games">Pick a game</a>
+      <a class="btn line" href="#board">See who's on top</a>
+    </div>
+  </div>
+  <svg viewBox="0 0 640 430" role="img" aria-label="A clubhouse game table with playing cards, poker chips, a model battleship, an ice crystal and a trophy">
+    <defs>
+      <radialGradient id="hFelt" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#2f7a5a"/><stop offset=".7" stop-color="#1f5a42"/><stop offset="1" stop-color="#163f2f"/></radialGradient>
+      <linearGradient id="hWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3420"/><stop offset=".5" stop-color="#4a2214"/><stop offset="1" stop-color="#2e140b"/></linearGradient>
+      <linearGradient id="hCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece6dc"/></linearGradient>
+      <linearGradient id="hSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d6488"/><stop offset="1" stop-color="#132c40"/></linearGradient>
+      <linearGradient id="hHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8aa2b2"/><stop offset=".45" stop-color="#617d90"/><stop offset="1" stop-color="#3a5163"/></linearGradient>
+      <linearGradient id="hDeck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c9d3"/><stop offset="1" stop-color="#8ea4b3"/></linearGradient>
+      <linearGradient id="hGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c7425"/><stop offset=".35" stop-color="#f0d38a"/><stop offset=".55" stop-color="#d6ad55"/><stop offset="1" stop-color="#8a651d"/></linearGradient>
+      <linearGradient id="hIce" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f7ff"/><stop offset=".5" stop-color="#9fd8f5"/><stop offset="1" stop-color="#4f9fd0"/></linearGradient>
+      <filter id="hSh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".35"/></filter>
+      <g id="chip"><ellipse cx="0" cy="6" rx="26" ry="10" fill="#000" opacity=".25"/><path d="M-26 0v8a26 10 0 0 0 52 0V0" fill="currentColor" stroke="#1b0d08" stroke-width="1.5"/><path d="M-26 4a26 10 0 0 0 52 0" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 9" opacity=".85"/><ellipse rx="26" ry="10" fill="currentColor" stroke="#1b0d08" stroke-width="1.5"/><ellipse rx="26" ry="10" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="7 9.3" opacity=".9"/><ellipse rx="15" ry="5.6" fill="none" stroke="#fff" stroke-width="1.2" opacity=".7"/></g>
+    </defs>
+    <!-- table -->
+    <ellipse cx="320" cy="300" rx="312" ry="124" fill="#000" opacity=".25"/>
+    <ellipse cx="320" cy="286" rx="312" ry="126" fill="url(#hWood)"/>
+    <ellipse cx="320" cy="280" rx="306" ry="120" fill="none" stroke="#8a4a2c" stroke-width="2" opacity=".6"/>
+    <ellipse cx="320" cy="276" rx="284" ry="106" fill="url(#hFelt)"/>
+    <ellipse cx="320" cy="276" rx="250" ry="86" fill="none" stroke="#f3e3c3" stroke-width="1.5" opacity=".25"/>
+
+    <!-- sea tray + battleship -->
+    <g transform="translate(380 186)" filter="url(#hSh)">
+      <rect width="210" height="118" rx="10" fill="#3a2418"/>
+      <rect x="6" y="6" width="198" height="106" rx="6" fill="url(#hSea)"/>
+      <g stroke="#cfe7f5" stroke-opacity=".13"><path d="M39 6v106M72 6v106M105 6v106M138 6v106M171 6v106M6 33h198M6 59h198M6 86h198"/></g>
+      <path d="M22 96q8-5 16 0t16 0t16 0M150 30q8-5 16 0t16 0" fill="none" stroke="#bfe3f5" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+      <g transform="translate(26 40)">
+        <path d="M6 44q60 14 150 0" fill="none" stroke="#e6f4fb" stroke-width="3" opacity=".55"/>
+        <path d="M0 30h162l-14 18H14z" fill="url(#hHull)" stroke="#16242e" stroke-width="2"/>
+        <path d="M6 38h146" stroke="#16242e" stroke-width="1" opacity=".5"/>
+        <g fill="#16242e"><circle cx="30" cy="36" r="1.6"/><circle cx="44" cy="36" r="1.6"/><circle cx="58" cy="36" r="1.6"/><circle cx="104" cy="36" r="1.6"/><circle cx="118" cy="36" r="1.6"/><circle cx="132" cy="36" r="1.6"/></g>
+        <rect x="8" y="26" width="148" height="5" fill="url(#hDeck)" stroke="#16242e" stroke-width="1.5"/>
+        <path d="M58 26V12h46v14" fill="#9fb4c2" stroke="#16242e" stroke-width="2"/>
+        <rect x="64" y="15" width="34" height="4" fill="#26394a"/>
+        <path d="M70 12V2h20v10" fill="#b5c6d1" stroke="#16242e" stroke-width="2"/>
+        <rect x="74" y="4" width="12" height="3" fill="#26394a"/>
+        <path d="M84 2v-16M78 -8h12" stroke="#16242e" stroke-width="1.8"/>
+        <path d="M84 -14l12 4-12 4z" fill="#c74335"/>
+        <rect x="94" y="-2" width="8" height="14" rx="1" fill="#6d8495" stroke="#16242e" stroke-width="1.5"/>
+        <g><ellipse cx="34" cy="24" rx="12" ry="5" fill="#8197a6" stroke="#16242e" stroke-width="1.5"/><path d="M42 21l22-5M42 24l22-4" stroke="#16242e" stroke-width="2.6" stroke-linecap="round" transform="rotate(180 34 22)"/></g>
+        <g><ellipse cx="124" cy="24" rx="12" ry="5" fill="#8197a6" stroke="#16242e" stroke-width="1.5"/><path d="M132 21l22-5M132 24l22-4" stroke="#16242e" stroke-width="2.6" stroke-linecap="round"/></g>
+      </g>
+      <g transform="translate(176 26)"><circle r="7" fill="#c74335"/><circle r="12" fill="none" stroke="#e0b45a" stroke-width="2"/><path d="M0-17v6M0 11v6M-17 0h6M11 0h6" stroke="#e0b45a" stroke-width="2"/></g>
+    </g>
+
+    <!-- chips -->
+    <g transform="translate(120 318)"><use href="#chip" color="#9e3a2e"/><use href="#chip" y="-9" color="#9e3a2e"/><use href="#chip" y="-18" color="#9e3a2e"/></g>
+    <g transform="translate(168 336)"><use href="#chip" color="#1f2a44"/><use href="#chip" y="-9" color="#1f2a44"/></g>
+    <g transform="translate(212 310) scale(.9)"><use href="#chip" color="#e9e1d3"/></g>
+
+    <!-- fanned cards -->
+    <g transform="translate(262 300)" filter="url(#hSh)">
+      <g transform="rotate(-26)">
+        <rect x="-44" y="-136" width="88" height="124" rx="9" fill="url(#hCard)" stroke="#2b1f1a" stroke-width="1.5"/>
+        <text x="-34" y="-108" font-family="Bungee" font-size="22" fill="#241a17">A</text><text x="-33" y="-92" font-size="15" fill="#241a17">♠</text>
+        <text x="0" y="-56" font-size="52" text-anchor="middle" fill="#241a17">♠</text>
+      </g>
+      <g transform="rotate(-8)">
+        <rect x="-44" y="-140" width="88" height="124" rx="9" fill="url(#hCard)" stroke="#2b1f1a" stroke-width="1.5"/>
+        <text x="-34" y="-112" font-family="Bungee" font-size="22" fill="#a8322a">Q</text><text x="-33" y="-96" font-size="15" fill="#a8322a">♥</text>
+        <rect x="-26" y="-104" width="52" height="76" rx="4" fill="#f4e4cf" stroke="#a8322a" stroke-width="1"/>
+        <circle cx="0" cy="-74" r="11" fill="#f3d2b5" stroke="#3a2418" stroke-width="1.2"/>
+        <path d="M-12 -80q12-16 24 0l-3-9-5 4-4-7-4 7-5-4z" fill="#d6ad55" stroke="#3a2418" stroke-width="1"/>
+        <path d="M-18 -30q0-26 18-30q18 4 18 30z" fill="#a8322a" stroke="#3a2418" stroke-width="1.2"/>
+        <path d="M-6 -56l6 10 6-10" fill="none" stroke="#f3e3c3" stroke-width="1.5"/>
+        <circle cx="-4" cy="-75" r="1.2" fill="#3a2418"/><circle cx="4" cy="-75" r="1.2" fill="#3a2418"/>
+        <path d="M-3 -69q3 2 6 0" stroke="#3a2418" stroke-width="1" fill="none"/>
+      </g>
+      <g transform="rotate(12)">
+        <rect x="-44" y="-138" width="88" height="124" rx="9" fill="url(#hCard)" stroke="#2b1f1a" stroke-width="1.5"/>
+        <text x="-34" y="-110" font-family="Bungee" font-size="22" fill="#241a17">K</text><text x="-33" y="-94" font-size="15" fill="#241a17">♣</text>
+        <rect x="-26" y="-102" width="52" height="76" rx="4" fill="#e8eef0" stroke="#241a17" stroke-width="1"/>
+        <circle cx="0" cy="-72" r="11" fill="#f0cfae" stroke="#3a2418" stroke-width="1.2"/>
+        <path d="M-12 -79l3-12 5 6 4-9 4 9 5-6 3 12z" fill="#d6ad55" stroke="#3a2418" stroke-width="1"/>
+        <path d="M-9 -66q9 14 18 0q-2 10-9 10t-9-10z" fill="#7a5a44" stroke="#3a2418" stroke-width="1"/>
+        <path d="M-18 -28q0-26 18-30q18 4 18 30z" fill="#1f2a44" stroke="#3a2418" stroke-width="1.2"/>
+        <path d="M0 -58v30" stroke="#d6ad55" stroke-width="2"/>
+        <circle cx="-4" cy="-74" r="1.2" fill="#3a2418"/><circle cx="4" cy="-74" r="1.2" fill="#3a2418"/>
+      </g>
+    </g>
+    <!-- deck -->
+    <g transform="translate(300 318)" filter="url(#hSh)">
+      <rect x="0" y="6" width="76" height="50" rx="7" fill="#5a1f17"/>
+      <rect x="0" y="3" width="76" height="50" rx="7" fill="#e9e1d3"/>
+      <rect x="0" y="0" width="76" height="50" rx="7" fill="#9e3a2e" stroke="#3a1510" stroke-width="1.5"/>
+      <rect x="6" y="6" width="64" height="38" rx="4" fill="none" stroke="#f3e3c3" stroke-width="1.2" opacity=".8"/>
+      <path d="M38 12l10 13-10 13-10-13z" fill="none" stroke="#f3e3c3" stroke-width="1.2" opacity=".8"/>
+    </g>
+
+    <!-- ice crystal (Frostbound) -->
+    <g transform="translate(500 92)" filter="url(#hSh)">
+      <path d="M0-46l22 26-8 50H-14l-8-50z" fill="url(#hIce)" stroke="#1d4c6b" stroke-width="2"/>
+      <path d="M0-46L-6 30M0-46L6 30M-22-20h44" stroke="#ffffff" stroke-width="1.4" opacity=".6"/>
+      <path d="M-30-6l-12-8 4 30zM30-6l12-8-4 30z" fill="#7cc4ec" stroke="#1d4c6b" stroke-width="1.5"/>
+      <path d="M-18 30h36l-4 8h-28z" fill="#5b6b78" stroke="#1d2a33" stroke-width="1.5"/>
+    </g>
+
+    <!-- trophy -->
+    <g transform="translate(78 54)" filter="url(#hSh)">
+      <path d="M18 16H2v12q0 22 22 24M82 16h16v12q0 22-22 24" fill="none" stroke="url(#hGold)" stroke-width="7"/>
+      <path d="M16 6h68v36q0 34-34 38q-34-4-34-38z" fill="url(#hGold)" stroke="#5c4413" stroke-width="2"/>
+      <path d="M28 14v26q0 18 12 26" fill="none" stroke="#fff6d8" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+      <path d="M43 80h14v20H43z" fill="url(#hGold)" stroke="#5c4413" stroke-width="2"/>
+      <path d="M30 100h40l6 14H24z" fill="url(#hGold)" stroke="#5c4413" stroke-width="2"/>
+      <rect x="18" y="114" width="64" height="18" rx="3" fill="#3a1d12" stroke="#1b0d08" stroke-width="2"/>
+      <rect x="34" y="119" width="32" height="8" rx="1" fill="url(#hGold)"/>
+      <path d="M50 22l5 10 11 1-8 7 2 11-10-6-10 6 2-11-8-7 11-1z" fill="#fff3c9" stroke="#8a651d" stroke-width="1"/>
+    </g>
+
+    <!-- dice -->
+    <g transform="translate(456 342) rotate(-10)" filter="url(#hSh)">
+      <path d="M0 10l14-10h32l-14 10z" fill="#f6efe4" stroke="#2b1f1a" stroke-width="1.5"/>
+      <path d="M32 10l14-10v32l-14 10z" fill="#d8cfc0" stroke="#2b1f1a" stroke-width="1.5"/>
+      <rect x="0" y="10" width="32" height="32" rx="3" fill="#fffaf2" stroke="#2b1f1a" stroke-width="1.5"/>
+      <circle cx="8" cy="18" r="3" fill="#9e3a2e"/><circle cx="16" cy="26" r="3" fill="#9e3a2e"/><circle cx="24" cy="34" r="3" fill="#9e3a2e"/>
+      <circle cx="23" cy="5" r="2.4" fill="#2b1f1a"/>
+      <circle cx="39" cy="12" r="2.2" fill="#2b1f1a"/><circle cx="39" cy="28" r="2.2" fill="#2b1f1a"/>
+    </g>
+  </svg>
+</div></header>
+
+<div class="strip"><div class="wrap" id="me"></div></div>
+
+<section class="band" id="games"><div class="wrap">
+  <div class="hd"><h2>The games</h2><p>All three play right here, on your phone or computer. Guests can play everything. Sign in to earn XP.</p></div>
+  <div class="games" id="gameList"></div>
+</div></section>
+
+<section class="band boardband" id="board"><div class="wrap">
+  <div class="hd"><h2>Who's on top</h2><p>Ranked by XP. Golf and Broadside: 10 XP a game and 25 more for a win. Frostbound: 10 XP for each day survived and 15 for each in-game achievement.</p></div>
+  <div class="totals" id="totals"></div>
+  <div class="cols">
+    <div class="panel"><h3>Leaderboard</h3><div id="lb"><div class="empty">Loading the board…</div></div></div>
+    <div class="panel"><h3>Latest games</h3><div class="feed" id="feed"></div></div>
+  </div>
+</div></section>
+
+<section class="band" id="achievements"><div class="wrap">
+  <div class="hd"><h2>Achievements</h2><p id="achNote">Sign in to start unlocking these.</p></div>
+  <div class="achs" id="achList"></div>
+</div></section>
+</main>
+
+<main id="player" class="hide"><div class="wrap" id="pBody"></div></main>
+
+<footer><div class="wrap"><span class="brand">Carter's Clubhouse</span><span>All games original. Est. 2026.</span></div></footer>
+
+<div id="play" aria-hidden="true">
+  <header><button id="back">← Clubhouse</button><span class="brand" id="playName"></span><span class="t" id="playTip"></span></header>
+  <iframe id="frame" title="Game" allow="fullscreen; autoplay"></iframe>
+</div>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm">
+  <h3>Your clubhouse name</h3>
+  <p style="margin:0;color:var(--mut)">This is what friends see on the board.</p>
+  <input id="nameIn" maxlength="24" autocomplete="nickname">
+  <div class="row2"><button class="btn plain" value="cancel">Cancel</button><button class="btn" value="ok" id="nameOk">Save</button></div>
+</form></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RANKS=['Rookie','Regular','Shark','Ace','Legend'];
+const lvl=xp=>{const l=Math.floor(xp/100)+1;return {l,rank:RANKS[Math.min(4,Math.floor((l-1)/3))],pct:xp%100}};
+const ago=t=>{const s=(Date.now()-new Date(t))/1000;if(s<60)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';const d=Math.round(s/86400);return d+(d==1?' day ago':' days ago')};
+const day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const initial=n=>(String(n||'?').trim().charAt(0)||'?').toUpperCase();
+const avatar=(p)=>p&&p.picture&&/^https:\/\//.test(p.picture)?`<span class="av"><img src="${esc(p.picture)}" alt="" referrerpolicy="no-referrer"></span>`:`<span class="av">${esc(initial(p&&p.name))}</span>`;
+async function j(url,opt={}){const r=await fetch(url,{credentials:'same-origin',...opt,headers:{'Content-Type':'application/json'},body:opt.body?JSON.stringify(opt.body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Request failed'),{status:r.status});return d}
+
+/* ---------- art ---------- */
+const golfArt=`<svg viewBox="0 0 400 225" aria-hidden="true"><defs><radialGradient id="gF" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#2c7c59"/><stop offset="1" stop-color="#15402f"/></radialGradient><linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e9e2d6"/></linearGradient><filter id="gS"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-opacity=".35"/></filter></defs><rect width="400" height="225" fill="url(#gF)"/><g filter="url(#gS)">${[0,1,2].map(r=>[0,1,2].map(c=>{const x=118+c*56,y=18+r*64,k=r*3+c,up=[0,2,4,5,7].includes(k),L='K Q 7 A 2 J 5 K 9'.split(' ')[k],red=[1,3,7].includes(k);return up?`<g transform="translate(${x} ${y})"><rect width="50" height="58" rx="6" fill="url(#gC)" stroke="#1d2a22" stroke-width="1.2"/><text x="7" y="25" font-family="Bungee" font-size="20" fill="${red?'#a8322a':'#241a17'}">${L}</text><text x="38" y="50" font-size="16" text-anchor="middle" fill="${red?'#a8322a':'#241a17'}">${red?'♥':'♠'}</text></g>`:`<g transform="translate(${x} ${y})"><rect width="50" height="58" rx="6" fill="#9e3a2e" stroke="#3a1510" stroke-width="1.2"/><rect x="5" y="5" width="40" height="48" rx="3" fill="none" stroke="#f3e3c3" stroke-width="1" opacity=".7"/><path d="M25 14l11 15-11 15-11-15z" fill="none" stroke="#f3e3c3" stroke-width="1" opacity=".7"/></g>`}).join('')).join('')}</g><g transform="translate(330 70)"><ellipse cx="0" cy="96" rx="22" ry="6" fill="#000" opacity=".3"/><path d="M0 96V6" stroke="#eee" stroke-width="3"/><path d="M0 6l34 12-34 12z" fill="#c74335"/><circle cx="-14" cy="92" r="7" fill="#fff" stroke="#bbb"/></g><g transform="translate(62 150) rotate(-14)"><rect width="46" height="58" rx="6" fill="url(#gC)" stroke="#1d2a22"/><text x="6" y="24" font-family="Bungee" font-size="18" fill="#241a17">J</text><text x="23" y="48" font-size="18" text-anchor="middle">♣</text></g></svg>`;
+const bsArt=`<svg viewBox="0 0 400 225" aria-hidden="true"><defs><linearGradient id="bS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24506e"/><stop offset="1" stop-color="#0d1f2d"/></linearGradient><linearGradient id="bH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8aa2b2"/><stop offset=".5" stop-color="#5d798c"/><stop offset="1" stop-color="#344a5a"/></linearGradient></defs><rect width="400" height="225" fill="url(#bS)"/><g stroke="#cfe7f5" stroke-opacity=".09">${Array.from({length:17},(_,i)=>`<path d="M${i*25} 0v225"/>`).join('')}${Array.from({length:9},(_,i)=>`<path d="M0 ${i*25}h400"/>`).join('')}</g><g transform="translate(48 96)"><path d="M10 74q130 18 260 0" fill="none" stroke="#e6f4fb" stroke-width="4" opacity=".45"/><path d="M0 50h280l-24 26H22z" fill="url(#bH)" stroke="#0e1820" stroke-width="2.5"/><g fill="#0e1820">${[40,60,80,180,200,220].map(x=>`<circle cx="${x}" cy="60" r="2.2"/>`).join('')}</g><rect x="12" y="44" width="256" height="7" fill="#b9c9d3" stroke="#0e1820" stroke-width="2"/><path d="M100 44V20h80v24" fill="#9fb4c2" stroke="#0e1820" stroke-width="2.5"/><rect x="110" y="25" width="60" height="6" fill="#26394a"/><path d="M118 20V2h40v18" fill="#b5c6d1" stroke="#0e1820" stroke-width="2.5"/><rect x="124" y="6" width="28" height="5" fill="#26394a"/><rect x="166" y="-6" width="14" height="26" rx="2" fill="#6d8495" stroke="#0e1820" stroke-width="2"/><path d="M140 2v-26M131 -14h18" stroke="#0e1820" stroke-width="2.5"/><path d="M140 -24l18 6-18 6z" fill="#c74335"/><g><ellipse cx="58" cy="40" rx="20" ry="8" fill="#8197a6" stroke="#0e1820" stroke-width="2"/><path d="M44 36l-36-8M44 41l-36-6" stroke="#0e1820" stroke-width="4" stroke-linecap="round"/></g><g><ellipse cx="222" cy="40" rx="20" ry="8" fill="#8197a6" stroke="#0e1820" stroke-width="2"/><path d="M236 36l36-8M236 41l36-6" stroke="#0e1820" stroke-width="4" stroke-linecap="round"/></g></g><g transform="translate(334 54)"><circle r="16" fill="#c74335" opacity=".9"/><circle r="27" fill="none" stroke="#e0b45a" stroke-width="3"/><path d="M0-38v16M0 22v16M-38 0h16M22 0h16" stroke="#e0b45a" stroke-width="3"/></g><g fill="#fff" opacity=".55"><circle cx="70" cy="40" r="4"/><circle cx="96" cy="190" r="4"/><circle cx="300" cy="190" r="4"/></g></svg>`;
+const frArt=`<svg viewBox="0 0 400 225" aria-hidden="true" shape-rendering="crispEdges"><defs><linearGradient id="fS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1530"/><stop offset=".6" stop-color="#25406f"/><stop offset="1" stop-color="#8fb6dd"/></linearGradient></defs><rect width="400" height="225" fill="url(#fS)"/><g fill="#fff">${[[30,20],[80,44],[150,16],[220,36],[260,12],[340,30],[370,60],[110,70]].map(([x,y])=>`<rect x="${x}" y="${y}" width="3" height="3"/>`).join('')}</g><rect x="300" y="26" width="28" height="28" fill="#eef6ff"/><rect x="306" y="32" width="6" height="6" fill="#cfe0f2"/><rect x="316" y="42" width="5" height="5" fill="#cfe0f2"/><path d="M0 150l40-40 30 24 50-60 50 50 40-30 60 50 50-40 80 60V225H0z" fill="#3d5f8f"/><path d="M110 74l10 10h-20zM210 104l8 8h-16zM330 114l10 10h-20z" fill="#eef6ff"/>${[[30,150],[64,162],[300,156],[350,166]].map(([x,y])=>`<g transform="translate(${x} ${y})"><rect x="-2" y="20" width="6" height="12" fill="#5a3a22"/><path d="M1-4l14 16H-12zM1 4l17 18H-15z" fill="#1e5a45"/><path d="M1-4l4 5H-3zM1 4l5 6H-4z" fill="#eef6ff"/></g>`).join('')}<rect y="190" width="400" height="35" fill="#e9f3fb"/><rect y="190" width="400" height="6" fill="#fff"/>${Array.from({length:20},(_,i)=>`<rect x="${i*20}" y="204" width="20" height="21" fill="${i%2?'#7b8a99':'#8696a5'}"/>`).join('')}<g transform="translate(180 158)"><rect x="4" y="0" width="12" height="12" fill="#f1c9a5"/><rect x="2" y="-4" width="16" height="6" fill="#c74335"/><rect x="2" y="12" width="16" height="14" fill="#2f6aa0"/><rect x="4" y="26" width="5" height="6" fill="#3a2418"/><rect x="11" y="26" width="5" height="6" fill="#3a2418"/><rect x="18" y="4" width="3" height="20" fill="#7a5230" transform="rotate(30 18 4)"/><rect x="18" y="0" width="14" height="5" fill="#9fd8f5" transform="rotate(30 18 4)"/><rect x="8" y="4" width="2" height="2" fill="#241a17"/><rect x="12" y="4" width="2" height="2" fill="#241a17"/></g><g transform="translate(250 178)"><rect width="10" height="10" fill="#5fe0ff"/><rect x="2" y="2" width="4" height="4" fill="#e8fbff"/></g></svg>`;
+
+const GAMES=[
+ {id:'golf',name:'Golf',tag:'The 9-card game. Lowest score wins.',color:'#2c7c59',
+  text:'Flip, draw and swap across nine holes against computer players. Match a column to wipe it out, and watch out for the Jester Jack.',
+  meta:['vs computer','10–20 min','cards'],art:golfArt},
+ {id:'broadside',name:'Broadside',tag:'Sink their fleet before they sink yours.',color:'#24506e',
+  text:'Hide five warships on a 10 by 10 sea, then trade timed shots with a computer admiral on Easy, Normal or Hard.',
+  meta:['vs computer','10–15 min','strategy'],art:bsArt},
+ {id:'frostbound',name:'Frostbound',tag:'Mine, craft and survive the ice.',color:'#3d5f8f',
+  text:'Chop pines, craft better tools, dig deep for diamonds and survive frozen nights, wolf packs and four bosses. Co-op with friends inside the game.',
+  meta:['survival','open-ended','co-op'],art:frArt},
+];
+
+let CFG={clientId:'',ach:[]},ME=null,BOARD=null;
+
+/* ---------- achievement badge ---------- */
+const badge=(i)=>{const hue=['#9e3a2e','#2c7c59','#24506e','#8a651d','#5b4a8a','#3d5f8f'][i%6];
+ return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2l18 8v13c0 12-8 20-18 23C14 43 6 35 6 23V10z" fill="${hue}" stroke="#1b0d08" stroke-width="1.5"/><path d="M24 7l13 6v10c0 9-6 15-13 18" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/><path d="M24 13l3.4 7 7.6 1-5.5 5.2 1.4 7.6L24 30.2l-6.9 3.6 1.4-7.6L13 21l7.6-1z" fill="#f0d38a" stroke="#5c4413" stroke-width="1"/></svg>`};
+
+/* ---------- render: account ---------- */
+function renderAcct(){
+  const a=$('acct');
+  if(ME){a.innerHTML=`<a class="chip" href="#player-${ME.id}">${avatar(ME)}<span>${esc(ME.name)}</span></a>`;return}
+  a.innerHTML=CFG.clientId?'<div id="gbtn"></div>':'<span style="font-size:13px;color:#d9bfb7">Playing as guest</span>';
+  if(CFG.clientId)drawGoogle($('gbtn'),'signin');
+}
+function renderMe(){
+  const box=$('me');
+  if(!ME){
+    box.innerHTML=`<span class="av">?</span><div><b>Playing as a guest</b><small>Guests can play every game. Sign in with Google to get a profile, earn XP, unlock achievements and show up on the board.</small></div><div class="gbox" id="gbox2">${CFG.clientId?'':'<small>Google sign-in is almost ready.</small>'}</div>`;
+    if(CFG.clientId)drawGoogle($('gbox2'),'signup');
+    return}
+  const L=lvl(ME.xp);let p=0,w=0;for(const k in ME.games){p+=ME.games[k].played;w+=ME.games[k].wins}
+  box.innerHTML=`${avatar(ME)}<div><b>${esc(ME.name)}</b><small>Level ${L.l} · ${L.rank} · ${100-L.pct} XP to level ${L.l+1}</small><div class="xp"><i style="width:${L.pct}%"></i></div><small><a href="#player-${ME.id}">Your stats</a> · <a href="#" id="rename">Change name</a> · <a href="#" id="logout">Sign out</a></small></div><div class="stats"><div class="stat"><b>${p}</b><small>games</small></div><div class="stat"><b>${w}</b><small>wins</small></div><div class="stat"><b>${ME.xp}</b><small>XP</small></div></div>`;
+  $('logout').onclick=async e=>{e.preventDefault();await j('/api/logout',{method:'POST'}).catch(()=>{});try{google.accounts.id.disableAutoSelect()}catch(_){}ME=null;renderAll()};
+  $('rename').onclick=e=>{e.preventDefault();$('nameIn').value=ME.name;$('dlg').showModal()};
+}
+$('dlg').addEventListener('close',async()=>{if($('dlg').returnValue!=='ok')return;const n=$('nameIn').value.trim();if(!n)return;try{await j('/api/me',{method:'POST',body:{name:n}});await loadMe();loadBoard();toast('Name saved')}catch(e){toast(e.message)}});
+
+function renderGames(){
+  $('gameList').innerHTML=GAMES.map(g=>{
+    let rec='You have not played this one yet.';
+    if(!ME)rec='Sign in to track your record.';
+    else if(g.id==='frostbound'&&ME.frost)rec=`Your best: <b>${ME.frost.days} day${ME.frost.days==1?'':'s'}</b> survived, ${ME.frost.deepest} m deep`;
+    else if(ME.games[g.id]){const s=ME.games[g.id];rec=`Your record: <b>${s.wins} win${s.wins==1?'':'s'}</b> in ${s.played} game${s.played==1?'':'s'}`}
+    return `<article class="game">${g.art}<div class="body"><h3>${g.name}</h3><span class="tag">${g.tag}</span><p>${g.text}</p><div class="meta">${g.meta.map(m=>`<span>${m}</span>`).join('')}</div><div class="rec">${rec}</div><a class="btn" href="#${g.id}">Play ${g.name}</a></div></article>`}).join('');
+}
+function renderBoard(){
+  if(!BOARD){$('lb').innerHTML='<div class="empty">Loading the board…</div>';$('feed').innerHTML='';$('totals').innerHTML='';return}
+  $('totals').innerHTML=`<div><b>${BOARD.players}</b><span>players on the board</span></div><div><b>${BOARD.games}</b><span>games of Golf and Broadside finished</span></div>`;
+  $('lb').innerHTML=BOARD.top.length?BOARD.top.slice(0,10).map((x,i)=>{const L=lvl(x.xp);
+    return `<a class="row${i===0?' p1':''}${ME&&x.id===ME.id?' mine':''}" href="#player-${x.id}"><span class="n">${i+1}</span>${avatar(x)}<span class="nm">${esc(x.name)}<small>Level ${L.l} ${L.rank} · ${x.wins} win${x.wins==1?"":"s"}</small></span><span class="w">${x.xp}<small>XP</small></span></a>`}).join(''):'<div class="empty">Nobody is on the board yet. Sign in and finish a game to take first place.</div>';
+  const G=Object.fromEntries(GAMES.map(g=>[g.id,g.name]));
+  $('feed').innerHTML=BOARD.feed.length?BOARD.feed.map(f=>`<div><a href="#player-${f.id}"><b>${esc(f.name)}</b></a> ${f.win?'<span class="won">won</span>':'played'} ${esc(G[f.game]||f.game)}<time>${ago(f.at)}</time></div>`).join(''):'<div class="empty">No games yet.</div>';
+}
+function achGrid(got){
+  const m=Object.fromEntries((got||[]).map(a=>[a.ach,a.at]));
+  return CFG.ach.map(([id,n,d],i)=>`<div class="ach${m[id]?'':' off'}">${badge(i)}<div><b>${esc(n)}</b><span>${esc(d)}</span>${m[id]?`<time>Unlocked ${day(m[id])}</time>`:''}</div></div>`).join('');
+}
+let myAch=[];
+function renderAch(){
+  $('achList').innerHTML=achGrid(myAch);
+  $('achNote').textContent=ME?`You have unlocked ${myAch.length} of ${CFG.ach.length}.`:'Sign in to start unlocking these.';
+}
+function renderAll(){renderAcct();renderMe();renderGames();renderBoard();renderAch()}
+
+/* ---------- player page ---------- */
+async function showPlayer(id){
+  $('pBody').innerHTML='<a class="back" href="#board">← Back to the board</a><p>Loading player…</p>';
+  let d;try{d=await j('/api/player/'+id)}catch(e){$('pBody').innerHTML=`<a class="back" href="#board">← Back to the board</a><p>${esc(e.message)}</p>`;return}
+  const L=lvl(d.xp),G=d.games,gl=G.golf||{},bs=G.broadside||{},fr=d.frost;
+  let p=0,w=0;for(const k in G){p+=G[k].played;w+=G[k].wins}
+  const rate=s=>s.played?Math.round(100*s.wins/s.played):0;
+  const kv=a=>`<div class="kv">${a.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+  const N=Object.fromEntries(GAMES.map(g=>[g.id,g.name]));
+  $('pBody').innerHTML=`<a class="back" href="#board">← Back to the board</a>
+   <div class="phead">${avatar(d.player)}<div><h2>${esc(d.player.name)}</h2><small>Level ${L.l} ${L.rank} · member since ${day(d.player.created)}</small><div class="xp"><i style="width:${L.pct}%"></i></div></div>
+   <div class="stats"><div class="stat"><b>${d.xp}</b><small>XP</small></div><div class="stat"><b>${p}</b><small>games</small></div><div class="stat"><b>${w}</b><small>wins</small></div><div class="stat"><b>${d.ach.length}</b><small>badges</small></div></div></div>
+   <div class="pgames">
+    <div class="pg"><h3><i style="background:#2c7c59"></i>Golf</h3>${kv([['Played',gl.played||0],['Wins',gl.wins||0],['Best total',gl.best??'–'],['Average total',gl.avg??'–']])}<div class="bar" title="Win rate"><i style="width:${rate(gl)}%"></i></div><small>${rate(gl)}% win rate</small></div>
+    <div class="pg"><h3><i style="background:#24506e"></i>Broadside</h3>${kv([['Played',bs.played||0],['Wins',bs.wins||0],['Best accuracy',bs.best_acc!=null?bs.best_acc+'%':'–'],['Hard wins',bs.hard_wins||0]])}<div class="bar"><i style="width:${rate(bs)}%"></i></div><small>${rate(bs)}% win rate</small></div>
+    <div class="pg"><h3><i style="background:#3d5f8f"></i>Frostbound</h3>${kv([['Most days',fr?fr.days:0],['Deepest',(fr?fr.deepest:0)+' m'],['Creatures beaten',fr?fr.kills:0],['In-game badges',fr?fr.achievements:0]])}<small>${fr?`Played about ${fr.play_min} min · last seen ${ago(fr.updated)}`:'Not played in the clubhouse yet'}</small></div>
+   </div>
+   <h3 class="sub">Achievements · ${d.ach.length} of ${CFG.ach.length}</h3><div class="achs">${achGrid(d.ach)}</div>
+   <h3 class="sub">Recent games</h3><div class="hist">${d.recent.length?d.recent.map(r=>`<div><span>${r.win?'<b style="color:var(--good)">Won</b>':'Played'} ${esc(N[r.game]||r.game)}${r.game==='golf'&&r.score!=null?` · total ${r.score}`:''}${r.game==='broadside'&&r.acc!=null?` · ${r.acc}% accuracy${r.diff?' · '+esc(r.diff):''}`:''}</span><time>${ago(r.at)}</time></div>`).join(''):'<div><span>No Golf or Broadside games yet.</span></div>'}</div>`;
+}
+
+/* ---------- routing ---------- */
+let cur=null;
+function route(){
+  const h=location.hash.slice(1),g=GAMES.find(g=>g.id===h),pm=/^player-(\d+)$/.exec(h);
+  if(g){
+    if(cur!==g.id){cur=g.id;$('frame').src='/'+g.id+'.html';$('playName').textContent=g.name}
+    $('playTip').textContent=ME?'Finish a game to bank XP':'Guest game: sign in to earn XP';
+    $('play').classList.add('on');$('play').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';return}
+  $('play').classList.remove('on');$('play').setAttribute('aria-hidden','true');document.body.style.overflow='';
+  if(cur){cur=null;$('frame').src='about:blank';loadMe();loadBoard()}
+  $('home').classList.toggle('hide',!!pm);$('player').classList.toggle('hide',!pm);
+  if(pm){scrollTo(0,0);showPlayer(+pm[1])}
+}
+$('back').onclick=()=>{location.hash='games'};
+addEventListener('hashchange',route);
+
+/* ---------- toasts ---------- */
+function toast(html){const t=document.createElement('div');t.className='toast';t.innerHTML=html;$('toasts').append(t);setTimeout(()=>t.remove(),4800)}
+
+/* ---------- results from games ---------- */
+let lastRes=0;
+addEventListener('message',async e=>{
+  if(e.source!==$('frame').contentWindow||e.origin!==location.origin)return;
+  const m=e.data;if(!m||m.clubhouse!==1)return;
+  if(m.game==='frostbound'&&m.progress){
+    if(!ME)return;
+    try{const r=await j('/api/frost',{method:'POST',body:{progress:m.progress}});after(r,0)}catch(_){}
+    return}
+  if(!['golf','broadside'].includes(m.game))return;
+  if(Date.now()-lastRes<3000)return;lastRes=Date.now();
+  const gain=10+(m.win?25:0);
+  if(!ME){toast(m.win?'Nice win! <b>Sign in</b> to put it on the board.':'Game over. <b>Sign in</b> to track your games.');return}
+  try{const r=await j('/api/result',{method:'POST',body:{game:m.game,win:!!m.win,score:m.score,acc:m.acc,diff:m.diff}});after(r,gain)}
+  catch(err){toast(esc(err.message||'Could not save that result.'))}
+});
+function after(r,gain){
+  const before=ME?lvl(ME.xp).l:1;
+  if(gain)toast(`<b>+${gain} XP</b> ${gain>10?'for the win':'for finishing'}`);
+  if(ME&&r.stats){Object.assign(ME,r.stats);if(lvl(ME.xp).l>before)toast(`<b>Level up!</b> You are now level ${lvl(ME.xp).l}`)}
+  for(const a of r.fresh||[])toast(`Achievement unlocked: <b>${esc(a.name)}</b>`);
+  if(r.fresh&&r.fresh.length)loadAch();
+  renderMe();renderGames();
+}
+
+/* ---------- Google sign-in ---------- */
+let gReady=null;
+function loadGoogle(){if(gReady)return gReady;gReady=new Promise(ok=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{google.accounts.id.initialize({client_id:CFG.clientId,callback:onCred,auto_select:false,cancel_on_tap_outside:true});ok()};s.onerror=()=>ok();document.head.append(s)});return gReady}
+async function drawGoogle(el,text){await loadGoogle();if(!window.google||!el.isConnected)return;el.innerHTML='';google.accounts.id.renderButton(el,{theme:'filled_black',shape:'pill',size:'large',text:text==='signup'?'continue_with':'signin_with'})}
+async function onCred(resp){
+  try{await j('/api/auth/google',{method:'POST',body:{credential:resp.credential}});await loadMe();toast(`Welcome, <b>${esc(ME.name)}</b>!`);loadBoard();
+    if(ME&&!ME.xp&&!Object.keys(ME.games).length){$('nameIn').value=ME.name;$('dlg').showModal()}}
+  catch(e){toast(esc(e.message))}
+}
+
+/* ---------- data ---------- */
+async function loadMe(){try{const d=await j('/api/me');ME=d.me}catch(_){ME=null}await loadAch();renderAll()}
+async function loadAch(){if(!ME){myAch=[];return}try{const d=await j('/api/player/'+ME.id);myAch=d.ach}catch(_){myAch=[]}renderAch()}
+async function loadBoard(){try{BOARD=await j('/api/board')}catch(_){BOARD={top:[],feed:[],games:0,players:0}}renderBoard()}
+
+async function boot(){
+  renderAll();route();
+  try{CFG=await j('/api/config')}catch(_){}
+  renderAll();
+  await Promise.all([loadMe(),loadBoard()]);
+  route();
+}
+boot();
+}
+</script>
+</body>
+</html>

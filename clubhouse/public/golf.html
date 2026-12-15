@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golf</title>
+<meta name="claude:search" content="A playable 9-card Golf card game against computer opponents on a green felt table. Each player has a 3 by 3 grid of face-down cards, draws from the deck or discard pile, and swaps cards to get the lowest score over several holes. Matching columns cancel out. Cards have a giant letter in the corner with cartoon King, Queen and Jester Jack portraits.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
+<!--
+  9-card Golf — a single self-contained file (HTML + CSS + JS, no build step).
+  House rules: A=1, 2-10 face value, J=10, Q=-2, K=0.
+  Three of a kind in a column (rows optional) score 0; three Kings in a line score -10.
+-->
+<style>
+:root{color-scheme:dark;--y:#ffd23f;--y2:#f2b705;--felt:#1d7a51;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:600 15px/1.4 Rubik,system-ui,sans-serif;color:#fff;background:#0d261c;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:100vh}
+.table{position:relative;background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 7px),radial-gradient(ellipse at 50% 48%,#2c8f60,#176241 78%);border:2px solid #c99a3b;border-radius:4px;padding:10px 14px 18px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{background:var(--y);color:#1b1b1b;font-weight:800;border-radius:999px;padding:6px 14px;font-size:16px;box-shadow:0 3px 0 #b88a00}
+.pill.off{background:rgba(0,0,0,.3);color:#fff;box-shadow:none}
+.dots::after{content:" ●●●";letter-spacing:1px;font-size:12px;vertical-align:2px}
+.top .who{opacity:.85}
+.tools{margin-left:auto;display:flex;gap:8px}
+.tbtn{background:rgba(0,0,0,.28);border-radius:10px;padding:8px 12px;font-weight:700}
+.tbtn:hover{background:rgba(0,0,0,.4)}
+.opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.opp{background:rgba(0,0,0,.12);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.opp.now{border-color:var(--y);box-shadow:0 0 0 2px rgba(255,210,63,.35)}
+.ohead{display:flex;gap:8px;align-items:center;grid-column:1/-1}
+.av{width:34px;height:34px;border-radius:50%;background:#2f3a4a;border:2px solid #9fc;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.oname{font-weight:800;font-size:17px}
+.tag{background:#2f62b5;font-size:11px;font-weight:800;border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+.bank{background:linear-gradient(#5d6a66,#3c4643);border:2px solid #84918d;border-radius:12px;padding:4px 12px 6px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.35);min-width:70px}
+.bank small{display:block;font-size:11px;font-weight:800;opacity:.85}
+.bank b{font-size:30px;line-height:1;font-weight:900}
+.bank em{display:block;font-style:normal;font-size:11px;opacity:.8}
+.ogrid{display:grid;grid-template-columns:repeat(3,auto);gap:5px;justify-content:start}
+.center{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,34px);flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.pile{display:flex;flex-direction:column;align-items:center;gap:6px}
+.lbl{font-size:12px;font-weight:800;opacity:.8}
+.slot{width:var(--w);aspect-ratio:5/7;border:2px dashed rgba(255,255,255,.35);border-radius:10px}
+.pile button{border-radius:12px;transition:transform .15s}
+.pile .can{box-shadow:0 0 0 3px var(--y),0 0 22px rgba(255,210,63,.6)}
+.pile .can:hover{transform:translateY(-4px)}
+.ring{position:relative;width:96px;display:flex;flex-direction:column;align-items:center}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring b{position:absolute;top:0;height:96px;display:grid;place-items:center;font-size:34px;font-weight:900}
+.ring span{background:var(--y);color:#1b1b1b;font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px;margin-top:-10px;position:relative}
+.hint{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 16px;font-weight:700;font-size:16px;max-width:280px}
+.hint em{color:var(--y);font-style:normal}
+.last{display:block;color:var(--y);font-size:13px;margin-top:2px}
+.me{display:flex;flex-direction:column;gap:8px}
+.mehead{display:flex;justify-content:space-between;font-size:13px;font-weight:800;opacity:.9}
+.merow{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;position:relative}
+.merow .bank{position:absolute;left:0;top:0}
+.mgrid{display:grid;grid-template-columns:repeat(3,auto);gap:10px}
+.cell{border-radius:12px;transition:transform .15s}
+.cell.can{cursor:pointer}
+.cell.can:hover{transform:translateY(-5px)}
+.cell.can .card{box-shadow:0 0 0 3px var(--y),0 6px 16px rgba(0,0,0,.35)}
+.cell:not(.can){cursor:default}
+/* cards */
+.card{--w:90px;width:var(--w);aspect-ratio:5/7;border-radius:calc(var(--w)*.1);position:relative;flex:none;user-select:none;color:#272727;overflow:hidden}
+.face{background:#fff;border:calc(var(--w)*.02) solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.22),0 6px 14px rgba(0,0,0,.25)}
+.face .L{position:absolute;left:7%;top:4%;font:900 calc(var(--w)*.44)/.9 Rubik,sans-serif;letter-spacing:-.04em;color:var(--c)}
+.face .L.t{font-size:calc(var(--w)*.32);letter-spacing:-.08em}
+.face .sy{position:absolute;left:10%;top:calc(var(--w)*.56);font-size:calc(var(--w)*.17);color:var(--c);line-height:1}
+.face .art{position:absolute;right:-12%;bottom:0;width:86%}
+.face .art svg{display:block;width:100%}
+.face .pt{position:absolute;right:6%;top:5%;background:var(--c);color:#fff;font-weight:800;font-size:calc(var(--w)*.1);border-radius:99px;padding:.1em .55em;line-height:1.3}
+.back{background:repeating-linear-gradient(-45deg,#d63b3b 0 calc(var(--w)*.045),#b71f26 calc(var(--w)*.045) calc(var(--w)*.09));border:calc(var(--w)*.05) solid #fff1ee;box-shadow:0 3px 0 rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.25);display:grid;place-items:center}
+.back span{transform:rotate(-30deg);font-weight:900;color:#fff;font-size:calc(var(--w)*.17);text-shadow:0 .1em 0 #6f0c10;letter-spacing:.03em}
+.mini{--w:40px}
+.mini .art,.mini .pt{display:none}
+.mini .L,.mini .L.t{left:0;right:0;top:10%;text-align:center;font-size:calc(var(--w)*.5)}
+.mini .sy{left:0;right:0;top:auto;bottom:8%;text-align:center;font-size:calc(var(--w)*.3)}
+.mini.back span{font-size:calc(var(--w)*.2)}
+.z{filter:saturate(.35) brightness(.9)}
+.z::after{content:"0";position:absolute;right:6%;bottom:5%;background:var(--y);color:#222;border-radius:99px;min-width:1.6em;height:1.6em;padding:0 .3em;display:grid;place-items:center;font-weight:900;font-size:calc(var(--w)*.12);z-index:2}
+.kk::after{content:"−10"}
+.mini.z::after{font-size:calc(var(--w)*.22)}
+.flash{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(1.18) rotate(-3deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}.cell,.pile button{transition:none}}
+/* side */
+.side{background:linear-gradient(#123d2c,#0b261c);padding:12px;display:flex;flex-direction:column;gap:12px;height:100vh;position:sticky;top:0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tabs button{padding:10px;border-radius:12px;font-weight:800;background:rgba(255,255,255,.06)}
+.tabs .on{background:var(--y);color:#1b1b1b;box-shadow:0 3px 0 #b88a00}
+.pane{flex:1;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;opacity:.8}
+tr.cur td{background:rgba(255,210,63,.12)}
+tfoot td{font-weight:900;font-size:17px;color:var(--y);border:0}
+.log p{margin:0 0 8px;font-size:14px;font-weight:500;opacity:.92}
+.log p b{color:var(--y)}
+.rules{font-size:13px;font-weight:500;opacity:.8;border-top:1px solid var(--line);padding-top:10px}
+.rules b{color:var(--y)}
+@media(max-width:960px){.app{grid-template-columns:1fr}.side{position:static;height:auto;max-height:none}.pane{max-height:320px}.merow .bank{position:static}}
+@media(max-width:560px){.card{--w:74px}.mini{--w:32px}.center .card,.center .slot{--w:68px}.ring{display:none}}
+.center .card,.center .slot{--w:92px}
+.mgrid .card{--w:clamp(62px,min(8.5vw,8.6vh),100px)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,20,14,.72);display:grid;place-items:center;padding:16px;z-index:9}
+.modal[hidden]{display:none}
+.box{background:linear-gradient(#1f6e4a,#14523a);border:2px solid #c99a3b;border-radius:18px;padding:22px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.box h2{margin:0 0 4px;font-size:40px;font-weight:900;line-height:1.05}
+.box p{margin:0 0 14px;font-weight:500;opacity:.9}
+.opt{margin:12px 0}
+.opt>span{display:block;font-size:13px;font-weight:800;opacity:.85;margin-bottom:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:rgba(0,0,0,.25);border-radius:10px;padding:10px 16px;font-weight:800;min-width:48px}
+.seg .on{background:var(--y);color:#1b1b1b}
+.go{display:block;width:100%;margin-top:18px;background:var(--y);color:#1b1b1b;font-weight:900;font-size:20px;border-radius:14px;padding:14px;box-shadow:0 4px 0 #b88a00}
+.go:hover{filter:brightness(1.05)}
+.res{display:grid;gap:10px}
+.rrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:rgba(0,0,0,.15);border-radius:12px;padding:8px 10px}
+.rrow.win{box-shadow:0 0 0 2px var(--y)}
+.rrow .ogrid .card{--w:30px}
+.rscore{text-align:right;font-size:13px;opacity:.9}
+.rscore b{display:block;font-size:26px;font-weight:900;opacity:1}
+.mini-sample{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.mini-sample .card{--w:76px}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="table">
+    <header class="top">
+      <span class="pill" id="pill">Your turn</span>
+      <span class="who" id="who"></span>
+      <div class="tools">
+        <button class="tbtn" id="rulesBtn">Rules</button>
+        <button class="tbtn" id="newBtn">New game</button>
+      </div>
+    </header>
+    <section class="opps" id="opps"></section>
+    <section class="center">
+      <div class="pile"><button id="deck" aria-label="Draw from deck"></button><div class="lbl" id="deckLbl">DECK</div></div>
+      <div class="pile"><button id="disc" aria-label="Discard pile"></button><div class="lbl">DISCARD</div></div>
+      <div class="pile"><div id="held"></div><div class="lbl">IN HAND</div></div>
+      <div class="ring" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#10241b" stroke="rgba(255,255,255,.15)" stroke-width="9"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#ffd23f" stroke-width="9" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"/></svg>
+        <b id="holeNum">1</b><span id="holeLbl">HOLE 1 OF 9</span>
+      </div>
+      <div class="hint" id="hint"></div>
+    </section>
+    <section class="me">
+      <div class="mehead"><span>YOUR GRID</span><span id="meInfo"></span></div>
+      <div class="merow">
+        <div class="bank"><small>SHOWING</small><b id="myShow">0</b><em id="myTotal">total 0</em></div>
+        <div class="mgrid" id="mgrid"></div>
+      </div>
+    </section>
+  </main>
+  <aside class="side">
+    <div class="tabs"><button class="on" data-t="score">Scorecard</button><button data-t="log">Turn log</button></div>
+    <div class="pane" id="scorePane"></div>
+    <div class="pane log" id="logPane" hidden></div>
+    <div class="rules"><b>House rules:</b> A 1 · 2–10 face value · J 10 · <b>Q −2</b> · <b>K 0</b>. Three of a kind in a column cancel to 0. <b>Three Kings = −10.</b> Lowest total wins.</div>
+  </aside>
+</div>
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SUITS={h:{s:'♥',n:'Hearts',c:'#e5483d'},d:{s:'♦',n:'Diamonds',c:'#f08a24'},c:{s:'♣',n:'Clubs',c:'#2e9d5b'},s:{s:'♠',n:'Spades',c:'#2f62b5'}};
+const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const RN={A:'Ace','2':'Two','3':'Three','4':'Four','5':'Five','6':'Six','7':'Seven','8':'Eight','9':'Nine','10':'Ten',J:'Jack',Q:'Queen',K:'King'};
+const BOTS=['Ava','Max','Rio'];
+const val=c=>({A:1,J:10,Q:-2,K:0})[c.r]??+c.r;
+const nm=c=>c.r+SUITS[c.s].s;
+const fmt=v=>v<0?'−'+(-v):''+v;
+let cfg={bots:2,holes:9,rows:false};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('golf-cfg')||'{}'))}catch(e){}
+let S=null,tab='score';
+
+const lines=()=>cfg.rows?[[0,3,6],[1,4,7],[2,5,8],[0,1,2],[3,4,5],[6,7,8]]:[[0,3,6],[1,4,7],[2,5,8]];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function makeDeck(){const d=[];for(const s in SUITS)for(const r of RANKS)d.push({r,s});return shuffle(d)}
+
+// dv=null: score with every card real. dv=number: face-down cards count dv and never match.
+function score(g,dv=null){
+  const z=new Set(),kk=new Set();let bonus=0;
+  for(const L of lines()){
+    if(L.every(i=>dv===null||g[i].up)&&L.every(i=>g[i].c.r===g[L[0]].c.r)){
+      L.forEach(i=>z.add(i));
+      if(g[L[0]].c.r==='K'){bonus-=10;L.forEach(i=>kk.add(i))}
+    }
+  }
+  let t=bonus;
+  g.forEach((x,i)=>{if(!z.has(i))t+=(dv!==null&&!x.up)?dv:val(x.c)});
+  return {t,z,kk};
+}
+
+function face(k,col,o={}){
+  const L=o.line||'#222',sk=o.skin||'#f6cda5',G='#f7c531';
+  const g=`stroke="${L}" stroke-width="2.4" stroke-linejoin="round"`;
+  const eyes=`<circle cx="42" cy="54" r="2.8" fill="${L}"/><circle cx="58" cy="54" r="2.8" fill="${L}"/>`;
+  const body=`<path ${g} fill="${col}" d="M6 112 Q10 80 50 78 Q90 80 94 112Z"/>`;
+  if(k==='K')return `<svg viewBox="0 0 100 110">${body}<path ${g} fill="#fff" d="M26 84 Q50 98 74 84 L72 94 Q50 106 28 94Z"/><circle cx="40" cy="92" r="1.6" fill="${L}"/><circle cx="50" cy="96" r="1.6" fill="${L}"/><circle cx="60" cy="92" r="1.6" fill="${L}"/>
+  <ellipse ${g} fill="${sk}" cx="50" cy="56" rx="20" ry="22"/>
+  <path ${g} fill="#eee" d="M29 56 Q30 90 50 94 Q70 90 71 56 Q64 70 50 70 Q36 70 29 56Z"/>
+  <path ${g} fill="#ddd" d="M37 67 Q44 61 50 65 Q56 61 63 67 Q56 71 50 68 Q44 71 37 67Z"/>${eyes}<path d="M48 58 Q50 63 52 58" fill="none" ${g}/>
+  <path ${g} fill="${G}" d="M28 42 L25 14 L38 28 L50 6 L62 28 L75 14 L72 42Z"/><rect ${g} fill="#e0a91b" x="27" y="36" width="46" height="9" rx="2"/><circle cx="50" cy="40.5" r="3" fill="#e5483d"/><circle cx="25" cy="13" r="3" fill="#fff" ${g}/><circle cx="50" cy="6" r="3" fill="#fff" ${g}/><circle cx="75" cy="13" r="3" fill="#fff" ${g}/></svg>`;
+  if(k==='Q')return `<svg viewBox="0 0 100 110"><path ${g} fill="${o.hair||'#7a3f1a'}" d="M26 58 Q22 28 50 28 Q78 28 74 58 L80 94 Q66 88 64 72 L36 72 Q34 88 20 94Z"/>${body}<path d="M36 86 Q50 96 64 86" fill="none" stroke="${G}" stroke-width="3"/><circle cx="50" cy="94" r="3.5" fill="${G}" ${g}/>
+  <ellipse ${g} fill="${sk}" cx="50" cy="57" rx="18" ry="21"/>
+  <path fill="${o.hair||'#7a3f1a'}" ${g} d="M31 52 Q34 34 50 33 Q66 34 69 52 Q60 40 50 44 Q40 40 31 52Z"/>${eyes}<path d="M39 50 L37 48 M61 50 L63 48" ${g}/><circle cx="40" cy="63" r="3.5" fill="#f19aa5"/><circle cx="60" cy="63" r="3.5" fill="#f19aa5"/><path fill="#d6455b" ${g} stroke-width="1.6" d="M44 68 Q50 73 56 68 Q50 66 44 68Z"/>
+  <path ${g} fill="${G}" d="M33 36 L35 20 L42 28 L50 10 L58 28 L65 20 L67 36 Q50 31 33 36Z"/><path fill="#e5483d" ${g} stroke-width="1.6" d="M50 18 L54 24 L50 30 L46 24Z"/></svg>`;
+  return `<svg viewBox="0 0 100 110">${body}<path ${g} fill="#fff" d="M32 82 L50 96 L68 82 L66 92 L50 102 L34 92Z"/>
+  <ellipse ${g} fill="${sk}" cx="50" cy="58" rx="19" ry="21"/><path fill="#6b3b16" ${g} d="M31 52 Q32 40 40 40 L60 40 Q68 40 69 52 L66 48 L34 48Z"/>${eyes}<path d="M42 66 Q50 74 58 66" fill="none" ${g}/>
+  <path ${g} fill="${col}" d="M24 44 Q26 20 52 18 Q74 20 76 44Z"/><rect ${g} fill="${G}" x="22" y="40" width="56" height="8" rx="3"/><path ${g} fill="#fff" d="M66 24 Q84 2 96 6 Q88 16 72 34Z"/></svg>`;
+}
+
+function jack(v,col){
+  const L='#222',sk='#f6cda5',G='#f7c531',g=`stroke="${L}" stroke-width="2.4" stroke-linejoin="round"`;
+  const body=`<path ${g} fill="${col}" d="M6 112 Q10 80 50 78 Q90 80 94 112Z"/>`;
+  const fc=`<ellipse ${g} fill="${sk}" cx="50" cy="58" rx="19" ry="21"/>`;
+  const eyes=(y=56)=>`<circle cx="42" cy="${y}" r="2.8" fill="${L}"/><circle cx="58" cy="${y}" r="2.8" fill="${L}"/>`;
+  const smile=`<path d="M43 67 Q50 73 57 67" fill="none" ${g}/>`;
+  const W=x=>`<svg viewBox="0 0 100 110">${x}</svg>`;
+  if(v==='knight')return W(`${body}<circle ${g} fill="#c9d1dc" cx="20" cy="90" r="12"/><circle ${g} fill="#c9d1dc" cx="80" cy="90" r="12"/><path ${g} fill="${G}" d="M42 80 L50 92 L58 80Z"/>${fc}${eyes(58)}${smile}
+    <path ${g} fill="#c9d1dc" d="M29 54 Q28 24 50 22 Q72 24 71 54 L66 54 Q64 42 50 42 Q36 42 34 54Z"/><path ${g} fill="#c9d1dc" d="M29 54 L34 54 L36 76 L30 72Z M71 54 L66 54 L64 76 L70 72Z"/><rect ${g} fill="#c9d1dc" x="48" y="42" width="4" height="18" rx="1"/><path ${g} fill="${G}" d="M30 46 H70" /><path ${g} fill="${col}" d="M50 22 Q44 4 64 0 Q58 10 68 12 Q56 14 55 22Z"/>`);
+  if(v==='prince')return W(`${body}<path ${g} fill="#fff" d="M30 82 L36 90 L43 83 L50 91 L57 83 L64 90 L70 82 L66 96 Q50 102 34 96Z"/>${fc}<path ${g} fill="#e8b04a" d="M30 56 Q28 34 50 32 Q72 34 70 56 Q66 44 58 45 Q50 49 42 45 Q34 44 30 56Z"/>${eyes()}${smile}<path ${g} fill="${G}" d="M32 40 L34 28 L40 35 L45 26 L50 33 L55 26 L60 35 L66 28 L68 40 Q50 36 32 40Z"/><circle cx="50" cy="37" r="2.5" fill="#e5483d"/>`);
+  if(v==='jester')return W(`${body}<path ${g} fill="${G}" d="M28 82 L36 94 L44 84 L50 96 L56 84 L64 94 L72 82 Q50 90 28 82Z"/>${fc}${eyes()}<path ${g} fill="#fff" d="M40 65 Q50 78 60 65Z"/><circle cx="38" cy="64" r="3" fill="#f19aa5"/><circle cx="62" cy="64" r="3" fill="#f19aa5"/>
+    <path ${g} fill="${col}" d="M32 42 Q16 34 8 16 Q24 20 42 38Z"/><path ${g} fill="${G}" d="M40 40 Q42 16 50 4 Q58 16 60 40Z"/><path ${g} fill="${col}" d="M58 38 Q76 20 92 16 Q84 34 68 42Z"/><rect ${g} fill="${G}" x="28" y="38" width="44" height="9" rx="3"/><circle ${g} fill="${G}" cx="8" cy="16" r="4.5"/><circle ${g} fill="${col}" cx="50" cy="4" r="4.5"/><circle ${g} fill="${G}" cx="92" cy="16" r="4.5"/>`);
+  if(v==='musketeer')return W(`<path ${g} fill="#5a3214" d="M30 50 Q24 78 34 86 L38 60Z M70 50 Q76 78 66 86 L62 60Z"/>${body}<path ${g} fill="#fff" d="M30 80 Q50 98 70 80 L68 90 Q50 104 32 90Z"/>${fc}${eyes()}<path ${g} fill="#5a3214" d="M38 67 Q44 61 50 65 Q56 61 62 67 Q56 66 50 68 Q44 66 38 67Z"/><path ${g} fill="#5a3214" d="M47 72 L50 81 L53 72Z"/>
+    <path ${g} fill="#2b2b2b" d="M33 42 Q34 18 50 18 Q66 18 67 42Z"/><ellipse ${g} fill="#2b2b2b" cx="50" cy="42" rx="36" ry="7"/><rect fill="${G}" x="34" y="34" width="32" height="5"/><path ${g} fill="${col}" d="M58 30 Q82 4 99 14 Q86 18 70 38Z"/>`);
+  if(v==='beret')return W(`${body}<path ${g} fill="#fff" d="M34 82 L50 94 L66 82 L64 92 L50 100 L36 92Z"/>${['30,50','28,60','70,50','72,60'].map(p=>`<circle ${g} fill="#c9792a" cx="${p.split(',')[0]}" cy="${p.split(',')[1]}" r="7"/>`).join('')}${fc}${eyes()}${smile}<circle cx="40" cy="63" r="1" fill="#b5651d"/><circle cx="44" cy="65" r="1" fill="#b5651d"/><circle cx="56" cy="65" r="1" fill="#b5651d"/><circle cx="60" cy="63" r="1" fill="#b5651d"/>
+    <path ${g} fill="${col}" d="M24 44 Q18 26 46 22 Q80 20 80 38 Q72 46 50 44 Q34 46 24 44Z"/><circle ${g} fill="${col}" cx="50" cy="20" r="3.5"/><path d="M70 30 Q78 30 82 36" stroke="#fff" stroke-width="3" fill="none"/>`);
+  // squire
+  return W(`<path d="M80 112 L96 30" stroke="#9aa3ad" stroke-width="6" stroke-linecap="round"/><path d="M80 112 L96 30" stroke="${L}" stroke-width="1.5"/><path ${g} fill="${G}" d="M76 58 L98 64 L97 68 L75 62Z"/>${body}<path ${g} fill="#fff" d="M32 82 Q50 92 68 82 L66 90 Q50 98 34 90Z"/>${fc}<path ${g} fill="#7a4520" d="M29 56 Q27 30 50 30 Q73 30 71 56 L71 48 L29 48Z"/>${eyes(57)}${smile}`);
+}
+function cardArt(c,col){
+  if(c.r==='K'||c.r==='Q')return face(c.r,col);
+  if(c.r==='J')return jack('jester',col);
+  return `<svg viewBox="0 0 100 110"><text x="50" y="92" text-anchor="middle" font-size="96" fill="${col}">${SUITS[c.s].s}</text></svg>`;
+}
+function cardHTML(c,up,cls=''){
+  if(!up)return `<div class="card back ${cls}"><span>GOLF</span></div>`;
+  const s=SUITS[c.s];
+  return `<div class="card face ${cls}" style="--c:${s.c}"><div class="L${c.r==='10'?' t':''}">${c.r}</div><div class="sy">${s.s}</div><div class="art">${cardArt(c,s.c)}</div><div class="pt">${fmt(val(c))}</div></div>`;
+}
+
+function addLog(p,t){S.log.unshift({w:p?p.name:'',t});S.log.length=Math.min(S.log.length,120)}
+
+function newGame(){
+  S={players:[{name:'You',bot:false,holes:[]},...BOTS.slice(0,cfg.bots).map(n=>({name:'Bot '+n,bot:true,holes:[]}))],hole:1,dealer:0,log:[]};
+  startHole();
+}
+function startHole(){
+  S.deck=makeDeck();
+  for(const p of S.players)p.grid=Array.from({length:9},()=>({c:S.deck.pop(),up:false}));
+  S.discard=[S.deck.pop()];
+  Object.assign(S,{held:null,src:null,closer:null,flips:2,phase:'flip2',turn:(S.dealer+1)%S.players.length,flash:null});
+  for(const p of S.players)if(p.bot)shuffle([...Array(9).keys()]).slice(0,2).forEach(i=>p.grid[i].up=true);
+  addLog(null,`Hole ${S.hole} dealt. Everyone flips 2 cards.`);
+  hideModal();render();
+}
+function drawDeck(){
+  if(!S.deck.length){const top=S.discard.pop();S.deck=shuffle(S.discard);S.discard=[top];addLog(null,'Deck reshuffled from the discard pile.')}
+  return S.deck.pop();
+}
+const human=()=>!S.players[S.turn].bot;
+const downs=p=>p.grid.map((x,i)=>x.up?-1:i).filter(i=>i>=0);
+
+function swap(p,i){
+  const old=p.grid[i],c=S.held;
+  p.grid[i]={c,up:true};S.discard.push(old.c);
+  addLog(p,`swapped in the ${nm(c)} for ${old.up?'a':'a face-down'} ${nm(old.c)}`);
+  S.held=null;S.flash={p:S.players.indexOf(p),i};
+}
+function endTurn(){
+  const p=S.players[S.turn];S.held=null;S.src=null;
+  if(S.closer===null&&p.grid.every(x=>x.up)){S.closer=S.turn;addLog(p,'flipped their last card. Everyone else gets one more turn!')}
+  const n=(S.turn+1)%S.players.length;
+  if(S.closer!==null&&n===S.closer){S.phase='over';render();const G=S;setTimeout(()=>{if(S===G)endHole()},1000);return}
+  S.turn=n;S.phase='draw';render();
+  if(S.players[n].bot)setTimeout(botTurn,950);
+}
+function endHole(){
+  for(const p of S.players)p.grid.forEach(x=>x.up=true);
+  const sc=S.players.map(p=>score(p.grid).t);
+  S.players.forEach((p,i)=>p.holes.push(sc[i]));
+  const best=Math.min(...sc);
+  addLog(null,`Hole ${S.hole} scored: `+S.players.map((p,i)=>`${p.name} ${fmt(sc[i])}`).join(', '));
+  render();
+  const last=S.hole>=cfg.holes;
+  const tot=S.players.map(p=>p.holes.reduce((a,b)=>a+b,0));
+  const low=Math.min(...tot);
+  const winners=S.players.filter((p,i)=>tot[i]===low).map(p=>p.name);
+  if(last){try{const me=S.players.findIndex(p=>p.name==='You');parent!==window&&parent.postMessage({clubhouse:1,game:'golf',win:winners.length===1&&winners[0]==='You',score:me>=0?tot[me]:null},'*')}catch(e){}}
+  const title=last?(winners.includes('You')&&winners.length===1?'You win!':winners.length>1?'Tie game!':`${winners[0]} wins`):`Hole ${S.hole} done`;
+  const sub=last?`Final total: ${winners.join(' & ')} with ${fmt(low)}.`:`Lowest hole score: ${fmt(best)}. On to hole ${S.hole+1} of ${cfg.holes}.`;
+  showModal(`<h2>${title}</h2><p>${sub}</p><div class="res">${S.players.map((p,i)=>{
+    const r=score(p.grid);
+    return `<div class="rrow ${(last?tot[i]===low:sc[i]===best)?'win':''}"><div class="ogrid">${p.grid.map((x,j)=>cardHTML(x.c,true,'mini'+(r.z.has(j)?' z':'')+(r.kk.has(j)?' kk':''))).join('')}</div><div class="oname">${p.name}</div><div class="rscore"><b>${fmt(sc[i])}</b>total ${fmt(tot[i])}</div></div>`}).join('')}</div>
+    <button class="go" id="next">${last?'Play again':'Deal next hole'}</button>`);
+  $('next').onclick=()=>{if(last){newGame()}else{S.hole++;S.dealer=(S.dealer+1)%S.players.length;startHole()}};
+}
+
+// ---------- bots ----------
+function bestMove(p,c){
+  const base=score(p.grid,4.5).t;
+  const opp=Math.min(...S.players.filter(q=>q!==p).map(q=>score(q.grid,4.5).t));
+  let best=null;
+  p.grid.forEach((x,i)=>{
+    const g=p.grid.map(y=>({...y}));g[i]={c,up:true};
+    let gain=base-score(g,4.5).t;
+    if(g.every(y=>y.up)){gain+=score(g).t>opp?-25:2}
+    if(!best||gain>best.gain)best={i,gain};
+  });
+  return best;
+}
+function botTurn(){
+  if(!S||S.phase!=='draw'||human())return;
+  const p=S.players[S.turn],top=S.discard.at(-1),m=bestMove(p,top);
+  if(m.gain>=2.5){
+    S.held=S.discard.pop();S.src='pile';addLog(p,`took the ${nm(top)} from the discard`);render();
+    const G=S;setTimeout(()=>{if(S!==G)return;swap(p,m.i);endTurn()},850);
+  }else{
+    S.held=drawDeck();S.src='deck';addLog(p,'drew from the deck');render();
+    const G=S;setTimeout(()=>{if(S!==G)return;
+      const m2=bestMove(p,S.held);
+      if(m2.gain>0.5)swap(p,m2.i);
+      else{
+        const c=S.held;S.discard.push(c);S.held=null;addLog(p,`discarded the ${nm(c)}`);
+        const d=downs(p);
+        if(d.length){const i=d[Math.random()*d.length|0];p.grid[i].up=true;S.flash={p:S.turn,i};addLog(p,`flipped a ${nm(p.grid[i].c)}`)}
+      }
+      endTurn();
+    },950);
+  }
+}
+
+// ---------- human input ----------
+function clickDeck(){
+  if(!human()||S.phase!=='draw')return;
+  S.held=drawDeck();S.src='deck';S.phase='hold';addLog(S.players[0],`drew the ${nm(S.held)}`);render();
+}
+function clickDisc(){
+  if(!human())return;
+  if(S.phase==='draw'&&S.discard.length){S.held=S.discard.pop();S.src='pile';S.phase='hold';render()}
+  else if(S.phase==='hold'&&S.src==='pile'){S.discard.push(S.held);S.held=null;S.src=null;S.phase='draw';render()}
+  else if(S.phase==='hold'&&S.src==='deck'){
+    const c=S.held;S.discard.push(c);S.held=null;addLog(S.players[0],`discarded the ${nm(c)}`);
+    if(downs(S.players[0]).length){S.phase='flip';render()}else endTurn();
+  }
+}
+function clickCell(i){
+  const p=S.players[0],x=p.grid[i];
+  if(S.phase==='flip2'&&!x.up&&S.flips>0){
+    x.up=true;S.flips--;S.flash={p:0,i};
+    if(!S.flips){
+      S.phase='draw';addLog(null,human()?'Your move first.':`${S.players[S.turn].name} goes first.`);render();
+      if(!human())setTimeout(botTurn,900);
+    }else render();
+    return;
+  }
+  if(!human())return;
+  if(S.phase==='hold'){if(S.src==='pile')addLog(p,`took the ${nm(S.held)} from the discard`);swap(p,i);endTurn()}
+  else if(S.phase==='flip'&&!x.up){x.up=true;S.flash={p:0,i};addLog(p,`flipped a ${nm(x.c)}`);endTurn()}
+}
+
+// ---------- render ----------
+function canCell(i){
+  const x=S.players[0].grid[i];
+  if(S.phase==='flip2')return !x.up&&S.flips>0;
+  if(!human())return false;
+  return S.phase==='hold'||(S.phase==='flip'&&!x.up);
+}
+function render(){
+  const P=S.players,me=P[0],cur=P[S.turn];
+  const mine=human()&&S.phase!=='over';
+  const pill=$('pill');
+  if(S.phase==='flip2'){pill.textContent='Flip 2 cards';pill.className='pill dots'}
+  else if(S.phase==='over'){pill.textContent='Hole over';pill.className='pill off'}
+  else if(mine){pill.textContent='Your turn';pill.className='pill dots'}
+  else{pill.textContent=cur.name+"'s turn";pill.className='pill off'}
+  $('who').textContent=`${P.length} players · ${cfg.rows?'rows & columns match':'columns match'}`;
+
+  $('opps').innerHTML=P.slice(1).map((p,k)=>{
+    const i=k+1,r=score(p.grid,0),tot=p.holes.reduce((a,b)=>a+b,0);
+    return `<div class="opp ${S.turn===i&&S.phase!=='flip2'&&S.phase!=='over'?'now':''}">
+      <div class="ohead"><div class="av">${p.name.slice(4,5)}</div><div><span class="oname">${p.name}</span><span class="tag">BOT</span><div class="lbl">${downs(p).length} face down</div></div></div>
+      <div class="ogrid">${p.grid.map((x,j)=>cardHTML(x.c,x.up,'mini'+(x.up&&r.z.has(j)?' z':'')+(x.up&&r.kk.has(j)?' kk':'')+(S.flash&&S.flash.p===i&&S.flash.i===j?' flash':''))).join('')}</div>
+      <div class="bank"><small>SHOWING</small><b>${fmt(r.t)}</b><em>total ${fmt(tot)}</em></div></div>`}).join('');
+
+  const dk=$('deck');dk.innerHTML=cardHTML(null,false);dk.className=mine&&S.phase==='draw'?'can':'';
+  $('deckLbl').textContent=`DECK · ${S.deck.length}`;
+  const top=S.discard.at(-1),dc=$('disc');
+  dc.innerHTML=top?cardHTML(top,true):'<div class="slot"></div>';
+  dc.className=mine&&(S.phase==='draw'||S.phase==='hold')?'can':'';
+  dc.setAttribute('aria-label',S.phase==='hold'&&S.src==='deck'?'Discard the drawn card':'Take from discard pile');
+  $('held').innerHTML=S.held?cardHTML(S.held,true,'flash'):'<div class="slot" style="--w:92px"></div>';
+
+  $('holeNum').textContent=S.hole;$('holeLbl').textContent=`HOLE ${S.hole} OF ${cfg.holes}`;
+  $('arc').setAttribute('stroke-dashoffset',264-264*S.hole/cfg.holes);
+
+  let h='';
+  if(S.phase==='flip2')h=`Flip <em>${S.flips}</em> of your cards to start`;
+  else if(S.phase==='over')h='Revealing all cards…';
+  else if(!mine)h=`<em>${cur.name}</em> is thinking…`;
+  else if(S.phase==='draw')h='Draw from the <em>deck</em> or take the <em>discard</em>';
+  else if(S.phase==='hold'&&S.src==='deck')h='Tap a grid card to <em>swap</em>, or tap the discard pile to <em>toss it</em>';
+  else if(S.phase==='hold')h='Tap a grid card to <em>swap</em> (tap discard to put it back)';
+  else if(S.phase==='flip')h='Now <em>flip</em> one of your face-down cards';
+  if(S.closer!==null&&S.phase!=='over')h+=`<span class="last">${P[S.closer].name==='You'?'You':P[S.closer].name} went out. Last turn!</span>`;
+  $('hint').innerHTML=h;
+
+  const r=score(me.grid,0);
+  $('mgrid').innerHTML=me.grid.map((x,i)=>`<button class="cell ${canCell(i)?'can':''}" data-i="${i}" aria-label="Card ${i+1}${x.up?': '+RN[x.c.r]+' of '+SUITS[x.c.s].n:', face down'}">${cardHTML(x.c,x.up,(x.up&&r.z.has(i)?'z':'')+(x.up&&r.kk.has(i)?' kk':'')+(S.flash&&S.flash.p===0&&S.flash.i===i?' flash':''))}</button>`).join('');
+  $('myShow').textContent=fmt(r.t);
+  $('myTotal').textContent='total '+fmt(me.holes.reduce((a,b)=>a+b,0));
+  $('meInfo').textContent=`${downs(me).length} FACE DOWN`;
+  S.flash=null;
+
+  const tot=P.map(p=>p.holes.reduce((a,b)=>a+b,0));
+  $('scorePane').innerHTML=`<table><thead><tr><th>Hole</th>${P.map(p=>`<th>${p.name.replace('Bot ','')}</th>`).join('')}</tr></thead><tbody>${
+    Array.from({length:cfg.holes},(_,k)=>`<tr class="${k+1===S.hole?'cur':''}"><td>${k+1}</td>${P.map(p=>`<td>${p.holes[k]!==undefined?fmt(p.holes[k]):''}</td>`).join('')}</tr>`).join('')
+  }</tbody><tfoot><tr><td>Total</td>${tot.map(t=>`<td>${fmt(t)}</td>`).join('')}</tr></tfoot></table>`;
+  $('logPane').innerHTML=S.log.map(l=>`<p>${l.w?`<b>${l.w}</b> `:''}${l.t}</p>`).join('');
+}
+
+// ---------- modals ----------
+function showModal(html){$('box').innerHTML=html;$('modal').hidden=false;$('box').querySelector('button')?.focus()}
+function hideModal(){$('modal').hidden=true}
+function sample(){return [{r:'Q',s:'h'},{r:'K',s:'s'},{r:'J',s:'c'},{r:'A',s:'d'}].map(c=>cardHTML(c,true)).join('')}
+function rulesHTML(){return `<p><b>Goal:</b> lowest score after all the holes. Each hole you get a 3×3 grid of face-down cards and flip any 2.</p>
+<p><b>Your turn:</b> draw from the deck or take the top discard, then swap it into your grid (the old card goes to the discard). If you drew from the deck you can toss it instead, then you must flip one face-down card.</p>
+<p><b>Scoring:</b> A = 1, 2–10 face value, J = 10, Q = −2, K = 0. Three matching cards in a column score 0. Three Kings in a line score −10.</p>
+<p><b>Going out:</b> once someone has all 9 cards face up, everyone else gets one last turn, then every card is revealed.</p>`}
+function setupHTML(){
+  const seg=(key,opts)=>`<div class="seg" data-k="${key}">${opts.map(([v,l])=>`<button data-v="${v}" class="${cfg[key]===v?'on':''}">${l}</button>`).join('')}</div>`;
+  return `<h2>Golf</h2><p>The 9-card game. Lowest score wins.</p><div class="mini-sample">${sample()}</div>
+  <div class="opt"><span>Opponents</span>${seg('bots',[[1,'1 bot'],[2,'2 bots'],[3,'3 bots']])}</div>
+  <div class="opt"><span>Holes</span>${seg('holes',[[1,'1'],[3,'3'],[5,'5'],[9,'9']])}</div>
+  <div class="opt"><span>Matches count in</span>${seg('rows',[[false,'Columns'],[true,'Rows & columns']])}</div>
+  <button class="go" id="deal">Deal</button>`;
+}
+function openSetup(){
+  showModal(setupHTML());
+  $('box').querySelectorAll('.seg').forEach(sg=>sg.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;const k=sg.dataset.k;
+    cfg[k]=k==='rows'?b.dataset.v==='true':+b.dataset.v;
+    sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  });
+  $('deal').onclick=()=>{try{localStorage.setItem('golf-cfg',JSON.stringify(cfg))}catch(e){}newGame()};
+}
+
+$('deck').onclick=clickDeck;
+$('disc').onclick=clickDisc;
+$('mgrid').onclick=e=>{const b=e.target.closest('.cell');if(b&&S)clickCell(+b.dataset.i)};
+$('newBtn').onclick=openSetup;
+$('rulesBtn').onclick=()=>{showModal(`<h2>How to play</h2>${rulesHTML()}<button class="go" id="ok">Got it</button>`);$('ok').onclick=hideModal};
+document.querySelector('.tabs').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $('scorePane').hidden=tab!=='score';$('logPane').hidden=tab!=='log';
+};
+// draw a table behind the setup screen
+S={players:[{name:'You',bot:false,holes:[]},...BOTS.slice(0,cfg.bots).map(n=>({name:'Bot '+n,bot:true,holes:[]}))],hole:1,dealer:0,log:[]};
+startHole();
+openSetup();
+}
+</script>
+</body>
+</html>
