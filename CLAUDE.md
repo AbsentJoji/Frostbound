@@ -212,13 +212,15 @@ Texas Hold'em for chips with friends. The server deals, runs the betting and pay
 ### Gun Range (`public/range.html`, code in `public/games/range/`)
 
 Sessions (which gun, typed free) with a target photo per shooter; photos are shrunk in the browser; the shooter
-taps the bullseye, the target edge and each hole, and the browser works out accuracy (100 = bullseye, no paid API). Ranked by accuracy.
+taps the bullseye, the target edge and each hole, and the browser works out the stats (no paid API). Hole positions are saved as `raw` in `club_range_shot`; a session also stores distance and rounds fired. Ranked by average score (100 = bullseye).
 Opens from the hub like a game (`range:1` entry in `GAMES`).
 
 | Part | File |
 |---|---|
 | Page layout | `public/range.html` |
-| Tap-the-holes marker screen (zoom, undo, accuracy maths) | `public/games/range/marker.js` |
+| Scoring maths (per-shot score, ring, clock position, group size, bias, consistency) and hit-map drawing | `public/games/range/stats.js` |
+| Tap-the-holes marker screen (zoom, undo, live stats) | `public/games/range/marker.js` |
+| Detail screen: hit map, target stats, per-shot table | `public/games/range/detail.js` |
 | Page code: form, photo shrink, lists | `public/games/range/range.js` |
 | Styles | `public/games/range/range.css` |
 | Tables, saving, listing | `lib/range.js` |

@@ -18,6 +18,10 @@
       <label class="grow">Which gun?<input id="gun" maxlength="80" placeholder="e.g. Glock 19, 9mm" autocomplete="off"></label>
       <label style="min-width:150px">Date<input id="day" type="date"></label>
     </div>
+    <div class="row" id="sessRow2">
+      <label>Distance down range<input id="dist" maxlength="24" placeholder="e.g. 25 yd"></label>
+      <label>Rounds fired<input id="rounds" type="number" inputmode="numeric" min="1" placeholder="total"></label>
+    </div>
     <div id="slots"></div>
     <div class="row"><button class="btn" type="button" id="moreSlot">+ Another shooter</button></div>
     <div class="err" id="err"></div>
@@ -25,10 +29,13 @@
   </form>
 
   <section class="card"><h2>🏆 Closest to the bullseye</h2><p class="hint">Best target for each shooter. 100 = dead center.</p><ol class="lb" id="best"></ol></section>
+  <section class="card" id="totalsCard" hidden><h2>📊 Shooter totals</h2><p class="hint">Across every session with marked holes. Scroll sideways for more.</p><div class="cmp" id="totals"></div></section>
   <section id="sessions"></section>
 </main>
 <div class="lightbox" id="lb" hidden><img id="lbImg" alt="Target"><p id="lbTxt"></p></div>
+<script src="/games/range/stats.js"></script>
 <script src="/games/range/marker.js"></script>
+<script src="/games/range/detail.js"></script>
 <script src="/games/range/range.js"></script>
 </body>
 </html>
