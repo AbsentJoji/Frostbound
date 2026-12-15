@@ -1,6 +1,16 @@
 [
  {
   "date": "Dec 15, 2026",
+  "title": "Broadside is now Battleships",
+  "tags": [
+   "Battleships"
+  ],
+  "items": [
+   "Broadside has a new name: Battleships. Your scores, badges and challenges carry over"
+  ]
+ },
+ {
+  "date": "Dec 15, 2026",
   "title": "Play Frostbound with friends by username",
   "tags": [
    "Frostbound"
@@ -15,7 +25,7 @@
   "date": "Dec 15, 2026",
   "title": "Live matches with friends",
   "tags": [
-   "Broadside",
+   "Battleships",
    "Golf"
   ],
   "items": [
@@ -31,7 +41,7 @@
   "title": "Friends in every game",
   "tags": [
    "Golf",
-   "Broadside",
+   "Battleships",
    "Frostbound"
   ],
   "items": [
@@ -46,7 +56,7 @@
   "title": "Your trooper joins the table",
   "tags": [
    "Golf",
-   "Broadside"
+   "Battleships"
   ],
   "items": [
    "Your trooper is now your picture in Golf and Broadside",
@@ -111,7 +121,7 @@
   "title": "Clubhouse opens",
   "tags": [
    "Golf",
-   "Broadside"
+   "Battleships"
   ],
   "items": [
    "Golf and Broadside are playable on the web",
