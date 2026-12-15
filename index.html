@@ -1398,7 +1398,7 @@ function charSprite(ch,A,frame,run,air,hurt,cw){const key=[ch.g,ch.s,ch.h,ch.c,c
 const ARMSPR={};
 function armSprite(sleeve,skin,metal,hurt){const key=sleeve+skin+metal+hurt;if(ARMSPR[key])return ARMSPR[key];const c=mk(6,12),g=c.getContext('2d');
  g.fillStyle=sleeve;g.fillRect(2,1,2,7);g.fillStyle=shadeHex(sleeve,.2);g.fillRect(2,1,1,7);if(metal){g.fillStyle=metal;g.fillRect(1,1,4,2)}g.fillStyle=skin;g.fillRect(2,8,2,2);
- const o=mk(6,12),og=o.getContext('2d'),sil=mk(6,12),sg=sil.getContext('2d');sg.drawImage(c,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle='#141826';sg.fillRect(0,0,6,12);
+ const o=mk(6,12),og=o.getContext('2d'),sil=mk(6,12),sg=sil.getContext('2d');sg.drawImage(c,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle=hurt?'#7a1010':shadeHex(sleeve,-.55);sg.fillRect(0,0,6,12);
  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])og.drawImage(sil,dx,dy);og.drawImage(c,0,0);if(hurt){og.globalCompositeOperation='source-atop';og.fillStyle='rgba(255,60,60,.55)';og.fillRect(0,0,6,12)}return ARMSPR[key]=o}
 function drawChar(g,o){const ch=o.char||SET.char||{g:'m',s:1,h:1,c:0},A=o.armor||[],amt=o.amt||0;
  const frame=amt>.15?((Math.floor((o.ph||0)/(Math.PI*2)*8)%8)+8)%8:0,run=amt>1.15,cw=Math.floor((o.t||0)*4);
