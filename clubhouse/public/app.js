@@ -9,8 +9,9 @@ const initial=n=>(String(n||'?').trim().charAt(0)||'?').toUpperCase();
 const plural=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
 const guestHero=()=>{try{return localStorage.getItem('club_hero')||'trooper'}catch(_){return 'trooper'}};
 const heroOf=p=>(p&&p.hero)||(!p||p===ME?guestHero():'trooper');
-const avatar=p=>`<span class="av">${heroSVG(heroOf(p))}</span>`;
-const HERO_NAME=id=>(HEROES.find(h=>h.id===id)||HEROES[0]).name;
+const avatar=p=>{const h=heroOf(p);return `<span class="av" style="${heroBg(h)}">${heroSVG(h)}</span>`};
+const HERO_NAME=h=>heroClass(h).name;
+const tileHTML=(h,extra='')=>`<div class="tile" style="${heroBg(h)}">${heroSVG(h,true)}${extra}</div>`;
 async function j(url,opt={}){const r=await fetch(url,{credentials:'same-origin',...opt,headers:{'Content-Type':'application/json'},body:opt.body?JSON.stringify(opt.body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Request failed'),{status:r.status});return d}
 const G_LOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 
@@ -38,7 +39,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-g]')
 async function onToken(r){
   if(!r||!r.access_token){busy(false);return}
   try{await j('/api/auth/google',{method:'POST',body:{access_token:r.access_token}});await loadMe();toast(`Welcome, <b>${esc(ME.name)}</b>!`);loadBoard();
-    if(ME&&!ME.xp&&!Object.keys(ME.games).length&&$('dlg')){$('nameIn').value=ME.name;$('dlg').showModal()}}
+    if(ME&&!ME.xp&&!Object.keys(ME.games).length){location.hash='hero';toast('Pick your username and trooper')}}
   catch(e){toast(esc(e.message))}finally{busy(false)}
 }
 
@@ -47,15 +48,15 @@ function renderAcct(){const a=$('acct');if(!a)return;
   a.innerHTML=ME?`<a class="chip" href="#player-${ME.id}">${avatar(ME)}<span>${esc(ME.name)}</span><span class="lv">${lvl(ME.xp).l}</span></a>`:gbtn('Sign in')}
 function renderCard(){const box=$('myCard');if(!box)return;
   const hero=heroOf(ME);
-  const tile=`<div class="tile">${heroSVG(hero,true)}<button data-hero type="button">Change</button></div>`;
+  const tile=tileHTML(hero,'<button data-hero type="button">Edit</button>');
   if(!ME){box.innerHTML=`${tile}<div class="who"><span>Guest</span><span class="mono">${esc(HERO_NAME(hero))}</span></div><div class="mono">Guests play everything. Sign in to rank up.</div>${gbtn('Continue with Google')}`;return}
   const L=lvl(ME.xp);
   box.innerHTML=`${tile}<div class="who"><span>${esc(ME.name)}</span><span class="lv">${L.l}</span></div><div class="mono">${L.rank} · ${L.pct} / 100 XP</div><div class="xp"><i style="width:${L.pct}%"></i></div>
-   <div class="mono" style="display:flex;gap:12px;flex-wrap:wrap"><a href="#player-${ME.id}">Stats</a><a href="#" data-rename>Rename</a><a href="#" data-logout>Sign out</a></div>`}
+   <div class="mono" style="display:flex;gap:12px;flex-wrap:wrap"><a href="#player-${ME.id}">Stats</a><a href="#hero">Edit trooper</a><a href="#friends">Friends</a><a href="#" data-logout>Sign out</a></div>`}
 document.addEventListener('click',async e=>{
-  if(e.target.closest('[data-logout]')){e.preventDefault();await j('/api/logout',{method:'POST'}).catch(()=>{});ME=null;myAch=[];renderAll()}
+  if(e.target.closest('[data-logout]')){e.preventDefault();await j('/api/logout',{method:'POST'}).catch(()=>{});ME=null;myAch=[];renderAll();loadNotes();setFriendBadge(0);if($('fBody'))$('fBody').dataset.ready='';route()}
   if(e.target.closest('[data-rename]')){e.preventDefault();$('nameIn').value=ME.name;$('dlg').showModal()}
-  if(e.target.closest('[data-hero]')){e.preventDefault();openHeroes()}
+  if(e.target.closest('[data-hero]')){e.preventDefault();location.hash='hero'}
 });
 if($('dlg'))$('dlg').addEventListener('close',async()=>{if($('dlg').returnValue!=='ok')return;const n=$('nameIn').value.trim();if(!n)return;try{await j('/api/me',{method:'POST',body:{name:n}});await loadMe();loadBoard();toast('Name saved')}catch(e){toast(esc(e.message))}});
 
@@ -113,8 +114,8 @@ async function showPlayer(id){const P=$('pBody');
   const N=Object.fromEntries(GAMES.map(g=>[g.id,g.name]));
   const pg=(name,color,right,body)=>`<div class="box"><div style="height:3px;background:${color};border-radius:18px 18px 0 0"></div><div class="hd"><h3>${name}</h3><span class="mono">${right}</span></div><div class="bd">${body}</div></div>`;
   P.innerHTML=`<a class="back" href="#">← BACK TO THE CLUBHOUSE</a>
-   <div class="box phead"><div class="tile">${heroSVG(d.player.hero||'trooper',true)}</div><div><div class="mono">${esc(HERO_NAME(d.player.hero||'trooper')).toUpperCase()} · MEMBER SINCE ${day(d.player.created).toUpperCase()}</div><h2>${esc(d.player.name)}</h2><div class="mono" style="margin:6px 0">LVL ${L.l} ${L.rank.toUpperCase()} · ${L.pct} / 100 XP</div><div class="xp" style="max-width:320px"><i style="width:${L.pct}%"></i></div></div>
-   <div class="stats4"><div><b>${d.xp}</b><span>XP</span></div><div><b>${p}</b><span>games</span></div><div><b>${w}</b><span>wins</span></div><div><b>${d.ach.length}</b><span>badges</span></div></div></div>
+   <div class="box phead">${tileHTML(d.player.hero||'trooper')}<div><div class="mono">${esc(HERO_NAME(d.player.hero||'trooper')).toUpperCase()} · MEMBER SINCE ${day(d.player.created).toUpperCase()}</div><h2 style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${esc(d.player.name)}${friendBtn(d)}</h2><div class="mono" style="margin:6px 0">LVL ${L.l} ${L.rank.toUpperCase()} · ${L.pct} / 100 XP</div><div class="xp" style="max-width:320px"><i style="width:${L.pct}%"></i></div></div>
+   <div class="stats4"><div><b>${d.xp}</b><span>XP</span></div><div><b>${p}</b><span>games</span></div><div><b>${p?Math.round(100*w/p):0}%</b><span>win rate</span></div><div><b>${d.friends}</b><span>friends</span></div></div></div>
    <div class="pgames">
     ${pg('Golf','var(--golf)',rate(gl)+'% wins',kv([['Played',gl.played||0],['Wins',gl.wins||0],['Best total',gl.best??'–'],['Avg total',gl.avg??'–']])+`<div class="bar"><i style="width:${rate(gl)}%"></i></div>`)}
     ${pg('Broadside','var(--bs)',rate(bs)+'% wins',kv([['Played',bs.played||0],['Wins',bs.wins||0],['Best accuracy',bs.best_acc!=null?bs.best_acc+'%':'–'],['Hard wins',bs.hard_wins||0]])+`<div class="bar"><i style="width:${rate(bs)}%"></i></div>`)}
@@ -132,8 +133,12 @@ function route(){
     $('play').classList.add('on');document.body.style.overflow='hidden';return}
   $('play').classList.remove('on');document.body.style.overflow='';
   if(cur){cur=null;$('frame').src='about:blank';loadMe();loadBoard()}
-  $('home').classList.toggle('hide',!!pm);$('player').classList.toggle('hide',!pm);
-  if(pm){scrollTo(0,0);showPlayer(+pm[1])}
+  const view=pm?'player':h==='hero'?'heroPage':/^friends/.test(h)?'friendsPage':'home';
+  for(const v of ['home','player','heroPage','friendsPage'])$(v).classList.toggle('hide',v!==view);
+  if(view!=='home')scrollTo(0,0);
+  if(pm)showPlayer(+pm[1]);
+  if(view==='heroPage')showCreator();
+  if(view==='friendsPage')showFriends(h==='friends-requests'?'incoming':h==='friends-sent'?'outgoing':'friends');
 }
 $('back').onclick=()=>{location.hash='games'};
 addEventListener('hashchange',route);
@@ -160,7 +165,7 @@ function after(r,gain){const before=ME?lvl(ME.xp).l:1;
   if(r.fresh&&r.fresh.length)loadAch();renderCard();renderGames()}
 
 /* ---------- data ---------- */
-async function loadMe(){try{ME=(await j('/api/me')).me}catch(_){ME=null}await loadAch();renderAll()}
+async function loadMe(){try{ME=(await j('/api/me')).me}catch(_){ME=null}await loadAch();renderAll();loadNotes();loadFriendCounts()}
 async function loadAch(){if(!ME){myAch=[];return}try{myAch=(await j('/api/player/'+ME.id)).ach}catch(_){myAch=[]}renderAch()}
 async function loadBoard(){try{BOARD=await j('/api/board')}catch(_){BOARD={top:[],feed:[],games:0,players:0}}renderBoard()}
 async function boot(){renderAll();route();
@@ -169,5 +174,139 @@ async function boot(){renderAll();route();
   await Promise.all([loadMe(),loadBoard()]);route();
   if(CFG.clientId)loadGoogle();
 }
+/* ---------- friend button on profiles ---------- */
+function friendBtn(d){
+  if(d.me)return `<a class="btn sm" href="#hero">Edit trooper</a>`;
+  if(!ME)return '';
+  const st=d.friend,id=d.player.id;
+  if(st==='friends')return `<span class="pillf on">✓ Friends</span>`;
+  if(st==='sent')return `<span class="pillf">Request sent</span>`;
+  if(st==='incoming')return `<button class="btn sm pri" data-accept="${id}" type="button">Accept friend request</button>`;
+  return `<button class="btn sm pri" data-addid="${id}" type="button">＋ Add friend</button>`;
+}
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-addid]'),ac=e.target.closest('[data-accept]'),rm=e.target.closest('[data-remove]');
+  try{
+    if(a){a.disabled=true;const r=await j('/api/friends',{method:'POST',body:{id:+a.dataset.addid}});toast(r.status==='friends'?`You and <b>${esc(r.name)}</b> are now friends`:`Request sent to <b>${esc(r.name)}</b>`)}
+    else if(ac){ac.disabled=true;await j(`/api/friends/${ac.dataset.accept}/accept`,{method:'POST'});toast('Friend added')}
+    else if(rm){rm.disabled=true;await j(`/api/friends/${rm.dataset.remove}`,{method:'DELETE'});toast(rm.dataset.msg||'Removed')}
+    else return;
+  }catch(err){toast(esc(err.message))}
+  loadNotes();loadFriendCounts();
+  const h=location.hash.slice(1),pm=/^player-(\d+)$/.exec(h);
+  if(pm)showPlayer(+pm[1]);else if(/^friends/.test(h))showFriends(FTAB);
+});
+
+/* ---------- friends page ---------- */
+let FTAB='friends',FDATA=null;
+async function loadFriendCounts(){
+  if(!ME){setFriendBadge(0);return}
+  try{FDATA=await j('/api/friends');setFriendBadge(FDATA.incoming.length)}catch(_){}
+}
+function setFriendBadge(n){const b=$('frBadge');if(b){b.textContent=n;b.classList.toggle('hide',!n)}}
+async function showFriends(tab){
+  FTAB=tab;const P=$('fBody');
+  if(!ME){P.innerHTML=`<div class="box bd" style="text-align:center;padding:40px 20px"><h3 style="font-size:24px;margin-bottom:8px">Sign in to add friends</h3><p class="mono" style="margin:0 0 16px">Friends see each other's troopers, levels and records.</p>${gbtn('Continue with Google')}</div>`;return}
+  if(!P.dataset.ready){P.dataset.ready=1;P.innerHTML=`
+   <div class="sechd" style="margin-top:20px"><h2>Friends</h2><span class="mono">Your username: <b style="color:var(--ink)" id="myUser"></b></span></div>
+   <div class="box"><div class="hd"><h3>Add a friend</h3><span class="mono">by username</span></div>
+    <form class="bd addf" id="addForm" autocomplete="off"><div class="addrow"><input id="addIn" placeholder="Their username" maxlength="24" aria-label="Friend's username"><button class="btn pri" type="submit">Send request</button></div><div id="sugg" class="sugg"></div><p class="mono" id="addMsg" style="margin:8px 0 0"></p></form></div>
+   <div class="tabs2" role="tablist" id="ftabs"></div>
+   <div class="box" id="flist"></div>`;
+   $('addForm').onsubmit=async e=>{e.preventDefault();const n=$('addIn').value.trim();if(!n)return;
+     try{const r=await j('/api/friends',{method:'POST',body:{name:n}});$('addMsg').textContent=r.status==='friends'?`You and ${r.name} are now friends.`:`Request sent to ${r.name}.`;$('addIn').value='';$('sugg').innerHTML='';showFriends(r.status==='friends'?'friends':'outgoing')}
+     catch(err){$('addMsg').textContent=err.message}};
+   let tmr;$('addIn').oninput=()=>{clearTimeout(tmr);const q=$('addIn').value.trim();if(q.length<2){$('sugg').innerHTML='';return}
+     tmr=setTimeout(async()=>{try{const r=await j('/api/users?q='+encodeURIComponent(q));$('sugg').innerHTML=r.users.map(u=>`<button type="button" data-fill="${esc(u.name)}">${avatar(u)}<span>${esc(u.name)}</span></button>`).join('')}catch(_){}},200)};
+   $('sugg').onclick=e=>{const b=e.target.closest('[data-fill]');if(b){$('addIn').value=b.dataset.fill;$('sugg').innerHTML='';$('addIn').focus()}};
+  }
+  $('myUser').textContent=ME.name;
+  try{FDATA=await j('/api/friends')}catch(err){$('flist').innerHTML=`<div class="empty">${esc(err.message)}</div>`;return}
+  setFriendBadge(FDATA.incoming.length);
+  const tabs=[['friends','Friends',FDATA.friends.length],['incoming','Requests',FDATA.incoming.length],['outgoing','Sent',FDATA.outgoing.length]];
+  $('ftabs').innerHTML=tabs.map(([k,l,n])=>`<a role="tab" href="#${k==='friends'?'friends':k==='incoming'?'friends-requests':'friends-sent'}" aria-selected="${k===tab}">${l} (${n})</a>`).join('');
+  const list=FDATA[tab];
+  const empty={friends:'No friends yet. Add someone by their username above.',incoming:'No requests right now.',outgoing:'No pending requests sent.'}[tab];
+  $('flist').innerHTML=list.length?list.map(f=>{const L=lvl(f.xp),rate=f.played?Math.round(100*f.wins/f.played):0;
+    const act=tab==='friends'?`<a class="btn sm" href="#player-${f.id}">Profile</a><button class="btn sm" type="button" data-remove="${f.id}" data-msg="Friend removed">Remove</button>`
+      :tab==='incoming'?`<button class="btn sm pri" type="button" data-accept="${f.id}">Accept</button><button class="btn sm" type="button" data-remove="${f.id}" data-msg="Request declined">Decline</button>`
+      :`<button class="btn sm" type="button" data-remove="${f.id}" data-msg="Request cancelled">Cancel</button>`;
+    return `<div class="frow"><a href="#player-${f.id}">${avatar(f)}</a><div class="fmain"><a href="#player-${f.id}"><b>${esc(f.name)}</b></a><span class="mono">LVL ${L.l} ${L.rank.toUpperCase()} · ${plural(f.played,'game')} · ${rate}% wins · seen ${ago(f.seen)}</span></div><div class="fact">${act}</div></div>`}).join(''):`<div class="empty" style="padding:20px">${empty}</div>`;
+}
+
+/* ---------- notifications bell ---------- */
+let NOTE_DATA={notes:[],unread:0};
+const NICON={request:'＋',friend:'✓',badge:'★',level:'▲'};
+async function loadNotes(){if(!ME){NOTE_DATA={notes:[],unread:0};renderBell();return}try{NOTE_DATA=await j('/api/notifications')}catch(_){}renderBell()}
+function renderBell(){const b=$('bell');if(!b)return;b.classList.toggle('hide',!ME);
+  const d=$('bellDot');d.textContent=NOTE_DATA.unread>9?'9+':NOTE_DATA.unread;d.classList.toggle('hide',!NOTE_DATA.unread);
+  $('bellList').innerHTML=NOTE_DATA.notes.length?NOTE_DATA.notes.map(n=>`<a class="nitem${n.read?'':' unread'}" href="${/^#[a-z0-9-]+$/.test(n.link||'')?n.link:'#'}"><span class="nic">${NICON[n.kind]||'•'}</span><span>${esc(n.text)}<time>${ago(n.at)}</time></span></a>`).join(''):'<div class="empty">Nothing yet. Friend requests, badges and level-ups show up here.</div>'}
+document.addEventListener('click',async e=>{
+  const bell=e.target.closest('#bellBtn'),panel=$('bellPanel');if(!panel)return;
+  if(bell){const open=panel.classList.toggle('hide')===false;bell.setAttribute('aria-expanded',open);
+    if(open&&NOTE_DATA.unread){try{await j('/api/notifications/read',{method:'POST'})}catch(_){}setTimeout(()=>{NOTE_DATA.notes.forEach(n=>n.read=true);NOTE_DATA.unread=0;renderBell()},1500);$('bellDot').classList.add('hide')}
+    return}
+  if(!e.target.closest('#bellPanel')||e.target.closest('.nitem'))panel.classList.add('hide');
+});
+setInterval(()=>{if(ME&&!document.hidden){loadNotes();loadFriendCounts()}},30000);
+
+/* ---------- trooper creator ---------- */
+let DRAFT=null;
+function showCreator(){
+  const P=$('hBody');const base=parseHero(heroOf(ME));
+  DRAFT={c:base.c,a:base.a??null,v:base.v??null,g:base.g??null,b:base.b??0,name:ME?ME.name:''};
+  const sw=(key,list,field)=>`<div class="swatches" data-key="${key}">${list.map((x,i)=>`<button type="button" data-sw="${key}" data-i="${i}" title="${x.n}" aria-label="${x.n}" style="background:${field(x)}"></button>`).join('')}</div>`;
+  P.innerHTML=`<a class="back" href="#">← BACK TO THE CLUBHOUSE</a>
+  <div class="creator">
+   <aside class="box preview"><div class="hd"><h3>Your trooper</h3><span class="mono" id="cLv"></span></div><div class="bd">
+     <div id="cTile"></div><h2 id="cName" style="text-align:center;margin-top:14px;font-size:30px"></h2><div class="mono" id="cRank" style="text-align:center"></div>
+     <div class="xp" style="margin:12px 0 4px"><i id="cXp"></i></div><div class="mono" id="cXpTxt" style="text-align:center"></div>
+     <div class="stats4" id="cStats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px"></div>
+     ${ME?`<a class="btn" style="width:100%;margin-top:14px" href="#player-${ME.id}">See my full stats →</a>`:''}
+   </div></aside>
+   <section class="box"><div class="hd"><h3>Trooper creator</h3><span class="mono">pixels only</span></div><div class="bd cform">
+     <label class="mono" for="cNameIn">USERNAME</label>
+     ${ME?`<input id="cNameIn" maxlength="24" value="${esc(ME.name)}" autocomplete="nickname"><p class="mono hint">Usernames are one per player. Friends add you by this name.</p>`:`<p class="mono hint" style="margin-top:6px">Sign in to claim a username and save your trooper to your account. Guests can still design one on this device.</p>${gbtn('Continue with Google')}`}
+     <div><button class="btn" type="button" id="roll">🎲 Roll a random trooper</button></div>
+     <div class="mono">CLASS</div>
+     <div class="classes">${HEROES.map(h=>`<button type="button" data-cls="${h.id}"><span class="tile" style="${heroBg({c:h.id,b:DRAFT.b})}">${heroSVG(h.id)}</span><b>${h.name}</b></button>`).join('')}</div>
+     <div class="mono">ARMOR</div>${sw('a',ARMOR,x=>x.H)}
+     <div class="mono">VISOR</div>${sw('v',VISOR,x=>x.v)}
+     <div class="mono">ACCENT</div>${sw('g',ACCENT,x=>x.g)}
+     <div class="mono">BACKGROUND</div>${sw('b',BG,x=>x.bg)}
+     <div class="savebar"><button class="btn pri" type="button" id="cSave">Save trooper</button><span class="mono" id="cMsg"></span></div>
+   </div></section>
+  </div>`;
+  paintCreator();
+}
+function draftHero(){const o={c:DRAFT.c};for(const k of ['a','v','g','b'])if(DRAFT[k]!=null)o[k]=DRAFT[k];return o}
+function paintCreator(){
+  const h=draftHero(),xp=ME?ME.xp:0,L=lvl(xp);
+  $('cTile').innerHTML=tileHTML(h);
+  $('cName').textContent=ME?($('cNameIn')?.value||ME.name):'Guest';
+  $('cRank').textContent=`LEVEL ${L.l} ${L.rank.toUpperCase()} · ${heroClass(h).name.toUpperCase()}`;
+  $('cLv').textContent='LV '+L.l;$('cXp').style.width=L.pct+'%';$('cXpTxt').textContent=`${L.pct} / 100 XP to level ${L.l+1}`;
+  let p=0,w=0;if(ME)for(const k in ME.games){p+=ME.games[k].played;w+=ME.games[k].wins}
+  $('cStats').innerHTML=`<div><b>${w}</b><span>wins</span></div><div><b>${p}</b><span>played</span></div><div><b>${p?Math.round(100*w/p):0}%</b><span>win rate</span></div>`;
+  document.querySelectorAll('[data-cls]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cls===DRAFT.c));
+  document.querySelectorAll('[data-sw]').forEach(b=>{const k=b.dataset.sw;b.setAttribute('aria-pressed',DRAFT[k]===+b.dataset.i)});
+  document.querySelectorAll('.classes .tile').forEach(t=>t.setAttribute('style',heroBg({b:DRAFT.b})));
+}
+document.addEventListener('click',async e=>{
+  if(!$('hBody')||$('heroPage').classList.contains('hide'))return;
+  const c=e.target.closest('[data-cls]'),s=e.target.closest('[data-sw]');
+  if(c){DRAFT.c=c.dataset.cls;DRAFT.a=DRAFT.v=DRAFT.g=null;paintCreator();return}
+  if(s){DRAFT[s.dataset.sw]=+s.dataset.i;paintCreator();return}
+  if(e.target.closest('#roll')){const r=n=>Math.floor(Math.random()*n);DRAFT.c=HEROES[r(HEROES.length)].id;DRAFT.a=r(ARMOR.length);DRAFT.v=r(VISOR.length);DRAFT.g=r(ACCENT.length);DRAFT.b=r(BG.length);paintCreator();return}
+  if(e.target.closest('#cSave')){
+    const msg=$('cMsg'),h=draftHero();
+    if(!ME){try{localStorage.setItem('club_hero',JSON.stringify(h))}catch(_){}msg.textContent='Saved on this device. Sign in to keep it.';renderAll();return}
+    try{const body={hero:h};const n=$('cNameIn').value.trim();if(n&&n!==ME.name)body.name=n;
+      await j('/api/me',{method:'POST',body});await loadMe();loadBoard();msg.textContent='Saved.';toast('Trooper saved');paintCreator()}
+    catch(err){msg.textContent=err.message}
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='cNameIn')$('cName').textContent=e.target.value||ME.name});
+
 boot();
 }

@@ -1,5 +1,19 @@
 [
  {
+  "date": "Dec 15, 2026",
+  "title": "Friends, notifications and the trooper creator",
+  "tags": [
+   "Site"
+  ],
+  "items": [
+   "Add friends by username, accept or decline requests, see sent requests",
+   "Notification bell for friend requests, badges and level-ups",
+   "Trooper creator: pick a class, armor, visor, accent and background, or roll a random one",
+   "Usernames are now unique",
+   "Profiles show win rate, games per game and an Add friend button"
+  ]
+ },
+ {
   "date": "Dec 14, 2026",
   "title": "New look: dark, clean, sci-fi",
   "tags": [

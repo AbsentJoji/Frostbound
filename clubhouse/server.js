@@ -35,6 +35,23 @@ async function init() {
     diff TEXT,
     at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await pool.query(`ALTER TABLE club_players ADD COLUMN IF NOT EXISTS hero TEXT`);
+  // usernames are unique (case-insensitive): rename any older duplicates first
+  await pool.query(`UPDATE club_players p SET name = left(p.name, 18) || '-' || p.id
+    WHERE EXISTS (SELECT 1 FROM club_players q WHERE lower(q.name)=lower(p.name) AND q.id < p.id)`);
+  await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS club_players_name ON club_players (lower(name))`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS club_friends (
+    a INT NOT NULL REFERENCES club_players(id) ON DELETE CASCADE,
+    b INT NOT NULL REFERENCES club_players(id) ON DELETE CASCADE,
+    status TEXT NOT NULL DEFAULT 'pending',
+    at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (a, b))`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS club_notes (
+    id SERIAL PRIMARY KEY,
+    player INT NOT NULL REFERENCES club_players(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL, text TEXT NOT NULL, link TEXT,
+    read BOOLEAN NOT NULL DEFAULT false,
+    at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS club_notes_player ON club_notes(player, at DESC)`);
   await pool.query(`CREATE INDEX IF NOT EXISTS club_results_player ON club_results(player, at DESC)`);
   await pool.query(`CREATE TABLE IF NOT EXISTS club_frost (
     player INT PRIMARY KEY REFERENCES club_players(id) ON DELETE CASCADE,
@@ -88,7 +105,11 @@ async function statsFor(id) {
   return s;
 }
 
-async function checkAch(id) {
+async function notify(player, kind, text, link) {
+  await pool.query('INSERT INTO club_notes(player, kind, text, link) VALUES($1,$2,$3,$4)', [player, kind, text.slice(0, 200), link || null]);
+}
+
+async function checkAch(id, xpBefore) {
   const s = await statsFor(id);
   const got = new Set((await pool.query('SELECT ach FROM club_ach WHERE player=$1', [id])).rows.map(r => r.ach));
   const recent = (await pool.query('SELECT win FROM club_results WHERE player=$1 ORDER BY at DESC LIMIT 3', [id])).rows;
@@ -114,7 +135,11 @@ async function checkAch(id) {
     fr_deep: !!(fr && fr.deepest >= 100),
   };
   const fresh = ACH.filter(a => ok[a[0]] && !got.has(a[0]));
-  for (const a of fresh) await pool.query('INSERT INTO club_ach(player, ach) VALUES($1,$2) ON CONFLICT DO NOTHING', [id, a[0]]);
+  for (const a of fresh) {
+    const r = await pool.query('INSERT INTO club_ach(player, ach) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING 1', [id, a[0]]);
+    if (r.rows.length) await notify(id, 'badge', `Badge unlocked: ${a[1]}`, '#achievements');
+  }
+  if (xpBefore != null && level(s.xp) > level(xpBefore)) await notify(id, 'level', `You reached level ${level(s.xp)}`, '#player-' + id);
   return { stats: s, fresh: fresh.map(a => ({ id: a[0], name: a[1] })) };
 }
 
@@ -180,6 +205,26 @@ function readBody(req) {
   });
 }
 const HEROES = ['trooper', 'pilot', 'medic', 'engineer', 'scout', 'android', 'commander', 'phantom'];
+// a hero is either a class id, or a JSON look: {c: class, a/v/g/b: palette indexes}
+function cleanHero(h) {
+  if (typeof h === 'string' && HEROES.includes(h)) return h;
+  let o = h;
+  if (typeof h === 'string') { try { o = JSON.parse(h); } catch { return null; } }
+  if (!o || typeof o !== 'object' || !HEROES.includes(o.c)) return null;
+  const out = { c: o.c };
+  for (const k of ['a', 'v', 'g', 'b']) { const n = o[k]; if (Number.isInteger(n) && n >= 0 && n < 12) out[k] = n; }
+  return JSON.stringify(out);
+}
+async function uniqueName(base, except) {
+  base = cleanName(base);
+  for (let i = 0; i < 50; i++) {
+    const n = i ? `${base.slice(0, 20)}${i + 1}` : base;
+    const r = await pool.query('SELECT id FROM club_players WHERE lower(name)=lower($1) AND id<>$2', [n, except || 0]);
+    if (!r.rows.length) return n;
+  }
+  return base.slice(0, 16) + '-' + crypto.randomBytes(3).toString('hex');
+}
+const pairKey = (x, y) => (x < y ? [x, y] : [y, x]);
 const cleanName = n => String(n || '').replace(/[^\p{L}\p{N} _.\-']/gu, '').trim().slice(0, 24) || 'Player';
 const int = (v, lo, hi) => (typeof v === 'number' && isFinite(v)) ? Math.max(lo, Math.min(hi, Math.round(v))) : null;
 
@@ -210,10 +255,12 @@ async function api(req, res, url) {
     let t;
     try { t = b.access_token ? await verifyGoogleAccess(String(b.access_token)) : await verifyGoogle(String(b.credential || '')); }
     catch { return send(res, 401, { error: 'Sign-in failed. Try again.' }); }
-    const name = cleanName(t.given_name || t.name);
     const pic = /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//.test(t.picture || '') ? t.picture : null;
-    const r = await pool.query(`INSERT INTO club_players(google_sub, name, picture) VALUES($1,$2,$3)
-      ON CONFLICT (google_sub) DO UPDATE SET picture=EXCLUDED.picture, seen=now() RETURNING id`, [t.sub, name, pic]);
+    let r = await pool.query('UPDATE club_players SET picture=$2, seen=now() WHERE google_sub=$1 RETURNING id', [t.sub, pic]);
+    if (!r.rows.length) {
+      const name = await uniqueName(t.given_name || t.name);
+      r = await pool.query('INSERT INTO club_players(google_sub, name, picture) VALUES($1,$2,$3) RETURNING id', [t.sub, name, pic]);
+    }
     return send(res, 200, { ok: true }, { 'Set-Cookie': makeCookie(r.rows[0].id) });
   }
   if (p === '/api/logout' && m === 'POST') return send(res, 200, { ok: true }, { 'Set-Cookie': 'club=; Path=/; Max-Age=0' });
@@ -229,8 +276,13 @@ async function api(req, res, url) {
   if (p === '/api/me' && m === 'POST') {
     if (!me) return send(res, 401, { error: 'Sign in first' });
     const b = await readBody(req);
-    if (b.name !== undefined) await pool.query('UPDATE club_players SET name=$2 WHERE id=$1', [me, cleanName(b.name)]);
-    if (b.hero !== undefined && HEROES.includes(b.hero)) await pool.query('UPDATE club_players SET hero=$2 WHERE id=$1', [me, b.hero]);
+    if (b.name !== undefined) {
+      const n = cleanName(b.name);
+      const t = await pool.query('SELECT 1 FROM club_players WHERE lower(name)=lower($1) AND id<>$2', [n, me]);
+      if (t.rows.length) return send(res, 409, { error: 'That name is taken. Try another.' });
+      await pool.query('UPDATE club_players SET name=$2 WHERE id=$1', [me, n]);
+    }
+    if (b.hero !== undefined) { const h = cleanHero(b.hero); if (h) await pool.query('UPDATE club_players SET hero=$2 WHERE id=$1', [me, h]); }
     return send(res, 200, { ok: true });
   }
 
@@ -241,19 +293,93 @@ async function api(req, res, url) {
     const last = await pool.query(`SELECT 1 FROM club_results WHERE player=$1 AND at > now() - interval '20 seconds'`, [me]);
     if (last.rows.length) return send(res, 429, { error: 'Slow down' });
     const diff = ['Easy', 'Normal', 'Hard'].includes(b.diff) ? b.diff : null;
+    const xpBefore = (await statsFor(me)).xp;
     await pool.query('INSERT INTO club_results(player, game, win, score, acc, diff) VALUES($1,$2,$3,$4,$5,$6)',
       [me, b.game, !!b.win, int(b.score, -200, 999), int(b.acc, 0, 100), diff]);
-    return send(res, 200, await checkAch(me));
+    return send(res, 200, await checkAch(me, xpBefore));
   }
 
   if (p === '/api/frost' && m === 'POST') {
     if (!me) return send(res, 401, { error: 'Sign in first' });
     const b = await readBody(req), s = b.progress || {};
+    const xpBefore = (await statsFor(me)).xp;
     const v = [int(s.days, 0, 100000) || 0, int(s.deepest, 0, 100000) || 0, int(s.kills, 0, 1e7) || 0, int(s.achievements, 0, 500) || 0, int(s.playMin, 0, 1e7) || 0];
     await pool.query(`INSERT INTO club_frost(player, days, deepest, kills, achievements, play_min) VALUES($1,$2,$3,$4,$5,$6)
       ON CONFLICT (player) DO UPDATE SET days=GREATEST(club_frost.days,$2), deepest=GREATEST(club_frost.deepest,$3),
       kills=GREATEST(club_frost.kills,$4), achievements=GREATEST(club_frost.achievements,$5), play_min=GREATEST(club_frost.play_min,$6), updated=now()`, [me, ...v]);
-    return send(res, 200, await checkAch(me));
+    return send(res, 200, await checkAch(me, xpBefore));
+  }
+
+  /* ----- friends ----- */
+  if (p === '/api/friends' && m === 'GET') {
+    if (!me) return send(res, 401, { error: 'Sign in first' });
+    const r = await pool.query(`SELECT f.a, f.b, f.status, f.at, p.id, p.name, p.hero, p.seen FROM club_friends f
+      JOIN club_players p ON p.id = CASE WHEN f.a=$1 THEN f.b ELSE f.a END WHERE f.a=$1 OR f.b=$1 ORDER BY p.seen DESC`, [me]);
+    const out = { friends: [], incoming: [], outgoing: [] };
+    for (const x of r.rows) {
+      const s = await statsFor(x.id);
+      const o = { id: x.id, name: x.name, hero: x.hero, seen: x.seen, since: x.at, xp: s.xp, level: s.level,
+        played: Object.values(s.games).reduce((t, v) => t + v.played, 0), wins: Object.values(s.games).reduce((t, v) => t + v.wins, 0) };
+      if (x.status === 'accepted') out.friends.push(o);
+      else (x.a === me ? out.outgoing : out.incoming).push(o);
+    }
+    return send(res, 200, out);
+  }
+  if (p === '/api/friends' && m === 'POST') {
+    if (!me) return send(res, 401, { error: 'Sign in first' });
+    const b = await readBody(req);
+    const t = b.id ? await pool.query('SELECT id, name FROM club_players WHERE id=$1', [+b.id])
+      : await pool.query('SELECT id, name FROM club_players WHERE lower(name)=lower($1)', [cleanName(b.name)]);
+    const them = t.rows[0];
+    if (!them) return send(res, 404, { error: 'No player with that username.' });
+    if (them.id === me) return send(res, 400, { error: "That's you!" });
+    const myName = (await pool.query('SELECT name FROM club_players WHERE id=$1', [me])).rows[0].name;
+    const ex = (await pool.query('SELECT a, b, status FROM club_friends WHERE (a=$1 AND b=$2) OR (a=$2 AND b=$1)', [me, them.id])).rows[0];
+    if (ex && ex.status === 'accepted') return send(res, 200, { ok: true, status: 'friends', name: them.name });
+    if (ex && ex.a === me) return send(res, 200, { ok: true, status: 'sent', name: them.name });
+    if (ex) { // they already asked me: accept
+      await pool.query(`UPDATE club_friends SET status='accepted', at=now() WHERE a=$1 AND b=$2`, [them.id, me]);
+      await notify(them.id, 'friend', `${myName} accepted your friend request`, '#player-' + me);
+      return send(res, 200, { ok: true, status: 'friends', name: them.name });
+    }
+    const pending = (await pool.query(`SELECT count(*)::int n FROM club_friends WHERE a=$1 AND status='pending'`, [me])).rows[0].n;
+    if (pending >= 50) return send(res, 429, { error: 'Too many pending requests.' });
+    await pool.query('INSERT INTO club_friends(a, b) VALUES($1,$2)', [me, them.id]);
+    await notify(them.id, 'request', `${myName} sent you a friend request`, '#friends-requests');
+    return send(res, 200, { ok: true, status: 'sent', name: them.name });
+  }
+  const fa = /^\/api\/friends\/(\d+)\/accept$/.exec(p);
+  if (fa && m === 'POST') {
+    if (!me) return send(res, 401, { error: 'Sign in first' });
+    const r = await pool.query(`UPDATE club_friends SET status='accepted', at=now() WHERE a=$1 AND b=$2 AND status='pending' RETURNING 1`, [+fa[1], me]);
+    if (!r.rows.length) return send(res, 404, { error: 'No such request.' });
+    const myName = (await pool.query('SELECT name FROM club_players WHERE id=$1', [me])).rows[0].name;
+    await notify(+fa[1], 'friend', `${myName} accepted your friend request`, '#player-' + me);
+    return send(res, 200, { ok: true });
+  }
+  const fd = /^\/api\/friends\/(\d+)$/.exec(p);
+  if (fd && m === 'DELETE') {
+    if (!me) return send(res, 401, { error: 'Sign in first' });
+    await pool.query('DELETE FROM club_friends WHERE (a=$1 AND b=$2) OR (a=$2 AND b=$1)', [me, +fd[1]]);
+    return send(res, 200, { ok: true });
+  }
+  if (p === '/api/users' && m === 'GET') { // username search for the add box
+    const q = cleanName(url.searchParams.get('q') || '');
+    if (q.length < 2) return send(res, 200, { users: [] });
+    const r = await pool.query(`SELECT id, name, hero FROM club_players WHERE lower(name) LIKE lower($1) || '%' ORDER BY length(name) LIMIT 6`, [q.replace(/[%_]/g, '')]);
+    return send(res, 200, { users: r.rows.filter(x => x.id !== me) });
+  }
+
+  /* ----- notifications ----- */
+  if (p === '/api/notifications' && m === 'GET') {
+    if (!me) return send(res, 200, { notes: [], unread: 0 });
+    const r = await pool.query('SELECT id, kind, text, link, read, at FROM club_notes WHERE player=$1 ORDER BY at DESC LIMIT 30', [me]);
+    return send(res, 200, { notes: r.rows, unread: r.rows.filter(x => !x.read).length });
+  }
+  if (p === '/api/notifications/read' && m === 'POST') {
+    if (!me) return send(res, 401, { error: 'Sign in first' });
+    await pool.query('UPDATE club_notes SET read=true WHERE player=$1 AND NOT read', [me]);
+    return send(res, 200, { ok: true });
   }
 
   if (p === '/api/board' && m === 'GET') {
@@ -283,7 +409,13 @@ async function api(req, res, url) {
     const s = await statsFor(id);
     const ach = (await pool.query('SELECT ach, at FROM club_ach WHERE player=$1', [id])).rows;
     const recent = (await pool.query('SELECT game, win, score, acc, diff, at FROM club_results WHERE player=$1 ORDER BY at DESC LIMIT 12', [id])).rows;
-    return send(res, 200, { player: r.rows[0], ...s, ach, recent });
+    let friend = null;
+    if (me && me !== id) {
+      const f = (await pool.query('SELECT a, status FROM club_friends WHERE (a=$1 AND b=$2) OR (a=$2 AND b=$1)', [me, id])).rows[0];
+      friend = !f ? 'none' : f.status === 'accepted' ? 'friends' : f.a === me ? 'sent' : 'incoming';
+    }
+    const nf = (await pool.query(`SELECT count(*)::int n FROM club_friends WHERE (a=$1 OR b=$1) AND status='accepted'`, [id])).rows[0].n;
+    return send(res, 200, { player: r.rows[0], ...s, ach, recent, friend, friends: nf, me: me === id });
   }
 
   return send(res, 404, { error: 'not found' });

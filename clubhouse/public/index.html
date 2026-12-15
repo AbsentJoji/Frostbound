@@ -18,7 +18,10 @@
   <a class="l" href="#games">Games</a>
   <a class="l" href="#board">Scoreboard</a>
   <a class="l" href="#notes-box">Patch notes</a>
+  <a class="l" href="#friends">Friends <span class="nb hide" id="frBadge">0</span></a>
   <a class="l" href="#achievements">Badges</a>
+  <div class="bellwrap hide" id="bell"><button class="iconbtn" id="bellBtn" type="button" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 15.4A1 1 0 0 0 5.2 17h13.6a1 1 0 0 0 .9-1.6L18 12.6V9a6 6 0 0 0-6-6zm-2.5 15a2.5 2.5 0 0 0 5 0z" fill="currentColor"/></svg><span class="dot hide" id="bellDot">0</span></button>
+    <div class="box bellpanel hide" id="bellPanel"><div class="hd" style="padding-bottom:10px;border-bottom:1px solid var(--line)"><h3>Notifications</h3><a class="mono" href="#friends-requests">Requests →</a></div><div id="bellList" class="belllist"></div></div></div>
   <div id="acct"></div>
 </div></nav>
 
@@ -31,7 +34,7 @@
         <p class="lead"><b>Pick a game and play.</b> Golf, Broadside and Frostbound in one place. Finish games to rank up your trooper and climb the board.</p>
         <div class="cta">
           <a class="btn pri" href="#games">▶ Pick a game</a>
-          <button class="btn" type="button" data-hero>Choose your trooper</button>
+          <a class="btn" href="#hero">Build your trooper</a>
         </div>
       </div>
       <div class="card" id="myCard"></div>
@@ -60,6 +63,8 @@
 </div></main>
 
 <main id="player" class="hide"><div class="wrap" id="pBody"></div></main>
+<main id="heroPage" class="hide"><div class="wrap" id="hBody" style="padding-top:20px"></div></main>
+<main id="friendsPage" class="hide"><div class="wrap" id="fBody" style="padding-top:8px"></div></main>
 
 <footer><div class="wrap"><span class="mono">CARTER'S CLUBHOUSE · ALL GAMES ORIGINAL</span><span class="mono">XP: 10 per finished game · +25 per win · Frostbound: 10 per day survived</span></div></footer>
 
@@ -71,11 +76,7 @@
   <input id="nameIn" maxlength="24" autocomplete="nickname">
   <div class="row2"><button class="btn" value="cancel">Cancel</button><button class="btn pri" value="ok">Save</button></div>
 </form></dialog>
-<dialog id="heroDlg"><form method="dialog">
-  <h3>Choose your trooper</h3><p class="mono" style="margin:0">Shows next to your name on the board.</p>
-  <div class="pick" id="pick"></div>
-  <div class="row2"><button class="btn" value="cancel">Close</button></div>
-</form></dialog>
+
 
 <script src="/heroes.js"></script>
 <script src="/app.js"></script>
