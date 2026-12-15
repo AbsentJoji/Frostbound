@@ -1,6 +1,20 @@
 [
  {
   "date": "Dec 15, 2026",
+  "title": "New game: Poker",
+  "tags": [
+   "Poker",
+   "Chips"
+  ],
+  "items": [
+   "Texas Hold'em with up to 6 friends at your table",
+   "Buy in for 100 to 500 chips. Blinds are 2 and 5, no limit",
+   "No house cut: every chip stays between friends. Cash out your stack whenever you like",
+   "If the site restarts in the middle of a game, your buy-in comes back"
+  ]
+ },
+ {
+  "date": "Dec 15, 2026",
   "title": "New game: Blackjack",
   "tags": [
    "Blackjack",

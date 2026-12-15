@@ -20,6 +20,7 @@ const ROUTES = [
   require('./routes/players'),       // scoreboard, player pages
   require('./routes/chips'),         // chips wallet, history, weekly chips leaderboard
   require('./routes/blackjack'),     // Blackjack tables
+  require('./routes/poker'),         // Texas Hold'em tables
 ];
 
 async function api(req, res, url) {
@@ -37,7 +38,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/healthz') return send(res, 200, { ok: true });
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (url.pathname.startsWith('/api/')) {
-    const poll = req.method === 'GET' && /^\/api\/match\/\d+$/.test(url.pathname); // live-match polling is cheap
+    const poll = req.method === 'GET' && /^\/api\/(match|bj|poker)\/\d+$/.test(url.pathname); // live-match and table polling is cheap
     if (!poll && limited(ip)) return send(res, 429, { error: 'Too many requests' });
     try { await api(req, res, url); } catch (e) { console.error(e); if (!res.headersSent) send(res, 500, { error: 'Server error' }); }
     return;

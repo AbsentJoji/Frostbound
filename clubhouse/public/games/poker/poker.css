@@ -1,0 +1,24 @@
+/* Poker: styles on top of the shared casino styles (board, pot, seat tags, raise controls) */
+.board{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0 22px;flex:1;justify-content:center;--cw:74px}
+.board::before{content:"";position:absolute;inset:0 4%;border:2px solid rgba(255,215,106,.16);border-radius:50%;pointer-events:none}
+.comm{gap:8px}
+.comm .card+.card{margin-inline-start:0}
+.slot{width:var(--cw);aspect-ratio:5/7;border:2px dashed rgba(255,255,255,.15);border-radius:9px}
+.pot{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-weight:700;color:var(--gold);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:15px}
+.pot:empty{visibility:hidden}
+.seat .hand .card+.card{margin-inline-start:calc(var(--cw)*-.25)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tagd{font-family:var(--mono);font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;background:#2a3140;color:#cfd5de}
+.tagd.btn-d{background:#fff;color:#111}
+.tagd.won{background:var(--good);color:#06160d}
+.tagd.allin{background:#c2352b;color:#fff}
+.seat.folded .hand{opacity:.35}
+.stack{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-weight:700;color:var(--gold);font-size:13px}
+.put{font-family:var(--mono);font-size:12px;color:#cfe0f2}
+.raise{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;border:1px solid var(--line);border-radius:14px;padding:6px 10px;background:rgba(0,0,0,.25)}
+.raise input[type=range]{width:160px;accent-color:var(--gold)}
+.raise .amt{font-family:var(--mono);font-weight:700;color:var(--gold);min-width:56px;text-align:center}
+.mini{border:1px solid #3a4352;background:#191d24;border-radius:8px;padding:6px 9px;font-size:13px;font-weight:600}
+.buy{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.buy input[type=range]{width:200px;accent-color:var(--gold)}
+@media(max-width:560px){.board{--cw:48px}.raise input[type=range]{width:110px}}

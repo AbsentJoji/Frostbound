@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poker</title>
+<!-- Texas Hold'em with friends, played for chips. Shared casino styles and helpers in games/casino/, Poker code in games/poker/*.js. See CLAUDE.md. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/casino/casino.css">
+<link rel="stylesheet" href="/games/poker/poker.css">
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <span class="title">Texas Hold'em</span>
+    <span class="host" id="host"></span>
+    <span class="bal" id="bal" title="Your chips"></span>
+    <div class="tools">
+      <button class="tbtn" type="button" id="inviteBtn" hidden>Invite friends</button>
+      <button class="tbtn" type="button" id="rulesBtn">Rules</button>
+      <button class="tbtn" type="button" id="leaveBtn" hidden>Cash out</button>
+    </div>
+  </header>
+
+  <main id="lobby" class="lobby" hidden></main>
+
+  <main id="table" class="felt" hidden>
+    <section class="board">
+      <div class="pot" id="pot"></div>
+      <div class="hand comm" id="comm"></div>
+      <div class="msg" id="msg"></div>
+      <div class="clock"><i id="clock"></i></div>
+      <div class="sub mono" id="blinds"></div>
+    </section>
+    <section class="seats" id="seats"></section>
+    <section class="controls" id="controls"></section>
+  </main>
+</div>
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script src="/heroes.js"></script>
+<script>const CASINO={api:'/api/poker',game:'poker'};</script>
+<script src="/games/casino/cards.js"></script>
+<script src="/games/poker/table.js"></script>
+<script src="/games/poker/lobby.js"></script>
+<script src="/games/poker/start.js"></script>
+</body>
+</html>

@@ -22,6 +22,8 @@ const GAMES=[
   text:'Hide five warships, then trade timed shots with a computer admiral on Easy, Normal or Hard.',meta:['vs bots','10–15 min','strategy']},
  {id:'blackjack',casino:1,name:'Blackjack',tag:'Beat the dealer with your friends.',color:'#c99a3b',img:'/img/blackjack-play.webp',title:'/img/blackjack-play.webp',
   text:'Sit at a table with friends and play against the dealer for chips. Blackjack pays 3 to 2.',meta:['chips','with friends','cards']},
+ {id:'poker',casino:1,name:'Poker',tag:"Texas Hold'em with your friends.",color:'#8a5cc9',img:'/img/poker-play.webp',title:'/img/poker-play.webp',
+  text:'Buy in with your chips and play no-limit Hold\'em at a friend\'s table. No house cut: every chip stays between friends.',meta:['chips','with friends','cards']},
  {id:'frostbound',url:'https://frostbound-tdph.onrender.com/',name:'Frostbound',tag:'Mine, craft and survive the ice.',color:'var(--fb)',img:'/img/frostbound-play.webp',title:'/img/frostbound-title.webp',
   text:'Chop pines, craft better tools, dig for diamonds and survive frozen nights. Co-op with friends.',meta:['survival','open-ended','co-op']},
 ];

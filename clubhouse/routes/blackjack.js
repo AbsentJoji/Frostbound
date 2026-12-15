@@ -21,7 +21,7 @@ async function settle(t) {
   for (const r of t.results) { const x = by[r.pid] || (by[r.pid] = { bet: 0, pay: 0, outs: [] }); x.bet += r.bet; x.pay += r.pay; x.outs.push(r.out); }
   for (const [pid, x] of Object.entries(by)) {
     const note = x.outs.join(', ');
-    await chips.release(+pid, ref(t, t.round), x.pay, 'bj_pay', note).catch(e => console.error('bj pay', e.message));
+    await chips.release(+pid, ref(t, t.round), x.pay, 'bj_pay', note, x.pay - x.bet).catch(e => console.error('bj pay', e.message));
   }
 }
 async function step(t, now = Date.now()) {

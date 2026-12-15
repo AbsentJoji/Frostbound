@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blackjack</title>
-<!-- Blackjack with friends against the dealer, played for chips. Styles in games/blackjack/blackjack.css, code in games/blackjack/*.js. See CLAUDE.md. -->
+<!-- Blackjack with friends against the dealer, played for chips. Shared casino styles and helpers in games/casino/, Blackjack code in games/blackjack/*.js. See CLAUDE.md. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/games/blackjack/blackjack.css">
+<link rel="stylesheet" href="/games/casino/casino.css">
 </head>
 <body>
 <div class="app">
@@ -42,7 +42,8 @@
 <div id="toasts" role="status" aria-live="polite"></div>
 
 <script src="/heroes.js"></script>
-<script src="/games/blackjack/cards.js"></script>
+<script>const CASINO={api:'/api/bj',game:'blackjack'};</script>
+<script src="/games/casino/cards.js"></script>
 <script src="/games/blackjack/table.js"></script>
 <script src="/games/blackjack/lobby.js"></script>
 <script src="/games/blackjack/start.js"></script>

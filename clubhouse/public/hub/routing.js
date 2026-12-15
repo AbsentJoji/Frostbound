@@ -30,8 +30,10 @@ function route(){
   const h=location.hash.slice(1),pm=/^player-(\d+)$/.exec(h),mm=/^match-(\d+)$/.exec(h);
   if(mm){openMatch(+mm[1]);return}
   const fj=/^fjoin-(\d+)$/.exec(h);if(fj){openFrostJoin(+fj[1]);return}
-  const bj=/^bj-(\d+)$/.exec(h);if(bj){cur='blackjack';curMatch=null;$('frame').src='/blackjack.html?table='+bj[1];$('playName').textContent='Blackjack';history.replaceState(null,'','#blackjack')}
-  const g=GAMES.find(g=>g.id===(bj?'blackjack':h));
+  // a casino table invite: #bj-ID (Blackjack) or #pk-ID (Poker) opens that game at that table
+  const tb=/^(bj|pk)-(\d+)$/.exec(h),tg=tb&&(tb[1]==='bj'?'blackjack':'poker');
+  if(tb){cur=tg;curMatch=null;$('frame').src=`/${tg}.html?table=${tb[2]}`;$('playName').textContent=GN(tg);history.replaceState(null,'','#'+tg)}
+  const g=GAMES.find(g=>g.id===(tg||h));
   if(g){if(cur!==g.id||curMatch){cur=g.id;curMatch=null;FB.ready=false;$('frame').src=g.url||('/'+g.id+'.html');$('playName').textContent=g.name}
     $('playTip').textContent=g.casino?(ME?'Played for chips':'Sign in to play for chips'):ME?'Finish a game to bank XP':'Guest game: sign in to earn XP';
     $('fsBtn').classList.toggle('hide',!!g.casino);if(g.casino)$('fside').classList.add('hide');

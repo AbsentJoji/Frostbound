@@ -179,13 +179,32 @@ Played for chips with friends against the dealer. The server deals and pays; the
 
 | Part | File |
 |---|---|
-| Helpers, drawing a card, chip icon, toasts, pop-ups | `cards.js` |
 | Table screen: dealer, seats, timer, bet and move buttons | `table.js` |
 | Lobby (open or join a table), invite friends, leave, rules | `lobby.js` |
 | Starts the page | `start.js` |
-| Styles | `blackjack.css` |
 | Rules engine (shoe, dealing, dealer play, payouts) | `lib/casino/blackjack.js` |
 | API: tables, bets, moves, invites | `routes/blackjack.js` |
+
+### Poker (`public/poker.html`, code in `public/games/poker/`)
+
+Texas Hold'em for chips with friends. The server deals, runs the betting and pays; the page only shows it.
+
+| Part | File |
+|---|---|
+| Table screen: board, pot, seats, timer, fold/call/raise, buy in | `table.js` |
+| Lobby (open or join a table), invite friends, cash out, rules | `lobby.js` |
+| Starts the page | `start.js` |
+| Poker-only styles (board, seat tags, raise slider) | `poker.css` |
+| Rules engine (blinds, betting rounds, hand ranking, side pots) | `lib/casino/poker.js` |
+| API: tables, buy-in, moves, cash out, invites | `routes/poker.js` |
+
+### Shared by Blackjack and Poker (`public/games/casino/`)
+
+| Part | File |
+|---|---|
+| Helpers, drawing a card, chip icon, toasts, pop-ups, API calls | `cards.js` |
+| Styles: felt, cards, chip buttons, seats, lobby, pop-ups | `casino.css` |
+| Chips on a table are held in `club_escrow` and refunded after a restart | `lib/chips.js` (`hold`, `release`) |
 
 ### Server (`clubhouse/`)
 

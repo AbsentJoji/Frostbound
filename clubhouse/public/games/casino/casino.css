@@ -1,4 +1,4 @@
-/* Blackjack: page styles (navy felt, gold rim, cards, chips, seats) */
+/* Casino games (Blackjack, Poker): shared page styles: navy felt, gold rim, cards, chip buttons, seats, lobby, pop-ups */
 :root{color-scheme:dark;--gold:#ffd76a;--gold2:#e0a92e;--ink:#e7eaf0;--mut:#9aa6b8;--line:rgba(255,255,255,.12);--cyan:#4cc9ff;--good:#5cc08a;--bad:#ef8a7a;
  --head:"Chakra Petch",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}

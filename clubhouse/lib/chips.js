@@ -128,9 +128,10 @@ async function hold(player, amount, kind, ref, note) {
   return bal;
 }
 // Take chips off a table: clears what was held under ref for this player, then pays `pay` (may be 0).
-async function release(player, ref, pay, kind, note) {
+// `earned` is what counts toward lifetime chips earned (the profit, not the stake coming back).
+async function release(player, ref, pay, kind, note, earned = 0) {
   await pool.query('DELETE FROM club_escrow WHERE ref=$1 AND player=$2', [ref, player]);
-  if (pay > 0) return move(player, pay, kind, ref, note, pay);
+  if (pay > 0) return move(player, pay, kind, ref, note, Math.max(0, earned));
   return null;
 }
 
