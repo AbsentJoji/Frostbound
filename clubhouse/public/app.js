@@ -1,0 +1,173 @@
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RANKS=['Rookie','Regular','Shark','Ace','Legend'];
+const lvl=xp=>{const l=Math.floor(xp/100)+1;return {l,rank:RANKS[Math.min(4,Math.floor((l-1)/3))],pct:xp%100}};
+const ago=t=>{const s=(Date.now()-new Date(t))/1000;if(s<60)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';const d=Math.round(s/86400);return d+(d==1?' day ago':' days ago')};
+const day=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const initial=n=>(String(n||'?').trim().charAt(0)||'?').toUpperCase();
+const plural=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
+const guestHero=()=>{try{return localStorage.getItem('club_hero')||'trooper'}catch(_){return 'trooper'}};
+const heroOf=p=>(p&&p.hero)||(!p||p===ME?guestHero():'trooper');
+const avatar=p=>`<span class="av">${heroSVG(heroOf(p))}</span>`;
+const HERO_NAME=id=>(HEROES.find(h=>h.id===id)||HEROES[0]).name;
+async function j(url,opt={}){const r=await fetch(url,{credentials:'same-origin',...opt,headers:{'Content-Type':'application/json'},body:opt.body?JSON.stringify(opt.body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Request failed'),{status:r.status});return d}
+const G_LOGO='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+
+const GAMES=[
+ {id:'golf',name:'Golf',tag:'The 9-card game. Lowest score wins.',color:'var(--golf)',img:'/img/golf-play.webp',title:'/img/golf-title.webp',
+  text:'Flip, draw and swap across nine holes against computer players. Match a column to wipe it out.',meta:['vs bots','10–20 min','cards']},
+ {id:'broadside',name:'Broadside',tag:'Naval combat on a 10 by 10 sea.',color:'var(--bs)',img:'/img/broadside-play.webp',title:'/img/broadside-title.webp',
+  text:'Hide five warships, then trade timed shots with a computer admiral on Easy, Normal or Hard.',meta:['vs bots','10–15 min','strategy']},
+ {id:'frostbound',name:'Frostbound',tag:'Mine, craft and survive the ice.',color:'var(--fb)',img:'/img/frostbound-play.webp',title:'/img/frostbound-title.webp',
+  text:'Chop pines, craft better tools, dig for diamonds and survive frozen nights. Co-op with friends.',meta:['survival','open-ended','co-op']},
+];
+window.CLUB_GAMES=GAMES;
+
+let CFG={clientId:'',ach:[]},ME=null,BOARD=null,NOTES=[],myAch=[];
+
+const badge=i=>{const hue=['#1f5fa0','#2f8a63','#2f6fa8','#7a6a3a','#5b4a8a','#3d5f8f'][i%6];
+ return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2l18 8v13c0 12-8 20-18 23C14 43 6 35 6 23V10z" fill="${hue}" stroke="#1b0d08" stroke-width="1.5"/><path d="M24 7l13 6v10c0 9-6 15-13 18" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/><path d="M24 13l3.4 7 7.6 1-5.5 5.2 1.4 7.6L24 30.2l-6.9 3.6 1.4-7.6L13 21l7.6-1z" fill="#bfe9ff" stroke="#0b2a44" stroke-width="1"/></svg>`};
+
+/* ---------- google ---------- */
+let tokenClient=null,gLoad=null;
+function loadGoogle(){if(gLoad)return gLoad;gLoad=new Promise(ok=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>{try{tokenClient=google.accounts.oauth2.initTokenClient({client_id:CFG.clientId,scope:'openid profile',callback:onToken,error_callback:()=>busy(false)})}catch(_){}ok()};s.onerror=()=>ok();document.head.append(s)});return gLoad}
+const gbtn=(label,cls='')=>CFG.clientId?`<button class="gbtn ${cls}" data-g>${'<span class="g">'+G_LOGO+'</span>'}${label}</button>`:`<span class="label">Google sign-in is almost ready</span>`;
+function busy(b){document.querySelectorAll('[data-g]').forEach(x=>x.disabled=b)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-g]');if(!b)return;await loadGoogle();if(!tokenClient){toast('Google sign-in could not load. Try again.');return}busy(true);tokenClient.requestAccessToken({prompt:''})});
+async function onToken(r){
+  if(!r||!r.access_token){busy(false);return}
+  try{await j('/api/auth/google',{method:'POST',body:{access_token:r.access_token}});await loadMe();toast(`Welcome, <b>${esc(ME.name)}</b>!`);loadBoard();
+    if(ME&&!ME.xp&&!Object.keys(ME.games).length&&$('dlg')){$('nameIn').value=ME.name;$('dlg').showModal()}}
+  catch(e){toast(esc(e.message))}finally{busy(false)}
+}
+
+/* ---------- renderers (each only if its spot exists on the page) ---------- */
+function renderAcct(){const a=$('acct');if(!a)return;
+  a.innerHTML=ME?`<a class="chip" href="#player-${ME.id}">${avatar(ME)}<span>${esc(ME.name)}</span><span class="lv">${lvl(ME.xp).l}</span></a>`:gbtn('Sign in')}
+function renderCard(){const box=$('myCard');if(!box)return;
+  const hero=heroOf(ME);
+  const tile=`<div class="tile">${heroSVG(hero,true)}<button data-hero type="button">Change</button></div>`;
+  if(!ME){box.innerHTML=`${tile}<div class="who"><span>Guest</span><span class="mono">${esc(HERO_NAME(hero))}</span></div><div class="mono">Guests play everything. Sign in to rank up.</div>${gbtn('Continue with Google')}`;return}
+  const L=lvl(ME.xp);
+  box.innerHTML=`${tile}<div class="who"><span>${esc(ME.name)}</span><span class="lv">${L.l}</span></div><div class="mono">${L.rank} · ${L.pct} / 100 XP</div><div class="xp"><i style="width:${L.pct}%"></i></div>
+   <div class="mono" style="display:flex;gap:12px;flex-wrap:wrap"><a href="#player-${ME.id}">Stats</a><a href="#" data-rename>Rename</a><a href="#" data-logout>Sign out</a></div>`}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-logout]')){e.preventDefault();await j('/api/logout',{method:'POST'}).catch(()=>{});ME=null;myAch=[];renderAll()}
+  if(e.target.closest('[data-rename]')){e.preventDefault();$('nameIn').value=ME.name;$('dlg').showModal()}
+  if(e.target.closest('[data-hero]')){e.preventDefault();openHeroes()}
+});
+if($('dlg'))$('dlg').addEventListener('close',async()=>{if($('dlg').returnValue!=='ok')return;const n=$('nameIn').value.trim();if(!n)return;try{await j('/api/me',{method:'POST',body:{name:n}});await loadMe();loadBoard();toast('Name saved')}catch(e){toast(esc(e.message))}});
+
+/* trooper picker */
+function openHeroes(){const d=$('heroDlg');if(!d)return;const cur=heroOf(ME);
+  $('pick').innerHTML=HEROES.map(h=>`<button type="button" data-pick="${h.id}" aria-pressed="${h.id===cur}"><div class="tile">${heroSVG(h.id)}</div><b>${h.name}</b><span>${h.role}</span></button>`).join('');
+  d.showModal()}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pick]');if(!b)return;const id=b.dataset.pick;
+  document.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(ME){try{await j('/api/me',{method:'POST',body:{hero:id}});ME.hero=id}catch(err){toast(esc(err.message));return}}
+  else{try{localStorage.setItem('club_hero',id)}catch(_){}}
+  renderAll();loadBoard();toast(`Trooper set: <b>${esc(HERO_NAME(id))}</b>`);$('heroDlg').close()});
+
+function record(g){
+  if(!ME)return 'Sign in to track your record';
+  if(g.id==='frostbound')return ME.frost?`Best: <b>${plural(ME.frost.days,'day')}</b> · ${ME.frost.deepest} m deep`:'Not played yet';
+  const s=ME.games[g.id];return s?`Record: <b>${plural(s.wins,'win')}</b> in ${plural(s.played,'game')}`:'Not played yet'}
+function renderGames(){const el=$('gameList');if(!el)return;
+  el.innerHTML=GAMES.map(g=>`<article class="box game"><a class="shot" href="#${g.id}" aria-label="Play ${g.name}"><img src="${g.img}" alt="${g.name} gameplay" loading="lazy"><span class="live">LIVE</span></a><div style="height:3px;background:${g.color}"></div><div class="bd"><h3>${g.name}</h3><div class="tag">${g.tag}</div><p>${g.text}</p><div class="tags">${g.meta.map(m=>`<span>#${m}</span>`).join('')}</div><a class="btn pri" href="#${g.id}">▶ Play ${g.name}</a><div class="rec">${record(g)}</div></div></article>`).join('')}
+
+function renderActivity(){const el=$('activity');if(!el||!BOARD)return;
+  const days=[];const now=new Date();for(let i=6;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);days.push({d,n:0})}
+  for(const t of BOARD.week||[]){const x=new Date(t);const k=days.findIndex(o=>o.d.getFullYear()===x.getFullYear()&&o.d.getMonth()===x.getMonth()&&o.d.getDate()===x.getDate());if(k>=0)days[k].n++}
+  const max=Math.max(1,...days.map(o=>o.n)),wk=days.reduce((a,o)=>a+o.n,0);
+  el.innerHTML=`<div class="big"><b>${BOARD.games}</b><span>games<br>on the record</span></div>
+   <div class="bars">${days.map((o,i)=>`<div title="${o.n} on ${o.d.toLocaleDateString(undefined,{weekday:'long'})}"><i class="${i===6?'today':''}" style="height:${Math.round(o.n/max*70)}px"></i><span>${o.d.toLocaleDateString(undefined,{weekday:'narrow'})}</span></div>`).join('')}</div>
+   <div class="mono" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">${plural(BOARD.players,'player')} · ${wk} this week · Golf and Broadside</div>`}
+function rows(list,n){return list.slice(0,n).map((x,i)=>{const L=lvl(x.xp);
+  return `<a class="row${i===0?' p1':''}${ME&&x.id===ME.id?' mine':''}" href="#player-${x.id}"><span class="n">${String(i+1).padStart(2,'0')}</span>${avatar(x)}<span class="nm">${esc(x.name)}<small>LVL ${L.l} ${L.rank.toUpperCase()} · ${plural(x.wins,'win')}</small></span><span class="w">${x.xp}<small>XP</small></span></a>`}).join('')}
+function renderBoard(){
+  if($('top3'))$('top3').innerHTML=!BOARD?'<div class="empty">Loading…</div>':BOARD.top.length?rows(BOARD.top,3):'<div class="empty">Nobody yet. Finish a game to take first.</div>';
+  const lb=$('lb'),fd=$('feed');if(!lb)return;
+  if(!BOARD){lb.innerHTML='<div class="empty">Loading the board…</div>';return}
+  lb.innerHTML=BOARD.top.length?rows(BOARD.top,10):'<div class="empty">Nobody is on the board yet. Sign in and finish a game to take first place.</div>';
+  if(fd){const N=Object.fromEntries(GAMES.map(g=>[g.id,g.name]));
+    fd.innerHTML=BOARD.feed.length?BOARD.feed.slice(0,8).map(f=>`<div><span><a href="#player-${f.id}"><b>${esc(f.name)}</b></a> ${f.win?'<span class="won">won</span>':'played'} ${esc(N[f.game]||f.game)}</span><time>${ago(f.at)}</time></div>`).join(''):'<div class="empty">No games yet.</div>'}
+  renderActivity()}
+function renderNotes(){const el=$('notes');if(!el)return;const n=+el.dataset.n||4;
+  el.innerHTML=NOTES.length?NOTES.slice(0,n).map(x=>`<div class="note"><div class="t"><span>${esc(x.date)}</span>${(x.tags||[]).map(t=>`<em>${esc(t)}</em>`).join('')}</div><b>${esc(x.title)}</b><ul>${x.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`).join(''):'<div class="empty">No notes yet.</div>'}
+function achGrid(got){const m=Object.fromEntries((got||[]).map(a=>[a.ach,a.at]));
+  return CFG.ach.map(([id,n,d],i)=>`<div class="ach${m[id]?'':' off'}">${badge(i)}<div><b>${esc(n)}</b><span>${esc(d)}</span>${m[id]?`<time>UNLOCKED ${day(m[id]).toUpperCase()}</time>`:''}</div></div>`).join('')}
+function renderAch(){const el=$('achList');if(!el)return;el.innerHTML=achGrid(myAch);
+  if($('achNote'))$('achNote').textContent=ME?`${myAch.length} / ${CFG.ach.length} unlocked`:`${CFG.ach.length} to unlock · sign in to start`}
+document.addEventListener('click',e=>{if(e.target.id==='moreNotes'){const n=$('notes');const all=n.dataset.n==='99';n.dataset.n=all?'2':'99';e.target.textContent=all?'All patch notes →':'Show fewer ↑';renderNotes()}});
+function renderAll(){renderAcct();renderCard();renderGames();renderBoard();renderAch();renderNotes()}
+
+/* ---------- player page ---------- */
+async function showPlayer(id){const P=$('pBody');
+  P.innerHTML='<a class="back" href="#">← BACK TO THE CLUBHOUSE</a><p class="mono">Loading player…</p>';
+  let d;try{d=await j('/api/player/'+id)}catch(e){P.innerHTML=`<a class="back" href="#">← BACK TO THE CLUBHOUSE</a><p>${esc(e.message)}</p>`;return}
+  const L=lvl(d.xp),G=d.games,gl=G.golf||{},bs=G.broadside||{},fr=d.frost;
+  let p=0,w=0;for(const k in G){p+=G[k].played;w+=G[k].wins}
+  const rate=s=>s.played?Math.round(100*s.wins/s.played):0;
+  const kv=a=>`<div class="kv">${a.map(([k,v])=>`<div><b>${esc(v)}</b><span>${k}</span></div>`).join('')}</div>`;
+  const N=Object.fromEntries(GAMES.map(g=>[g.id,g.name]));
+  const pg=(name,color,right,body)=>`<div class="box"><div style="height:3px;background:${color};border-radius:18px 18px 0 0"></div><div class="hd"><h3>${name}</h3><span class="mono">${right}</span></div><div class="bd">${body}</div></div>`;
+  P.innerHTML=`<a class="back" href="#">← BACK TO THE CLUBHOUSE</a>
+   <div class="box phead"><div class="tile">${heroSVG(d.player.hero||'trooper',true)}</div><div><div class="mono">${esc(HERO_NAME(d.player.hero||'trooper')).toUpperCase()} · MEMBER SINCE ${day(d.player.created).toUpperCase()}</div><h2>${esc(d.player.name)}</h2><div class="mono" style="margin:6px 0">LVL ${L.l} ${L.rank.toUpperCase()} · ${L.pct} / 100 XP</div><div class="xp" style="max-width:320px"><i style="width:${L.pct}%"></i></div></div>
+   <div class="stats4"><div><b>${d.xp}</b><span>XP</span></div><div><b>${p}</b><span>games</span></div><div><b>${w}</b><span>wins</span></div><div><b>${d.ach.length}</b><span>badges</span></div></div></div>
+   <div class="pgames">
+    ${pg('Golf','var(--golf)',rate(gl)+'% wins',kv([['Played',gl.played||0],['Wins',gl.wins||0],['Best total',gl.best??'–'],['Avg total',gl.avg??'–']])+`<div class="bar"><i style="width:${rate(gl)}%"></i></div>`)}
+    ${pg('Broadside','var(--bs)',rate(bs)+'% wins',kv([['Played',bs.played||0],['Wins',bs.wins||0],['Best accuracy',bs.best_acc!=null?bs.best_acc+'%':'–'],['Hard wins',bs.hard_wins||0]])+`<div class="bar"><i style="width:${rate(bs)}%"></i></div>`)}
+    ${pg('Frostbound','var(--fb)',fr?'~'+fr.play_min+' min':'not played',kv([['Most days',fr?fr.days:0],['Deepest',(fr?fr.deepest:0)+' m'],['Creatures',fr?fr.kills:0],['In-game badges',fr?fr.achievements:0]]))}
+   </div>
+   <div class="sec"><div class="sechd"><h2>Achievements</h2><span class="mono">${d.ach.length} / ${CFG.ach.length} unlocked</span></div><div class="achs">${achGrid(d.ach)}</div></div>
+   <div class="sec box"><div class="hd"><h3>Recent games</h3></div><div class="hist" style="padding:8px 0">${d.recent.length?d.recent.map(r=>`<div><span>${r.win?'<span class="won">Won</span>':'Played'} ${esc(N[r.game]||r.game)}${r.game==='golf'&&r.score!=null?` · total ${r.score}`:''}${r.game==='broadside'&&r.acc!=null?` · ${r.acc}% accuracy${r.diff?' · '+esc(r.diff):''}`:''}</span><time>${ago(r.at)}</time></div>`).join(''):'<div><span class="mono">No Golf or Broadside games yet.</span></div>'}</div></div>`}
+
+/* ---------- routing ---------- */
+let cur=null;
+function route(){
+  const h=location.hash.slice(1),g=GAMES.find(g=>g.id===h),pm=/^player-(\d+)$/.exec(h);
+  if(g){if(cur!==g.id){cur=g.id;$('frame').src='/'+g.id+'.html';$('playName').textContent=g.name}
+    $('playTip').textContent=ME?'Finish a game to bank XP':'Guest game: sign in to earn XP';
+    $('play').classList.add('on');document.body.style.overflow='hidden';return}
+  $('play').classList.remove('on');document.body.style.overflow='';
+  if(cur){cur=null;$('frame').src='about:blank';loadMe();loadBoard()}
+  $('home').classList.toggle('hide',!!pm);$('player').classList.toggle('hide',!pm);
+  if(pm){scrollTo(0,0);showPlayer(+pm[1])}
+}
+$('back').onclick=()=>{location.hash='games'};
+addEventListener('hashchange',route);
+
+function toast(html){const t=document.createElement('div');t.className='toast';t.innerHTML=html;$('toasts').append(t);setTimeout(()=>t.remove(),4800)}
+
+/* ---------- results from games ---------- */
+let lastRes=0;
+addEventListener('message',async e=>{
+  if(e.source!==$('frame').contentWindow||e.origin!==location.origin)return;
+  const m=e.data;if(!m||m.clubhouse!==1)return;
+  if(m.game==='frostbound'&&m.progress){if(!ME)return;try{after(await j('/api/frost',{method:'POST',body:{progress:m.progress}}),0)}catch(_){}return}
+  if(!['golf','broadside'].includes(m.game))return;
+  if(Date.now()-lastRes<3000)return;lastRes=Date.now();
+  const gain=10+(m.win?25:0);
+  if(!ME){toast(m.win?'Nice win! <b>Sign in</b> to put it on the board.':'Game over. <b>Sign in</b> to track your games.');return}
+  try{after(await j('/api/result',{method:'POST',body:{game:m.game,win:!!m.win,score:m.score,acc:m.acc,diff:m.diff}}),gain)}
+  catch(err){toast(esc(err.message||'Could not save that result.'))}
+});
+function after(r,gain){const before=ME?lvl(ME.xp).l:1;
+  if(gain)toast(`<b>+${gain} XP</b> ${gain>10?'for the win':'for finishing'}`);
+  if(ME&&r.stats){Object.assign(ME,r.stats);if(lvl(ME.xp).l>before)toast(`<b>Level up!</b> You are now level ${lvl(ME.xp).l}`)}
+  for(const a of r.fresh||[])toast(`Achievement unlocked: <b>${esc(a.name)}</b>`);
+  if(r.fresh&&r.fresh.length)loadAch();renderCard();renderGames()}
+
+/* ---------- data ---------- */
+async function loadMe(){try{ME=(await j('/api/me')).me}catch(_){ME=null}await loadAch();renderAll()}
+async function loadAch(){if(!ME){myAch=[];return}try{myAch=(await j('/api/player/'+ME.id)).ach}catch(_){myAch=[]}renderAch()}
+async function loadBoard(){try{BOARD=await j('/api/board')}catch(_){BOARD={top:[],feed:[],games:0,players:0}}renderBoard()}
+async function boot(){renderAll();route();
+  const [c,n]=await Promise.all([j('/api/config').catch(()=>null),fetch('/notes.json').then(r=>r.json()).catch(()=>[])]);
+  if(c)CFG=c;NOTES=n;renderAll();
+  await Promise.all([loadMe(),loadBoard()]);route();
+  if(CFG.clientId)loadGoogle();
+}
+boot();
+}

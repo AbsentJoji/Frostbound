@@ -34,6 +34,7 @@ async function init() {
     acc INT,
     diff TEXT,
     at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await pool.query(`ALTER TABLE club_players ADD COLUMN IF NOT EXISTS hero TEXT`);
   await pool.query(`CREATE INDEX IF NOT EXISTS club_results_player ON club_results(player, at DESC)`);
   await pool.query(`CREATE TABLE IF NOT EXISTS club_frost (
     player INT PRIMARY KEY REFERENCES club_players(id) ON DELETE CASCADE,
@@ -144,6 +145,20 @@ async function verifyGoogle(cred) {
   return t;
 }
 
+// Custom-styled button flow: Google gives the page an access token; we check it was issued
+// to this site's client and then read the profile with it.
+async function verifyGoogleAccess(tok) {
+  const r = await fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + encodeURIComponent(tok));
+  if (!r.ok) throw new Error('bad token');
+  const info = await r.json();
+  if (info.aud !== CLIENT_ID && info.azp !== CLIENT_ID) throw new Error('wrong audience');
+  const u = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: 'Bearer ' + tok } });
+  if (!u.ok) throw new Error('no profile');
+  const p = await u.json();
+  if (!p.sub || (info.sub && info.sub !== p.sub)) throw new Error('mismatch');
+  return p;
+}
+
 /* ---------- helpers ---------- */
 const hits = new Map();
 function limited(ip) {
@@ -164,6 +179,7 @@ function readBody(req) {
     req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch (e) { no(e); } });
   });
 }
+const HEROES = ['trooper', 'pilot', 'medic', 'engineer', 'scout', 'android', 'commander', 'phantom'];
 const cleanName = n => String(n || '').replace(/[^\p{L}\p{N} _.\-']/gu, '').trim().slice(0, 24) || 'Player';
 const int = (v, lo, hi) => (typeof v === 'number' && isFinite(v)) ? Math.max(lo, Math.min(hi, Math.round(v))) : null;
 
@@ -191,7 +207,9 @@ async function api(req, res, url) {
   if (p === '/api/auth/google' && m === 'POST') {
     if (!CLIENT_ID) return send(res, 503, { error: 'Google sign-in is not set up yet' });
     const b = await readBody(req);
-    let t; try { t = await verifyGoogle(String(b.credential || '')); } catch { return send(res, 401, { error: 'Sign-in failed. Try again.' }); }
+    let t;
+    try { t = b.access_token ? await verifyGoogleAccess(String(b.access_token)) : await verifyGoogle(String(b.credential || '')); }
+    catch { return send(res, 401, { error: 'Sign-in failed. Try again.' }); }
     const name = cleanName(t.given_name || t.name);
     const pic = /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//.test(t.picture || '') ? t.picture : null;
     const r = await pool.query(`INSERT INTO club_players(google_sub, name, picture) VALUES($1,$2,$3)
@@ -204,14 +222,15 @@ async function api(req, res, url) {
 
   if (p === '/api/me' && m === 'GET') {
     if (!me) return send(res, 200, { me: null });
-    const r = await pool.query('UPDATE club_players SET seen=now() WHERE id=$1 RETURNING id, name, picture', [me]);
+    const r = await pool.query('UPDATE club_players SET seen=now() WHERE id=$1 RETURNING id, name, picture, hero', [me]);
     if (!r.rows[0]) return send(res, 200, { me: null });
     return send(res, 200, { me: { ...r.rows[0], ...(await statsFor(me)) } });
   }
   if (p === '/api/me' && m === 'POST') {
     if (!me) return send(res, 401, { error: 'Sign in first' });
     const b = await readBody(req);
-    await pool.query('UPDATE club_players SET name=$2 WHERE id=$1', [me, cleanName(b.name)]);
+    if (b.name !== undefined) await pool.query('UPDATE club_players SET name=$2 WHERE id=$1', [me, cleanName(b.name)]);
+    if (b.hero !== undefined && HEROES.includes(b.hero)) await pool.query('UPDATE club_players SET hero=$2 WHERE id=$1', [me, b.hero]);
     return send(res, 200, { ok: true });
   }
 
@@ -238,26 +257,28 @@ async function api(req, res, url) {
   }
 
   if (p === '/api/board' && m === 'GET') {
-    const ps = await pool.query('SELECT id, name, picture FROM club_players ORDER BY seen DESC LIMIT 200');
+    const ps = await pool.query('SELECT id, name, picture, hero FROM club_players ORDER BY seen DESC LIMIT 200');
     const rows = [];
     for (const pl of ps.rows) {
       const s = await statsFor(pl.id);
       if (!Object.keys(s.games).length && !s.frost) continue;
       const wins = Object.values(s.games).reduce((a, v) => a + v.wins, 0);
       const played = Object.values(s.games).reduce((a, v) => a + v.played, 0);
-      rows.push({ id: pl.id, name: pl.name, picture: pl.picture, xp: s.xp, level: s.level, wins, played });
+      rows.push({ id: pl.id, name: pl.name, picture: pl.picture, hero: pl.hero, xp: s.xp, level: s.level, wins, played });
     }
     rows.sort((a, b) => b.xp - a.xp);
-    const feed = (await pool.query(`SELECT r.game, r.win, r.at, p.id, p.name FROM club_results r JOIN club_players p ON p.id=r.player
+    const feed = (await pool.query(`SELECT r.game, r.win, r.at, p.id, p.name, p.hero FROM club_results r JOIN club_players p ON p.id=r.player
       ORDER BY r.at DESC LIMIT 8`)).rows;
     const n = (await pool.query('SELECT count(*)::int n FROM club_results')).rows[0].n;
-    return send(res, 200, { top: rows.slice(0, 20), feed, games: n, players: rows.length });
+    const week = (await pool.query(`SELECT at FROM club_results WHERE at > now() - interval '8 days' ORDER BY at DESC LIMIT 2000`)).rows.map(r => r.at);
+    const humanWins = (await pool.query('SELECT count(*) FILTER (WHERE win)::int w, count(*)::int n FROM club_results')).rows[0];
+    return send(res, 200, { top: rows.slice(0, 20), feed, games: n, players: rows.length, week, humanWins });
   }
 
   const pm = /^\/api\/player\/(\d+)$/.exec(p);
   if (pm && m === 'GET') {
     const id = +pm[1];
-    const r = await pool.query('SELECT id, name, picture, created FROM club_players WHERE id=$1', [id]);
+    const r = await pool.query('SELECT id, name, picture, hero, created FROM club_players WHERE id=$1', [id]);
     if (!r.rows[0]) return send(res, 404, { error: 'No such player' });
     const s = await statsFor(id);
     const ach = (await pool.query('SELECT ach, at FROM club_ach WHERE player=$1', [id])).rows;
