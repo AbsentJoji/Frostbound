@@ -19,7 +19,7 @@ async function openMatch(id){
   if(curMatch===id&&$('play').classList.contains('on'))return;
   if(!ME){toast('Sign in to join live matches');location.hash='';return}
   let v;try{v=await j('/api/match/'+id)}catch(e){toast(esc(e.message));location.hash='';return}
-  cur=v.game;curMatch=id;
+  cur=v.game;curMatch=id;$('fsBtn').classList.remove('hide');
   $('frame').src=`/${v.game}.html?match=${id}`;
   $('playName').textContent=`${GN(v.game)} · live vs ${v.opp.name}`;
   $('playTip').textContent='Live match · win to bank XP';
@@ -30,10 +30,12 @@ function route(){
   const h=location.hash.slice(1),pm=/^player-(\d+)$/.exec(h),mm=/^match-(\d+)$/.exec(h);
   if(mm){openMatch(+mm[1]);return}
   const fj=/^fjoin-(\d+)$/.exec(h);if(fj){openFrostJoin(+fj[1]);return}
-  const g=GAMES.find(g=>g.id===h);
+  const bj=/^bj-(\d+)$/.exec(h);if(bj){cur='blackjack';curMatch=null;$('frame').src='/blackjack.html?table='+bj[1];$('playName').textContent='Blackjack';history.replaceState(null,'','#blackjack')}
+  const g=GAMES.find(g=>g.id===(bj?'blackjack':h));
   if(g){if(cur!==g.id||curMatch){cur=g.id;curMatch=null;FB.ready=false;$('frame').src=g.url||('/'+g.id+'.html');$('playName').textContent=g.name}
-    $('playTip').textContent=ME?'Finish a game to bank XP':'Guest game: sign in to earn XP';
-    $('play').classList.add('on');document.body.style.overflow='hidden';loadSide();return}
+    $('playTip').textContent=g.casino?(ME?'Played for chips':'Sign in to play for chips'):ME?'Finish a game to bank XP':'Guest game: sign in to earn XP';
+    $('fsBtn').classList.toggle('hide',!!g.casino);if(g.casino)$('fside').classList.add('hide');
+    $('play').classList.add('on');document.body.style.overflow='hidden';if(!g.casino)loadSide();return}
   $('play').classList.remove('on');document.body.style.overflow='';
   if(cur){cur=null;curMatch=null;FB.ready=false;$('frame').src='about:blank';loadMe();loadBoard()}
   const view=pm?'player':h==='hero'?'heroPage':/^friends/.test(h)?'friendsPage':'home';

@@ -24,7 +24,7 @@ const LABEL = {
   start: 'Welcome chips', allowance: 'Weekly allowance', bailout: 'Daily bailout', bot_win: 'Win vs bot',
   entry: 'Live match entry', prize: 'Live match win', refund: 'Refund', frost: 'Frostbound progress',
   badge: 'Badge', challenge: 'Challenge beaten', weekly: 'Weekly leaderboard prize', bj_bet: 'Blackjack bet',
-  bj_pay: 'Blackjack payout', poker_in: 'Poker buy-in', poker_out: 'Poker cash-out', shop: 'Shop',
+  bj_pay: 'Blackjack win', poker_in: 'Poker buy-in', poker_out: 'Poker cash-out', shop: 'Shop',
 };
 
 async function init() {
@@ -37,6 +37,10 @@ async function init() {
     kind TEXT NOT NULL, ref TEXT, note TEXT, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await pool.query(`CREATE INDEX IF NOT EXISTS club_chips_player ON club_chips(player, at DESC)`);
   await pool.query(`CREATE INDEX IF NOT EXISTS club_chips_at ON club_chips(at, kind)`);
+  // Chips on a casino table (bets, poker stacks) live in memory; this keeps a copy so a restart can refund them.
+  await pool.query(`CREATE TABLE IF NOT EXISTS club_escrow (ref TEXT NOT NULL, player INT NOT NULL, amount INT NOT NULL, note TEXT, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  for (const r of (await pool.query('DELETE FROM club_escrow RETURNING player, amount, ref')).rows)
+    await move(r.player, r.amount, 'refund', r.ref, 'Table closed by a site restart');
   await pool.query(`CREATE TABLE IF NOT EXISTS club_weekly (week DATE PRIMARY KEY, paid_at TIMESTAMPTZ NOT NULL DEFAULT now(), winners JSONB)`);
   // Live matches live in memory, so any entry fee without a prize or refund was lost to a restart: give it back.
   const lost = (await pool.query(`SELECT e.player, e.ref FROM club_chips e WHERE e.kind='entry' AND e.ref IS NOT NULL
@@ -117,6 +121,19 @@ async function payWeekly(notify, giveBadge) {
 }
 
 // Bot win, capped per day. Returns chips given (0 if capped).
+// Put chips on a table. Returns the new balance, or null if they can't afford it.
+async function hold(player, amount, kind, ref, note) {
+  const bal = await move(player, -amount, kind, ref, note);
+  if (bal != null) await pool.query('INSERT INTO club_escrow(ref, player, amount) VALUES($1,$2,$3)', [ref, player, amount]);
+  return bal;
+}
+// Take chips off a table: clears what was held under ref for this player, then pays `pay` (may be 0).
+async function release(player, ref, pay, kind, note) {
+  await pool.query('DELETE FROM club_escrow WHERE ref=$1 AND player=$2', [ref, player]);
+  if (pay > 0) return move(player, pay, kind, ref, note, pay);
+  return null;
+}
+
 // Chips already given today for one kind (and note prefix), in the club's time zone.
 async function givenToday(player, kind, prefix = '') {
   return (await pool.query(`SELECT coalesce(sum(amount),0)::int n FROM club_chips WHERE player=$1 AND kind=$2 AND coalesce(note,'') LIKE $3
@@ -139,4 +156,4 @@ const RARE = ['wins25', 'lvl10', 'bs_hard', 'golf_low', 'fr_20', 'fr_deep', 'wee
 const badge = (player, id, name) => move(player, RARE.includes(id) ? C.BADGE_RARE : C.BADGE, 'badge', null, name).then(() => RARE.includes(id) ? C.BADGE_RARE : C.BADGE);
 const challenge = (player, from) => move(player, C.CHALLENGE, 'challenge', null, `Beat ${from}`).then(() => C.CHALLENGE);
 
-module.exports = { C, TZ, LABEL, PLAY_KINDS, init, move, checkIn, wallet, history, weekly, payWeekly, botWin, frostDays, frostAch, badge, challenge };
+module.exports = { C, TZ, LABEL, PLAY_KINDS, init, move, hold, release, checkIn, wallet, history, weekly, payWeekly, botWin, frostDays, frostAch, badge, challenge };

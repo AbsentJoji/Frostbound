@@ -1,6 +1,20 @@
 [
  {
   "date": "Dec 15, 2026",
+  "title": "New game: Blackjack",
+  "tags": [
+   "Blackjack",
+   "Chips"
+  ],
+  "items": [
+   "Open your table, invite friends, and play against the dealer together for chips",
+   "Bets are 5 to 125 chips. Blackjack pays 3 to 2 and the dealer stands on 17",
+   "Hit, stand, double down or split a pair. You get 30 seconds a turn",
+   "If the site restarts in the middle of a hand, your bet comes back"
+  ]
+ },
+ {
+  "date": "Dec 15, 2026",
   "title": "Chips are here",
   "tags": [
    "Chips"

@@ -119,7 +119,7 @@ Node server (`node server.js`, no framework) plus static pages in `clubhouse/pub
 
 | Part | File |
 |---|---|
-| Game list: names, blurbs, pictures, order | `public/hub/core.js` (`GAMES`) |
+| Game list: names, blurbs, pictures, order (`casino:1` = played for chips) | `public/hub/core.js` (`GAMES`) |
 | Shared helpers and state | `public/hub/core.js` |
 | Google sign-in button | `public/hub/google-signin.js` |
 | Home page: account chip, player card, game cards, scoreboard, badges, patch notes | `public/hub/home.js` |
@@ -172,6 +172,20 @@ scores, the `broadside` game id in the database), so old scores carry over. Don'
 | Drawing boards, fitting to screen | `render.js` |
 | Controls, then starts the game | `input.js` |
 | Styles | `broadside.css` |
+
+### Blackjack (`public/blackjack.html`, code in `public/games/blackjack/`)
+
+Played for chips with friends against the dealer. The server deals and pays; the page only shows it.
+
+| Part | File |
+|---|---|
+| Helpers, drawing a card, chip icon, toasts, pop-ups | `cards.js` |
+| Table screen: dealer, seats, timer, bet and move buttons | `table.js` |
+| Lobby (open or join a table), invite friends, leave, rules | `lobby.js` |
+| Starts the page | `start.js` |
+| Styles | `blackjack.css` |
+| Rules engine (shoe, dealing, dealer play, payouts) | `lib/casino/blackjack.js` |
+| API: tables, bets, moves, invites | `routes/blackjack.js` |
 
 ### Server (`clubhouse/`)
 

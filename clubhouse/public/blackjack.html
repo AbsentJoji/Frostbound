@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackjack</title>
+<!-- Blackjack with friends against the dealer, played for chips. Styles in games/blackjack/blackjack.css, code in games/blackjack/*.js. See CLAUDE.md. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/games/blackjack/blackjack.css">
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <span class="title">Blackjack</span>
+    <span class="host" id="host"></span>
+    <span class="bal" id="bal" title="Your chips"></span>
+    <div class="tools">
+      <button class="tbtn" type="button" id="inviteBtn" hidden>Invite friends</button>
+      <button class="tbtn" type="button" id="rulesBtn">Rules</button>
+      <button class="tbtn" type="button" id="leaveBtn" hidden>Leave table</button>
+    </div>
+  </header>
+
+  <main id="lobby" class="lobby" hidden></main>
+
+  <main id="table" class="felt" hidden>
+    <section class="dealer">
+      <div class="dlabel">DEALER <b id="dTotal"></b></div>
+      <div class="hand" id="dCards"></div>
+    </section>
+    <section class="mid">
+      <div class="msg" id="msg"></div>
+      <div class="clock"><i id="clock"></i></div>
+      <div class="sub mono">Blackjack pays 3 to 2 · Dealer stands on 17</div>
+    </section>
+    <section class="seats" id="seats"></section>
+    <section class="controls" id="controls"></section>
+  </main>
+</div>
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script src="/heroes.js"></script>
+<script src="/games/blackjack/cards.js"></script>
+<script src="/games/blackjack/table.js"></script>
+<script src="/games/blackjack/lobby.js"></script>
+<script src="/games/blackjack/start.js"></script>
+</body>
+</html>

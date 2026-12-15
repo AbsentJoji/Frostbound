@@ -8,6 +8,7 @@ addEventListener('message',async e=>{
   if(m.game==='frostbound'&&m.ready){FB.ready=true;if(FB.pending){const f=FB.pending;FB.pending=null;f()}return}
   if(m.game==='frostbound'&&m.coop){const w=FB.wait;FB.wait=null;if(w)w(m);return}
   if(m.game==='frostbound'&&m.progress){if(!ME)return;try{after(await j('/api/frost',{method:'POST',body:{progress:m.progress}}),0)}catch(_){}return}
+  if(m.chips&&ME){try{ME.wallet=(await j('/api/chips')).wallet;renderAcct()}catch(_){}return} // a casino game moved my chips
   if(!['golf','broadside'].includes(m.game))return;
   if(Date.now()-lastRes<3000)return;lastRes=Date.now();
   const gain=10+(m.win?25:0);

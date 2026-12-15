@@ -19,6 +19,7 @@ const ROUTES = [
   require('./routes/notifications'), // the bell
   require('./routes/players'),       // scoreboard, player pages
   require('./routes/chips'),         // chips wallet, history, weekly chips leaderboard
+  require('./routes/blackjack'),     // Blackjack tables
 ];
 
 async function api(req, res, url) {
