@@ -9,7 +9,8 @@ const BJ = require('../lib/casino/blackjack');
 const TABLES = new Map(); // id -> table (engine state plus host, invites)
 let nextId = Math.floor(Date.now() / 1000) % 90000 + 10000;
 const GONE_MS = 60e3;
-const who = async (id) => (await pool.query('SELECT id, name, hero FROM club_players WHERE id=$1', [id])).rows[0];
+const shop = require('../lib/shop');
+const who = async (id) => { const p = (await pool.query('SELECT id, name, hero FROM club_players WHERE id=$1', [id])).rows[0]; const e = await shop.equipped(id); return { ...p, back: e.back, felt: e.felt }; };
 const ref = (t, round) => `bj-${t.id}-${round}`;
 const balance = async (id) => (await pool.query('SELECT chips FROM club_players WHERE id=$1', [id])).rows[0].chips;
 

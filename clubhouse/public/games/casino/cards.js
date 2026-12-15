@@ -5,8 +5,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const CHIP='<img class="chipic" src="/img/chip.svg" alt="" aria-hidden="true">';
 const fmt=n=>Number(n||0).toLocaleString();
 const SUIT={s:'♠',h:'♥',d:'♦',c:'♣'};
-function cardHTML(c){
-  if(!c||c==='??')return '<div class="card back" aria-label="Face-down card"></div>';
+function cardHTML(c,back){
+  if(!c||c==='??')return `<div class="card back${back?' b-'+back:''}" aria-label="Face-down card"></div>`;
   const r=c.slice(0,-1).replace(/^T$/,'10'),s=c.slice(-1),red=s==='h'||s==='d';
   return `<div class="card${red?' red':''}" aria-label="${r} of ${({s:'spades',h:'hearts',d:'diamonds',c:'clubs'})[s]}"><span class="r">${r}<small>${SUIT[s]}</small></span><span class="s">${SUIT[s]}</span></div>`}
 function avatarHTML(hero){return `<span class="av" style="${heroBg(hero||'trooper')}">${heroSVG(hero||'trooper')}</span>`}

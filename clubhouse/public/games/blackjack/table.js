@@ -20,9 +20,9 @@ function apply(v){
   if(v.phase==='betting'&&TB.phase!=='betting')TB.bet=Math.min(TB.bet,v.bal||0);
   TB.phase=v.phase;TB.v=v;setBal(v.bal);render()}
 function myTurn(v){return v.phase==='playing'&&v.turn&&v.seats.some(s=>s.me&&s.pid===v.turn.pid)}
-function render(){const v=TB.v;if(!v)return;
+function render(){const v=TB.v;if(!v)return;$('table').className='felt f-'+(v.host.felt||'felt_navy');
   $('host').textContent=v.mine?'Your table':`${v.host.name}'s table`;
-  setHTML('dCards',v.dealer.cards.map(cardHTML).join('')||'<div class="card back" style="opacity:.15"></div>');
+  setHTML('dCards',v.dealer.cards.map(c=>cardHTML(c,v.host.back)).join('')||'<div class="card back" style="opacity:.15"></div>');
   $('dTotal').textContent=v.dealer.cards.length?(v.phase==='playing'?v.dealer.total+' showing':v.dealer.total):'';
   const turnSeat=v.turn&&v.seats.find(s=>s.pid===v.turn.pid),me=v.seats.find(s=>s.me);
   $('msg').textContent=v.phase==='betting'?(v.seats.some(s=>s.bet)?'Bets are going in…':'Place your bets')
@@ -30,7 +30,7 @@ function render(){const v=TB.v;if(!v)return;
     :`Dealer ${v.dealer.total>21?'busts with '+v.dealer.total:'has '+v.dealer.total}`;
   setHTML('seats',v.seats.map(s=>{const isTurn=v.turn&&v.turn.pid===s.pid;
     return `<div class="seat${s.me?' me':''}${isTurn?' turn':''}${s.left?' left':''}"><div class="shead">${avatarHTML(s.hero)}<b>${esc(s.name)}${s.me?' (you)':''}</b>${s.bet?`<span class="betchip">${CHIP}${fmt(s.hands.reduce((a,h)=>a+h.bet,0)||s.bet)}</span>`:''}</div>
-     ${s.hands.length?`<div class="hands">${s.hands.map((h,i)=>`<div class="hwrap${isTurn&&v.turn.hand===i?' on':''}"><div class="hand">${h.cards.map(cardHTML).join('')}</div><span class="tot">${h.bj?'BJ':h.total}${h.soft&&h.total<21&&!h.done?' soft':''}</span>${h.result?`<span class="res ${h.result}">${OUT[h.result]}${h.pay>h.bet?' +'+fmt(h.pay-h.bet):''}</span>`:''}</div>`).join('')}</div>`
+     ${s.hands.length?`<div class="hands">${s.hands.map((h,i)=>`<div class="hwrap${isTurn&&v.turn.hand===i?' on':''}"><div class="hand">${h.cards.map(c=>cardHTML(c,s.back)).join('')}</div><span class="tot">${h.bj?'BJ':h.total}${h.soft&&h.total<21&&!h.done?' soft':''}</span>${h.result?`<span class="res ${h.result}">${OUT[h.result]}${h.pay>h.bet?' +'+fmt(h.pay-h.bet):''}</span>`:''}</div>`).join('')}</div>`
       :`<span class="wait">${s.left?'left the table':v.phase==='betting'?(s.bet?'bet placed':'choosing a bet…'):'sitting out this hand'}</span>`}</div>`}).join(''));
   renderControls(v,me);tickClock()}
 function renderControls(v,me){const c=$('controls');let h='';

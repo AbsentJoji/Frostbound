@@ -1,6 +1,19 @@
 [
  {
   "date": "Dec 15, 2026",
+  "title": "The Shop is open",
+  "tags": [
+   "Shop",
+   "Chips"
+  ],
+  "items": [
+   "Spend chips on card backs and table felts for Blackjack and Poker",
+   "Card backs show on your face-down cards. Felts show on your table when you host",
+   "Five of each, from free up to 750 chips"
+  ]
+ },
+ {
+  "date": "Dec 15, 2026",
   "title": "New game: Poker",
   "tags": [
    "Poker",

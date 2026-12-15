@@ -30,7 +30,7 @@ const seat = (t, pid) => t.seats.find(s => s.pid === pid);
 function sit(t, p) {
   if (seat(t, p.id)) return null;
   if (t.seats.length >= BJ.SEATS) return 'The table is full.';
-  t.seats.push({ pid: p.id, name: p.name, hero: p.hero, bet: 0, hands: [], seen: Date.now() });
+  t.seats.push({ pid: p.id, name: p.name, hero: p.hero, back: p.back, bet: 0, hands: [], seen: Date.now() });
   return null;
 }
 // Returns chips to hand back (an unplayed bet), or 0.
@@ -137,7 +137,7 @@ function view(t, pid) {
   return {
     id: t.id, phase: t.phase, round: t.round, deadline: t.deadline, min: BJ.MIN, max: BJ.MAX, turn: t.turn,
     dealer: { cards: hide ? [t.dealer[0], '??'].filter(Boolean) : t.dealer, total: hide ? (t.dealer[0] ? total([t.dealer[0]]).t : 0) : total(t.dealer).t },
-    seats: t.seats.map(s => ({ pid: s.pid, name: s.name, hero: s.hero, bet: s.bet, me: s.pid === pid, left: !!s.left,
+    seats: t.seats.map(s => ({ pid: s.pid, name: s.name, hero: s.hero, back: s.back, bet: s.bet, me: s.pid === pid, left: !!s.left,
       hands: s.hands.map(h => ({ cards: h.cards, bet: h.bet, total: total(h.cards).t, soft: total(h.cards).soft, done: h.done, result: h.result, pay: h.pay, bj: isBJ(h.cards, h.split) })) })),
   };
 }

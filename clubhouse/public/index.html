@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' rx='1' fill='%2316324f'/%3E%3Crect x='2' y='1' width='4' height='1' fill='%23e8edf2'/%3E%3Crect x='1' y='2' width='6' height='3' fill='%23e8edf2'/%3E%3Crect x='2' y='3' width='4' height='1' fill='%234cc9ff'/%3E%3Crect x='2' y='5' width='4' height='2' fill='%23aab4bf'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/hub/app.css">
+<link rel="stylesheet" href="/games/casino/looks.css">
 </head>
 <body>
 <nav><div class="wrap">
@@ -18,6 +19,7 @@
   <a class="l" href="#games">Games</a>
   <a class="l" href="#board">Scoreboard</a>
   <a class="l" href="#board-chips">Chips</a>
+  <a class="l" href="#shop">Shop</a>
   <a class="l" href="#notes-box">Patch notes</a>
   <a class="l" href="#friends">Friends <span class="nb hide" id="frBadge">0</span></a>
   <a class="l" href="#achievements">Badges</a>
@@ -71,6 +73,7 @@
 <main id="player" class="hide"><div class="wrap" id="pBody"></div></main>
 <main id="heroPage" class="hide"><div class="wrap" id="hBody" style="padding-top:20px"></div></main>
 <main id="friendsPage" class="hide"><div class="wrap" id="fBody" style="padding-top:8px"></div></main>
+<main id="shopPage" class="hide"><div class="wrap" id="sBody" style="padding-top:8px"></div></main>
 
 <footer><div class="wrap"><span class="mono">CARTER'S CLUBHOUSE · ALL GAMES ORIGINAL</span><span class="mono">XP: 10 per finished game · +25 per win · Frostbound: 10 per day survived · Chips: 250 every Monday</span></div></footer>
 
@@ -90,6 +93,7 @@
 <script src="/hub/google-signin.js"></script>
 <script src="/hub/home.js"></script>
 <script src="/hub/player-page.js"></script>
+<script src="/hub/shop.js"></script>
 <script src="/hub/routing.js"></script>
 <script src="/hub/game-results.js"></script>
 <script src="/hub/data.js"></script>

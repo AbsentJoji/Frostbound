@@ -24,7 +24,7 @@ const LABEL = {
   start: 'Welcome chips', allowance: 'Weekly allowance', bailout: 'Daily bailout', bot_win: 'Win vs bot',
   entry: 'Live match entry', prize: 'Live match win', refund: 'Refund', frost: 'Frostbound progress',
   badge: 'Badge', challenge: 'Challenge beaten', weekly: 'Weekly leaderboard prize', bj_bet: 'Blackjack bet',
-  bj_pay: 'Blackjack win', poker_in: 'Poker buy-in', poker_out: 'Poker cash-out', shop: 'Shop',
+  bj_pay: 'Blackjack win', poker_in: 'Poker buy-in', poker_out: 'Poker cash-out', shop: 'Bought in the shop',
 };
 
 async function init() {

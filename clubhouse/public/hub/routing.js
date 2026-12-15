@@ -40,11 +40,12 @@ function route(){
     $('play').classList.add('on');document.body.style.overflow='hidden';if(!g.casino)loadSide();return}
   $('play').classList.remove('on');document.body.style.overflow='';
   if(cur){cur=null;curMatch=null;FB.ready=false;$('frame').src='about:blank';loadMe();loadBoard()}
-  const view=pm?'player':h==='hero'?'heroPage':/^friends/.test(h)?'friendsPage':'home';
-  for(const v of ['home','player','heroPage','friendsPage'])$(v).classList.toggle('hide',v!==view);
+  const view=pm?'player':h==='hero'?'heroPage':h==='shop'?'shopPage':/^friends/.test(h)?'friendsPage':'home';
+  for(const v of ['home','player','heroPage','friendsPage','shopPage'])$(v).classList.toggle('hide',v!==view);
   if(view!=='home')scrollTo(0,0);
   if(pm)showPlayer(+pm[1]);
   if(view==='heroPage')showCreator();
+  if(view==='shopPage')showShop();
   if(view==='friendsPage')showFriends(h==='friends-requests'?'incoming':h==='friends-sent'?'outgoing':h==='friends-challenges'?'challenges':'friends');
 }
 $('back').onclick=()=>{location.hash='games'};

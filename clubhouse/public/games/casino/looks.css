@@ -1,0 +1,10 @@
+/* Shop looks: card backs (.card.back.b-ID) and table felts (.felt.f-ID). Used by Blackjack, Poker and the shop page. */
+.card.back.b-back_classic,.card.back:not([class*=" b-"]){background:repeating-linear-gradient(45deg,#7a4e0a 0 4px,#b07a16 4px 8px)}
+.card.back.b-back_planet{background:#0f1a2e url(/img/chip.svg) center/78% no-repeat}
+.card.back.b-back_ice{background:linear-gradient(135deg,transparent 46%,rgba(255,255,255,.7) 47% 49%,transparent 50%),linear-gradient(60deg,transparent 60%,rgba(255,255,255,.5) 61% 62%,transparent 63%),linear-gradient(160deg,#cfe8ff,#6fa8dc 60%,#3d6f9f)}
+.card.back.b-back_trooper{background:#16324f url(/img/back-trooper.svg) center/28px repeat}
+.card.back.b-back_royal{background:radial-gradient(circle at 50% 50%,#ffd76a 0 9%,transparent 10%),repeating-linear-gradient(45deg,#3b1f63 0 6px,#5a2f94 6px 12px)}
+.felt.f-felt_emerald{background:radial-gradient(ellipse 90% 70% at 50% 25%,#2b8a5a 0%,#17603d 55%,#0d3b26 100%)}
+.felt.f-felt_crimson{background:radial-gradient(ellipse 90% 70% at 50% 25%,#9b2a37 0%,#6a1823 55%,#3a0b12 100%)}
+.felt.f-felt_galaxy{background:radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 20%,#fff 0 1px,transparent 2px),radial-gradient(circle at 85% 60%,#cfe8ff 0 1px,transparent 2px),radial-gradient(circle at 35% 75%,#fff 0 1px,transparent 2px),radial-gradient(ellipse 90% 70% at 50% 25%,#4b2a7a 0%,#2a1650 55%,#120a26 100%)}
+.felt.f-felt_gold{background:radial-gradient(ellipse 90% 70% at 50% 25%,#2e2716 0%,#1a160c 55%,#0b0905 100%);border-top-color:#ffd76a}

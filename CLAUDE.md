@@ -134,6 +134,7 @@ Node server (`node server.js`, no framework) plus static pages in `clubhouse/pub
 | Hub styles | `public/hub/app.css` |
 | Chips: top-bar balance, weekly chips board, how to get chips, my chip history | `public/hub/chips.js` |
 | Chip picture (gold planet coin) | `public/img/chip.svg` |
+| Shop page (#shop): card backs and felts | `public/hub/shop.js` |
 | Patch notes text | `public/notes.json` |
 | Trooper pictures (shared by all pages) | `public/heroes.js`, `public/mytrooper.js` |
 | Game card pictures | `public/img/` |
@@ -204,6 +205,7 @@ Texas Hold'em for chips with friends. The server deals, runs the betting and pay
 |---|---|
 | Helpers, drawing a card, chip icon, toasts, pop-ups, API calls | `cards.js` |
 | Styles: felt, cards, chip buttons, seats, lobby, pop-ups | `casino.css` |
+| Shop looks: card backs and felts (also used by the hub shop page) | `looks.css` |
 | Chips on a table are held in `club_escrow` and refunded after a restart | `lib/chips.js` (`hold`, `release`) |
 
 ### Server (`clubhouse/`)
@@ -230,6 +232,8 @@ Texas Hold'em for chips with friends. The server deals, runs the betting and pay
 | API: notifications | `routes/notifications.js` |
 | API: scoreboard, player pages | `routes/players.js` |
 | API: my chips and history, weekly chips board | `routes/chips.js` |
+| Shop items, prices, buying and equipping | `lib/shop.js` |
+| API: shop | `routes/shop.js` |
 
 A route file is `async (req, res, url, p, m, me)`; it answers the paths it knows and ignores the
 rest. To add API routes, add a new file in `routes/` and list it in `ROUTES` in `server.js`.

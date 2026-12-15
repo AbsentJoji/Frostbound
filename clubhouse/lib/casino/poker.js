@@ -49,7 +49,7 @@ const active = (t) => t.seats.filter(s => s.inHand && !s.folded);
 function sit(t, p, stack) {
   if (t.seats.some(s => s.pid === p.id)) return 'You are already at this table.';
   if (t.seats.length >= PK.SEATS) return 'The table is full.';
-  t.seats.push({ pid: p.id, name: p.name, hero: p.hero, stack, inHand: false, folded: false, cards: [], put: 0, total: 0, acted: false, allIn: false });
+  t.seats.push({ pid: p.id, name: p.name, hero: p.hero, back: p.back, stack, inHand: false, folded: false, cards: [], put: 0, total: 0, acted: false, allIn: false });
   return null;
 }
 // Returns chips to cash out. Mid-hand, the player folds and is removed when the hand ends.
@@ -164,7 +164,7 @@ function tick(t, now = Date.now()) {
 function view(t, pid) {
   return { id: t.id, host: t.host, buyIn: t.buyIn, phase: t.phase, board: t.board, pot: t.pot, bet: t.bet, minRaise: t.minRaise,
     turn: t.turn, deadline: t.deadline, button: t.button, hand: t.hand, results: t.results, last: t.last, sb: PK.SB, bb: PK.BB,
-    seats: t.seats.map(s => ({ pid: s.pid, name: s.name, hero: s.hero, stack: s.stack, put: s.put, folded: s.folded, allIn: s.allIn, inHand: s.inHand, me: s.pid === pid,
+    seats: t.seats.map(s => ({ pid: s.pid, name: s.name, hero: s.hero, back: s.back, stack: s.stack, put: s.put, folded: s.folded, allIn: s.allIn, inHand: s.inHand, me: s.pid === pid,
       cards: (s.pid === pid || s.show) ? s.cards : s.cards.map(() => '??'), best: s.show ? s.best.name : null })) };
 }
 module.exports = { PK, newTable, sit, leave, start, act, tick, view, best, cmp };

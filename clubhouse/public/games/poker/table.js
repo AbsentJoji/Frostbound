@@ -16,7 +16,7 @@ function apply(v){TB.off=v.now-Date.now();
 const meSeat=v=>v.seats.find(s=>s.me&&!s.left);
 const isMyTurn=v=>v.turn>=0&&v.seats[v.turn]&&v.seats[v.turn].me&&!['waiting','showdown'].includes(v.phase);
 const STREET={preflop:'Pre-flop',flop:'The flop',turn:'The turn',river:'The river'};
-function render(){const v=TB.v;if(!v)return;
+function render(){const v=TB.v;if(!v)return;$('table').className='felt f-'+(v.host.felt||'felt_navy');
   $('host').textContent=v.mine?'Your table':`${v.host.name}'s table`;
   $('blinds').textContent=`Blinds ${v.rules.SB} / ${v.rules.BB} · buy in ${v.rules.MIN_BUY} to ${v.rules.MAX_BUY}`;
   const pot=v.pot;setHTML('pot',pot?`${CHIP}Pot ${fmt(pot)}`:'');
@@ -27,7 +27,7 @@ function render(){const v=TB.v;if(!v)return;
   setHTML('seats',v.seats.map((s,i)=>{if(s.left&&!s.inHand)return '';const r=v.results&&v.results.find(x=>x.pid===s.pid);
     return `<div class="seat${s.me?' me':''}${v.turn===i&&!['waiting','showdown'].includes(v.phase)?' turn':''}${s.folded?' folded':''}${s.left?' left':''}">
      <div class="shead">${avatarHTML(s.hero)}<b>${esc(s.name)}${s.me?' (you)':''}</b><span class="stack">${CHIP}${fmt(s.stack)}</span></div>
-     <div class="hand">${s.cards.length?s.cards.map(cardHTML).join(''):'<span class="wait">sitting out</span>'}</div>
+     <div class="hand">${s.cards.length?s.cards.map(c=>cardHTML(c,s.back)).join(''):'<span class="wait">sitting out</span>'}</div>
      <div class="tags">${v.button===i&&v.phase!=='waiting'?'<span class="tagd btn-d">DEALER</span>':''}${s.put?`<span class="put">bet ${fmt(s.put)}</span>`:''}${s.allIn?'<span class="tagd allin">ALL IN</span>':''}${s.folded&&s.inHand?'<span class="tagd">FOLDED</span>':''}${s.best?`<span class="tagd">${esc(s.best)}</span>`:''}${r&&r.won?`<span class="tagd won">+${fmt(r.won)}</span>`:''}${s.left?'<span class="tagd">LEFT</span>':''}</div></div>`}).join(''));
   renderControls(v);tickClock()}
 function renderControls(v){const me=meSeat(v),c=$('controls');let h='';

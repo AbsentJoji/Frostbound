@@ -6,6 +6,7 @@ const { init } = require('./lib/db');
 const { send, limited, serveStatic } = require('./lib/http');
 const { who } = require('./lib/auth');
 const chips = require('./lib/chips');
+const shop = require('./lib/shop');
 const { notify } = require('./lib/notify');
 const { pool } = require('./lib/db');
 
@@ -21,6 +22,7 @@ const ROUTES = [
   require('./routes/chips'),         // chips wallet, history, weekly chips leaderboard
   require('./routes/blackjack'),     // Blackjack tables
   require('./routes/poker'),         // Texas Hold'em tables
+  require('./routes/shop'),          // cosmetics shop
 ];
 
 async function api(req, res, url) {
@@ -49,7 +51,7 @@ const server = http.createServer(async (req, res) => {
 
 // Start serving games even if the database is not connected yet (guest play still works).
 server.listen(PORT, () => console.log('Clubhouse on', PORT));
-if (process.env.DATABASE_URL) init().then(chips.init).then(() => {
+if (process.env.DATABASE_URL) init().then(chips.init).then(shop.init).then(() => {
   console.log('DB ready');
   // Pay last week's chips leaderboard once, soon after Monday starts (checked every 10 minutes).
   const topBadge = (id) => pool.query(`INSERT INTO club_ach(player, ach) VALUES($1,'week_top') ON CONFLICT DO NOTHING`, [id]);
