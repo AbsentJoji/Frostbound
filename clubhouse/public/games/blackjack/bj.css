@@ -1,5 +1,5 @@
 /* Blackjack-only styles: big colored casino chips, bigger cards, deal/flip/glow animations, flying chips. Loads after casino.css. */
-body.bj .dealer{--cw:136px}
+body.bj .dealer{--cw:190px}
 body.bj .seat{--cw:104px;padding:14px}
 body.bj .seats{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 body.bj .hand{min-height:calc(var(--cw)*1.4);perspective:900px}
@@ -27,25 +27,24 @@ body.bj .hwrap.lost .card:not(.dealin):not(.flip){filter:grayscale(.55) brightne
 body.bj .hwrap.bustd .card:not(.dealin):not(.flip){animation:bjshake .45s}
 @keyframes bjshake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 body.bj .res{font-size:13px;padding:2px 10px}
-/* chips */
+/* chips: casino chip = striped rim, solid band, thin inner ring, cream centre with big dark number */
 body.bj .controls{gap:14px;padding-top:18px}
-body.bj .chipbtn{--c:#d63a3a;--e:#fff;--t:#fff;width:92px;height:92px;position:relative;border-radius:50%;border:0;color:var(--t);font-size:24px;letter-spacing:-.02em;
- background:radial-gradient(circle,var(--c) 0 56%,transparent 57%),repeating-conic-gradient(var(--e) 0 14deg,var(--c) 14deg 30deg);
- box-shadow:0 6px 0 rgba(0,0,0,.5),0 12px 18px rgba(0,0,0,.45),inset 0 0 0 3px rgba(0,0,0,.35),inset 0 3px 6px rgba(255,255,255,.35);
- text-shadow:0 2px 2px rgba(0,0,0,.6);transition:transform .15s,box-shadow .15s}
-body.bj .chipbtn::before{content:"";position:absolute;inset:13%;border-radius:50%;border:3px dashed var(--e);opacity:.85;
- background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),transparent 55%)}
-body.bj .chipbtn::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
- background:conic-gradient(from 200deg,rgba(255,255,255,.35),transparent 25%,transparent 70%,rgba(255,255,255,.2))}
-body.bj .chipbtn span{position:relative;z-index:1}
-body.bj .chipbtn:hover:not(:disabled){transform:translateY(-8px) rotate(8deg) scale(1.07);box-shadow:0 12px 0 rgba(0,0,0,.35),0 20px 24px rgba(0,0,0,.5),inset 0 0 0 3px rgba(0,0,0,.35),inset 0 3px 6px rgba(255,255,255,.35)}
+body.bj .chipbtn{--c:#d63a3a;--d:#6d0e0e;--e:#fff;width:96px;height:96px;position:relative;border-radius:50%;border:0;padding:0;color:var(--d);
+ background:radial-gradient(circle closest-side,#fbf6e6 0 54%,var(--d) 54% 57%,var(--c) 57% 77%,transparent 77.5%),repeating-conic-gradient(var(--e) 0 14deg,var(--c) 14deg 30deg);
+ box-shadow:0 5px 0 rgba(0,0,0,.55),0 10px 16px rgba(0,0,0,.45),inset 0 0 0 3px var(--d);
+ transition:transform .15s,box-shadow .15s}
+body.bj .chipbtn::before{content:"";position:absolute;inset:12.5%;border-radius:50%;border:2px solid rgba(255,255,255,.75);pointer-events:none}
+body.bj .chipbtn::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(145deg,rgba(255,255,255,.28),transparent 40%)}
+body.bj .chipbtn span{position:relative;z-index:1;font:700 27px/1 'Chakra Petch',var(--mono),sans-serif;letter-spacing:-.03em;color:var(--d);text-shadow:none}
+body.bj .c100 span{font-size:23px}
+body.bj .chipbtn:hover:not(:disabled){transform:translateY(-8px) rotate(8deg) scale(1.07);box-shadow:0 11px 0 rgba(0,0,0,.35),0 20px 24px rgba(0,0,0,.5),inset 0 0 0 3px var(--d)}
 body.bj .chipbtn:active:not(:disabled){transform:translateY(2px) scale(.96)}
 body.bj .chipbtn:disabled{filter:grayscale(.7);opacity:.4}
-body.bj .c5{--c:#d63a3a}
-body.bj .c10{--c:#2f6fe0}
-body.bj .c25{--c:#1f9d57}
-body.bj .c50{--c:#ee8a1c;--t:#2a1500}
-body.bj .c100{--c:#17171f;--e:#ffd76a;--t:#ffd76a}
+body.bj .c5{--c:#d63a3a;--d:#6d0e0e}
+body.bj .c10{--c:#2f6fe0;--d:#0d2f78}
+body.bj .c25{--c:#1f9d57;--d:#08502a}
+body.bj .c50{--c:#8a3fd6;--d:#3f1478}
+body.bj .c100{--c:#1b1b24;--d:#000;--e:#ffd76a}
 body.bj .betamt{font-size:24px;min-width:130px;display:flex;align-items:center;justify-content:center;gap:8px}
 body.bj .betamt .chipic{width:26px;height:26px}
 .ministack{display:inline-flex;align-items:flex-end;gap:2px}
@@ -54,4 +53,20 @@ body.bj .betamt .chipic{width:26px;height:26px}
  background:radial-gradient(circle,var(--c) 0 55%,transparent 56%),repeating-conic-gradient(#fff 0 14deg,var(--c) 14deg 30deg);box-shadow:0 4px 8px rgba(0,0,0,.5)}
 body.bj .act{padding:15px 24px;font-size:18px;min-width:110px;transition:transform .12s}
 body.bj .act:hover:not(:disabled){transform:translateY(-2px)}
-@media(max-width:700px){body.bj .dealer{--cw:92px}body.bj .seat{--cw:76px}body.bj .seats{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}body.bj .chipbtn{width:68px;height:68px;font-size:18px}}
+@media(max-width:700px){body.bj .dealer{--cw:124px}body.bj .seat{--cw:76px}body.bj .seats{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}body.bj .chipbtn{width:68px;height:68px}}
+
+/* rules printed on the felt */
+body.bj .mid{min-height:230px;justify-content:flex-end}
+body.bj .mid::before{display:none}
+.rules-arc{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(780px,100%);height:auto;pointer-events:none}
+.rules-arc text{fill:rgba(255,215,106,.82);font-family:'Chakra Petch',sans-serif;font-weight:700;letter-spacing:.14em}
+.rules-arc .a1{font-size:34px;letter-spacing:.18em}
+.rules-arc .a2{font-size:13px;fill:rgba(255,255,255,.62)}
+.rules-arc .a3{font-size:16px;fill:rgba(255,215,106,.95)}
+body.bj .mid>*:not(.rules-arc){position:relative;z-index:1}
+/* tie side bet */
+body.bj .sidebtn{border:2px solid #ffd76a;color:#ffd76a;background:rgba(0,0,0,.25);font-weight:700;padding:10px 14px}
+body.bj .sidebtn.on{background:#ffd76a;color:#2a1d02}
+.tiechip{background:#ffd76a!important;color:#2a1d02!important;font-weight:700;font-size:11px;margin-inline-start:4px}
+.tiechip.hit{box-shadow:0 0 12px 3px #ffd76a}
+@media(max-width:700px){body.bj .mid{min-height:150px}.rules-arc .a1{font-size:30px}body.bj .chipbtn span{font-size:19px}body.bj .c100 span{font-size:16px}}

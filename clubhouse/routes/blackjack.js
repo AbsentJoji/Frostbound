@@ -92,10 +92,12 @@ module.exports = async function (req, res, url, p, m, me) {
     const amount = Math.floor(+b.amount || 0);
     if (t.phase !== 'betting' || seat.bet) return send(res, 409, { error: 'Wait for the next hand.' });
     if (!(amount >= BJ.BJ.MIN && amount <= BJ.BJ.MAX)) return send(res, 400, { error: `Bets are ${BJ.BJ.MIN} to ${BJ.BJ.MAX} chips.` });
+    const side = Math.floor(+b.side || 0);
+    if (side && !BJ.BJ.SIDES.includes(side)) return send(res, 400, { error: 'Tie bets are 5, 10 or 25 chips.' });
     const r = ref(t, t.round + 1);
-    if (await chips.hold(me, amount, 'bj_bet', r, `Bet at ${t.host.name}'s table`) == null) return send(res, 402, { error: "You don't have enough chips for that bet." });
-    const err = BJ.bet(t, me, amount);
-    if (err) { await chips.release(me, r, amount, 'refund', 'Bet not placed'); return send(res, 409, { error: err }); }
+    if (await chips.hold(me, amount + side, 'bj_bet', r, `Bet at ${t.host.name}'s table${side ? ' (+ tie bet)' : ''}`) == null) return send(res, 402, { error: "You don't have enough chips for that bet." });
+    const err = BJ.bet(t, me, amount, Date.now(), side);
+    if (err) { await chips.release(me, r, amount + side, 'refund', 'Bet not placed'); return send(res, 409, { error: err }); }
     return send(res, 200, { ...view(t, me), bal: await balance(me) });
   }
   if (act === 'act') {

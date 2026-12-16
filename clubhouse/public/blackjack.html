@@ -35,7 +35,12 @@
     <section class="mid">
       <div class="msg" id="msg"></div>
       <div class="clock"><i id="clock"></i></div>
-      <div class="sub mono">Blackjack pays 3 to 2 · Dealer stands on 17</div>
+      <svg class="rules-arc" viewBox="0 0 800 190" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+        <defs><path id="arc1" d="M40,150 Q400,-20 760,150"/><path id="arc2" d="M110,172 Q400,50 690,172"/><path id="arc3" d="M170,188 Q400,100 630,188"/></defs>
+        <text class="a1"><textPath href="#arc1" startOffset="50%" text-anchor="middle">BLACKJACK PAYS 3 TO 2</textPath></text>
+        <text class="a2"><textPath href="#arc2" startOffset="50%" text-anchor="middle">DEALER STANDS ON ALL 17s · DOUBLE ON ANY TWO CARDS</textPath></text>
+        <text class="a3"><textPath href="#arc3" startOffset="50%" text-anchor="middle">TIE SIDE BET PAYS 10 TO 1</textPath></text>
+      </svg>
     </section>
     <section class="seats" id="seats"></section>
     <section class="controls" id="controls"></section>

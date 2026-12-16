@@ -2,8 +2,9 @@
 // The route takes the bet chips before bet()/act(), and pays out t.results when a round ends.
 // Rules: 6-deck shoe, dealer stands on all 17s, blackjack pays 3:2, double on any first two cards,
 // one split per hand (split aces get one card each), dealer peeks for blackjack.
+// Side bet "Tie" (SIDES chips, placed with the main bet): pays 10 to 1 if your first hand ends on the same total as the dealer (neither bust).
 const crypto = require('crypto');
-const BJ = { MIN: 5, MAX: 125, SEATS: 5, DECKS: 6, BET_MS: 15000, TURN_MS: 30000, SHOW_MS: 6000 };
+const BJ = { MIN: 5, MAX: 125, SEATS: 5, SIDES: [5, 10, 25], DECKS: 6, BET_MS: 15000, TURN_MS: 30000, SHOW_MS: 6000 };
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUITS = ['s', 'h', 'd', 'c'];
 
 function shoe() {
@@ -37,18 +38,19 @@ function sit(t, p) {
 function leave(t, pid) {
   const s = seat(t, pid); if (!s) return 0;
   let back = 0;
-  if (t.phase === 'betting') back = s.bet;
+  if (t.phase === 'betting') back = s.bet + (s.side || 0);
   else if (t.phase === 'playing') for (const h of s.hands) if (!h.done) h.done = true; // stands on everything
   if (t.phase === 'betting') t.seats = t.seats.filter(x => x !== s); else s.left = true;
   if (t.phase === 'playing' && t.turn && t.turn.pid === pid) advance(t);
   return back;
 }
-function bet(t, pid, amount, now = Date.now()) {
+function bet(t, pid, amount, now = Date.now(), side = 0) {
   const s = seat(t, pid);
   if (!s || t.phase !== 'betting') return 'Wait for the next hand.';
   if (s.bet) return 'You already bet this hand.';
   if (!(amount >= BJ.MIN && amount <= BJ.MAX)) return `Bets are ${BJ.MIN} to ${BJ.MAX}.`;
-  s.bet = Math.floor(amount);
+  if (side && !BJ.SIDES.includes(side)) return 'Tie bets are 5, 10 or 25.';
+  s.bet = Math.floor(amount); s.side = side || 0; s.sidePay = 0;
   if (!t.deadline) t.deadline = now + BJ.BET_MS;
   if (t.seats.every(x => x.bet)) deal(t, now);
   return null;
@@ -75,6 +77,11 @@ function dealerPlay(t, now) {
   if (live) while (total(t.dealer).t < 17) t.dealer.push(draw(t));
   const d = total(t.dealer).t, dBJ = isBJ(t.dealer);
   t.results = [];
+  for (const s of t.seats) if (s.side && s.hands[0]) {
+    const p = total(s.hands[0].cards).t;
+    s.sidePay = (p <= 21 && d <= 21 && p === d) ? s.side * 11 : 0;
+    t.results.push({ pid: s.pid, bet: s.side, pay: s.sidePay, out: s.sidePay ? 'tie bet' : 'tie bet lost' });
+  }
   for (const s of t.seats) for (const h of s.hands) {
     const p = total(h.cards).t, pBJ = isBJ(h.cards, h.split);
     let pay = 0, out;
@@ -126,7 +133,7 @@ function tick(t, now = Date.now()) {
   if (t.phase === 'playing' && t.turn) { act(t, t.turn.pid, 'stand', now); return false; }
   if (t.phase === 'done') {
     t.seats = t.seats.filter(s => !s.left);
-    for (const s of t.seats) { s.bet = 0; s.hands = []; }
+    for (const s of t.seats) { s.bet = 0; s.side = 0; s.sidePay = 0; s.hands = []; }
     t.phase = 'betting'; t.dealer = []; t.turn = null; t.deadline = 0;
     return true;
   }
@@ -135,9 +142,9 @@ function tick(t, now = Date.now()) {
 function view(t, pid) {
   const hide = t.phase === 'playing';
   return {
-    id: t.id, phase: t.phase, round: t.round, deadline: t.deadline, min: BJ.MIN, max: BJ.MAX, turn: t.turn,
+    id: t.id, phase: t.phase, round: t.round, deadline: t.deadline, min: BJ.MIN, max: BJ.MAX, sides: BJ.SIDES, turn: t.turn,
     dealer: { cards: hide ? [t.dealer[0], '??'].filter(Boolean) : t.dealer, total: hide ? (t.dealer[0] ? total([t.dealer[0]]).t : 0) : total(t.dealer).t },
-    seats: t.seats.map(s => ({ pid: s.pid, name: s.name, hero: s.hero, back: s.back, bet: s.bet, me: s.pid === pid, left: !!s.left,
+    seats: t.seats.map(s => ({ pid: s.pid, name: s.name, hero: s.hero, back: s.back, bet: s.bet, side: s.side || 0, sidePay: s.sidePay || 0, me: s.pid === pid, left: !!s.left,
       hands: s.hands.map(h => ({ cards: h.cards, bet: h.bet, total: total(h.cards).t, soft: total(h.cards).soft, done: h.done, result: h.result, pay: h.pay, bj: isBJ(h.cards, h.split) })) })),
   };
 }
