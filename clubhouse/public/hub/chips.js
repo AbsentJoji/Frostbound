@@ -15,7 +15,7 @@ function renderWeek(){const el=$('weekList');if(!el)return;
 function renderEarn(){const el=$('earnList');if(!el)return;const c=CFG.chips;if(!c){el.innerHTML='';return}
   const r=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
   el.innerHTML=r('Weekly allowance (every Monday)',chipAmt(c.ALLOWANCE))+r('Win vs a bot (Easy / Normal / Hard)',`${CHIP}${c.BOT_WIN.Easy} / ${c.BOT_WIN.Normal} / ${c.BOT_WIN.Hard}`)
-   +r(`Live match: pay ${c.LIVE_ENTRY}, winner gets`,chipAmt(c.LIVE_PRIZE))+r('Frostbound: each new best day',chipAmt(c.FROST_DAY))
+   +r(`Live match: pay ${c.LIVE_ENTRY}, winner gets`,chipAmt(c.LIVE_PRIZE))+r('Frostbound: each day beyond your record',chipAmt(c.FROST_DAY))
    +r('New badge',chipAmt(c.BADGE))+r("Beat a friend's challenge",chipAmt(c.CHALLENGE))
    +r('Weekly top 3',`${CHIP}${c.WEEKLY.map(fmt).join(' / ')}`)+r(`Broke? Once a day, under ${c.BROKE}`,chipAmt(c.BAILOUT))}
 function giftToasts(gifts){for(const g of gifts||[]){
