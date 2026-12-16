@@ -27,7 +27,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pick
   renderAll();loadBoard();toast(`Trooper set: <b>${esc(HERO_NAME(id))}</b>`);$('heroDlg').close()});
 
 function record(g){
-  if(g.range)return 'Upload photos and compare with friends';
   if(g.casino)return ME&&ME.wallet?`You have ${chipAmt(ME.wallet.chips)} to play with`:'Sign in to play for chips';
   if(!ME)return 'Sign in to track your record';
   if(g.id==='frostbound')return ME.frost?`Best: <b>${plural(ME.frost.days,'day')}</b> · ${ME.frost.deepest} m deep`:'Not played yet';

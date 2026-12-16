@@ -35,9 +35,9 @@ function route(){
   if(tb){cur=tg;curMatch=null;$('frame').src=`/${tg}.html?table=${tb[2]}`;$('playName').textContent=GN(tg);history.replaceState(null,'','#'+tg)}
   const g=GAMES.find(g=>g.id===(tg||h));
   if(g){if(cur!==g.id||curMatch){cur=g.id;curMatch=null;FB.ready=false;$('frame').src=g.url||('/'+g.id+'.html');$('playName').textContent=g.name}
-    $('playTip').textContent=g.range?'Shoot, snap, upload':g.casino?(ME?'Played for chips':'Sign in to play for chips'):ME?'Finish a game to bank XP':'Guest game: sign in to earn XP';
-    $('fsBtn').classList.toggle('hide',!!(g.casino||g.range));if(g.casino||g.range)$('fside').classList.add('hide');
-    $('play').classList.add('on');document.body.style.overflow='hidden';if(!g.casino&&!g.range)loadSide();return}
+    $('playTip').textContent=g.casino?(ME?'Played for chips':'Sign in to play for chips'):ME?'Finish a game to bank XP':'Guest game: sign in to earn XP';
+    $('fsBtn').classList.toggle('hide',!!(g.casino));if(g.casino)$('fside').classList.add('hide');
+    $('play').classList.add('on');document.body.style.overflow='hidden';if(!g.casino)loadSide();return}
   $('play').classList.remove('on');document.body.style.overflow='';
   if(cur){cur=null;curMatch=null;FB.ready=false;$('frame').src='about:blank';loadMe();loadBoard()}
   const view=pm?'player':h==='hero'?'heroPage':h==='shop'?'shopPage':/^friends/.test(h)?'friendsPage':'home';

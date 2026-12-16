@@ -209,23 +209,6 @@ Texas Hold'em for chips with friends. The server deals, runs the betting and pay
 | Shop looks: card backs and felts (also used by the hub shop page) | `looks.css` |
 | Chips on a table are held in `club_escrow` and refunded after a restart | `lib/chips.js` (`hold`, `release`) |
 
-### Gun Range (`public/range.html`, code in `public/games/range/`)
-
-Sessions (which gun, typed free) with a target photo per shooter; photos are shrunk in the browser; the shooter
-taps the bullseye, the target edge and each hole, and the browser works out the stats (no paid API). Hole positions are saved as `raw` in `club_range_shot`; a session also stores distance and rounds fired. Ranked by average score (100 = bullseye).
-Opens from the hub like a game (`range:1` entry in `GAMES`).
-
-| Part | File |
-|---|---|
-| Page layout | `public/range.html` |
-| Scoring maths (per-shot score, ring, clock position, group size, bias, consistency) and hit-map drawing | `public/games/range/stats.js` |
-| Tap-the-holes marker screen (zoom, undo, live stats) | `public/games/range/marker.js` |
-| Detail screen: hit map, target stats, per-shot table | `public/games/range/detail.js` |
-| Page code: form, photo shrink, lists | `public/games/range/range.js` |
-| Styles | `public/games/range/range.css` |
-| Tables, saving, listing | `lib/range.js` |
-| API: sessions, shots, photos, delete | `routes/range.js` |
-
 ### Server (`clubhouse/`)
 
 | Part | File |
