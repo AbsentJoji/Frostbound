@@ -87,18 +87,20 @@ function drawSound(){$('bSound').innerHTML=cfg.sound?'<svg viewBox="0 0 24 24"><
 
 /* ---------- layout: make the ocean as big as the screen allows ---------- */
 function layout(){
-  const showSide=cfg.side===null?innerWidth>=1500:cfg.side;
+  const showSide=cfg.side===null?true:cfg.side;
   const app=$('app');app.classList.toggle('noside',!showSide);$('bSide').classList.toggle('on',showSide);
   const vw=innerWidth,vh=innerHeight;
-  const tableW=vw-(showSide&&vw>=1000?290:0)-(vw<760?16:36);
-  const H=vh-10-48-10-14-6;
+  const SW=Math.round(Math.max(340,Math.min(460,vw*.26)));
+  document.documentElement.style.setProperty('--sw',SW+'px');
+  const tableW=vw-(showSide&&vw>=1000?SW:0)-(vw<760?16:36);
+  const H=vh-10-76-10-14-6;
   let lab=Math.round(Math.max(18,Math.min(26,vh*.03))),bs,narrow;const L=lab+14;
   if(S.phase==='place'){
     narrow=tableW<740;
-    bs=narrow?Math.min(tableW-L-12,560):Math.min(tableW-310-24-L-14,H-36-6-26-6-L-10);
+    bs=narrow?Math.min(tableW-L-12,560):Math.min(tableW-310-24-L-14,H-36-6-48-6-L-10);
   }else{
     narrow=tableW<880;
-    bs=narrow?Math.min(tableW-L-12,540):Math.min((tableW-140-40)/2-L-10,H-36-6-26-6-L-10);
+    bs=narrow?Math.min(tableW-L-12,540):Math.min((tableW-110-30)/2-L-10,H-36-6-48-6-L-10);
   }
   bs=Math.max(220,Math.floor(bs/10)*10);
   document.documentElement.style.setProperty('--bs',bs+'px');

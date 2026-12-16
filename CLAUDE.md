@@ -170,7 +170,8 @@ scores, the `broadside` game id in the database), so old scores carry over. Don'
 | Explosions, splashes, smoke | `effects.js` |
 | Firing and turns | `turns.js` |
 | Computer admiral (Easy/Normal/Hard) | `bot.js` |
-| End screen and battle log | `end.js` |
+| End screen (combat log was removed) | `end.js` |
+| Right-hand side panel: radar, ammo, rules, empty chat container `#battleship-chat-slot` (a chat fills it) | `public/broadside.html`, `broadside.css` |
 | Drawing boards, fitting to screen | `render.js` |
 | Controls, then starts the game | `input.js` |
 | Styles | `broadside.css` |

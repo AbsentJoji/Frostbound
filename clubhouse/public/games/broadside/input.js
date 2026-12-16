@@ -39,10 +39,8 @@ $('bResume').onclick=()=>setPause(false);
 $('bMenu').onclick=e=>{e.stopPropagation();$('menu').hidden=!$('menu').hidden};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('menu').hidden=true});
 $('mNew').onclick=()=>{$('menu').hidden=true;newGame(true)};
-$('mRules').onclick=()=>{$('menu').hidden=true;cfg.side=true;save();layout();showTab('rules')};
+$('mRules').onclick=()=>{$('menu').hidden=true;cfg.side=true;save();layout();$('rulesPane').open=true;$('rulesPane').scrollIntoView({block:'nearest'})};
 $('mForfeit').onclick=()=>{$('menu').hidden=true;if(ON&&!ON.over){ON.over=true;clearInterval(ON.iv);api('leave',{}).catch(()=>{});if(S.phase!=='over'){addLog('sys','You surrendered.');S.me.ships.forEach(s=>s.sunk=true);end(false,'left')}return}if(S.phase==='battle'){addLog('sys','You surrendered.');S.me.ships.forEach(s=>s.sunk=true);end(false)}};
-function showTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('logPane').hidden=t!=='log';$('rulesPane').hidden=t!=='rules'}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)});
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='r')rotate(e.shiftKey);

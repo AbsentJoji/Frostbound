@@ -1,4 +1,4 @@
-// Battleships: end of game screen and the battle log.
+// Battleships: end of game screen and (removed) battle log.
 /* ---------- end ---------- */
 function end(win,why){
   S.phase='over';stopTimer();clearTimeout(bot);
@@ -20,5 +20,4 @@ function end(win,why){
 }
 
 /* ---------- log ---------- */
-function addLog(cls,html){S.log.unshift({cls,html});if(S.log.length>120)S.log.pop();drawLog()}
-function drawLog(){$('logPane').innerHTML=S.log.map(l=>`<p class="${l.cls}">${l.html}</p>`).join('')}
+function addLog(){} /* combat log removed; calls kept so game code stays unchanged */

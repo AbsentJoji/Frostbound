@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Battleships</title>
-<meta name="claude:search" content="Battleships: a playable naval grid battle game against a computer admiral. Place five warships on a big moving-ocean 10 by 10 grid, then take timed turns firing shells at the enemy's hidden fleet, with splash and explosion animations. Dark steel warship styling with a radar panel, ammo counter, countdown turn timer and combat log.">
+<meta name="claude:search" content="Battleships: a playable naval grid battle game against a computer admiral. Place five warships on a big moving-ocean 10 by 10 grid, then take timed turns firing shells at the enemy's hidden fleet, with splash and explosion animations. Dark steel warship styling with a radar panel, ammo counter, countdown turn timer and a chat panel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
 <!-- Battleships (code name "broadside"): styles in games/broadside/broadside.css, code in games/broadside/*.js. See CLAUDE.md. -->
@@ -99,16 +99,16 @@
       <div class="rinfo"><div>YOUR FLEET<b id="rMe">5 / 5</b></div><div class="e">ENEMY FLEET<b id="rFoe">5 / 5</b></div></div>
     </div>
     <div class="ammo"><div class="h"><span>DIRECT HITS</span><b id="ammoN">0 / 17</b></div><div class="belt" id="belt"></div></div>
-    <div class="tabs"><button class="on" data-t="log">Combat log</button><button data-t="rules">How to play</button></div>
-    <div class="pane log" id="logPane"></div>
-    <div class="pane rules" id="rulesPane" hidden>
+    <details class="rules" id="rulesPane">
+      <summary>How to play</summary>
       <p><b>1. Deploy.</b> Pick a ship from the list, then click the ocean to place it. Press <b>R</b> or right-click to turn it to face right, down, left or up (<b>Shift+R</b> turns it back). Click a placed ship to pick it up again.</p>
       <p><b>2. Fire.</b> Click a square in the enemy's waters. A white buoy is a miss, fire is a hit.</p>
       <p><b>Streak bonus.</b> Every hit earns you <b>another shot</b>, and the clock resets. Keep hitting to build a streak. The enemy gets the same bonus.</p>
       <p><b>3. Beat the clock.</b> Every turn is timed. If the timer runs out, <b>you lose that shot</b> and the enemy fires.</p>
       <p><b>4. Win.</b> Land all 17 direct hits to sink the enemy fleet before they sink yours.</p>
       <p>Shortcuts: <b>P</b> pause · <b>R</b> rotate · <b>Esc</b> close menus.</p>
-    </div>
+    </details>
+    <div class="chatslot" id="battleship-chat-slot"></div>
   </aside>
 </div>
 
