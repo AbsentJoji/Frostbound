@@ -210,6 +210,17 @@ Texas Hold'em for chips with friends. The server deals, runs the betting and pay
 | Shop looks: card backs and felts (also used by the hub shop page) | `looks.css` |
 | Chips on a table are held in `club_escrow` and refunded after a restart | `lib/chips.js` (`hold`, `release`) |
 
+### Chat (shared by every game, `public/chat/`)
+
+One script tag per page: `<script src="/chat/chat.js" data-game="<id>" data-pos="right|bl|into:#selector">`
+(optional `data-collapsed="1"`, `data-room`). `window.GameChat.setRoom(id)` switches rooms. Frostbound loads it from here.
+
+| Part | File |
+|---|---|
+| Chat panel code (polling, sending, docking) | `public/chat/chat.js` |
+| Chat panel styles | `public/chat/chat.css` |
+| API: `GET/POST /api/chat` | `routes/chat.js` |
+
 ### Server (`clubhouse/`)
 
 | Part | File |
@@ -236,6 +247,7 @@ Texas Hold'em for chips with friends. The server deals, runs the betting and pay
 | API: my chips and history, weekly chips board | `routes/chips.js` |
 | Shop items, prices, rarities, buying and equipping (worn gear is saved in the hero as `x`) | `lib/shop.js` |
 | API: shop | `routes/shop.js` |
+| API: game chat (in-memory rooms, one per game; also open to other sites) | `routes/chat.js` |
 
 A route file is `async (req, res, url, p, m, me)`; it answers the paths it knows and ignores the
 rest. To add API routes, add a new file in `routes/` and list it in `ROUTES` in `server.js`.

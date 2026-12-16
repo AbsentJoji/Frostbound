@@ -1,0 +1,37 @@
+/* Shared game chat styles: docked panel on the right, bottom-left (Frostbound), or inline in a container. */
+.gchat{--c-bg:rgba(10,14,20,.94);--c-line:rgba(255,255,255,.14);--c-acc:#ffd23f;font:500 14px/1.35 system-ui,Inter,sans-serif;color:#e8edf3;display:flex;flex-direction:column;box-sizing:border-box}
+.gchat *{box-sizing:border-box}
+.gchat .gc-head{display:flex;align-items:center;gap:8px;padding:9px 12px;font-weight:800;letter-spacing:.06em;font-size:12px;text-transform:uppercase;border-bottom:1px solid var(--c-line);cursor:default}
+.gchat .gc-head b{flex:1}
+.gchat .gc-head button{background:none;border:0;color:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0 4px}
+.gchat .gc-list{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:5px;min-height:0;overscroll-behavior:contain}
+.gchat .gc-m{word-break:break-word}
+.gchat .gc-m b{color:var(--c-acc);margin-right:6px;font-weight:700}
+.gchat .gc-m.me b{color:#7dffb6}
+.gchat .gc-m.sys{color:#8b97a6;font-size:12px}
+.gchat form{display:flex;gap:6px;padding:8px;border-top:1px solid var(--c-line)}
+.gchat input{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid var(--c-line);border-radius:8px;color:inherit;padding:9px 10px;font:inherit;font-size:16px}
+.gchat input:focus{outline:2px solid var(--c-acc);outline-offset:-1px}
+.gchat form button{background:var(--c-acc);color:#141414;border:0;border-radius:8px;font-weight:800;padding:0 14px;cursor:pointer}
+.gchat .gc-open{display:none}
+/* docked panels */
+.gchat.dock{position:fixed;z-index:9000;background:var(--c-bg);border:1px solid var(--c-line);box-shadow:0 8px 30px rgba(0,0,0,.5);border-radius:12px}
+.gchat.dock-right{right:12px;bottom:12px;width:300px;height:min(460px,calc(100vh - 24px))}
+.gchat.dock-bl{left:12px;bottom:12px;width:280px;height:min(300px,45vh)}
+.gchat.inline{width:100%;height:100%;min-height:0;background:rgba(0,0,0,.3);border:1px solid var(--c-line);border-radius:10px}
+.gchat.dock.min{width:auto;height:auto}
+.gchat.dock.min .gc-list,.gchat.dock.min form{display:none}
+.gchat .gc-badge{display:none;background:#ff5a4d;color:#fff;border-radius:99px;font-size:11px;padding:1px 6px}
+.gchat.min .gc-badge.on{display:inline}
+@media (max-width:760px){
+  .gchat.dock-right,.gchat.dock-bl{width:min(320px,calc(100vw - 24px));height:min(300px,50vh)}
+  .gchat.dock-right{bottom:60px}
+  .gchat.dock.min{bottom:12px}
+}
+/* wide screens: the right dock gets its own column so it never covers the table */
+@media (min-width:1000px){
+  .gchat.dock-right{top:12px;height:auto}
+  body.gchat-right{padding-right:324px}
+  .gchat.dock-right.min{top:auto}
+}
+.gchat.inline{flex:1}
