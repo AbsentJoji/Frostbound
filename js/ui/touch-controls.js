@@ -9,16 +9,18 @@ joy.addEventListener('touchstart',e=>{e.preventDefault();ac();const t=e.changedT
 joy.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===joyId)joyMove(t)},{passive:false});
 const joyEnd=e=>{for(const t of e.changedTouches)if(t.identifier===joyId){joyId=null;keys.KeyA=keys.KeyD=keys.KeyS=keys.Run=false;touchJump=tJumpHeld;knob.style.left=knob.style.top='45px'}};
 joy.addEventListener('touchend',joyEnd);joy.addEventListener('touchcancel',joyEnd);
-let hitHeld=false,selTile=null,aimTimer=null;
-function selTileValid(){if(!selTile||!P)return false;const id=tileAt(selTile.tx,selTile.ty);return id!==T.AIR&&id!==T.WATER&&id!==T.BED&&inReach(selTile.tx,selTile.ty)}
-function aimHit(){
- if(selTileValid()){const cx=P.x+P.w/2,cy=P.y+P.h/2;let near=false;for(const m of mobs){if(m.type==='villager')continue;if(Math.hypot(m.x+m.w/2-cx,m.y+m.h/2-cy)<1.8){near=true;break}}
-  if(!near){mouse.x=(selTile.tx+.5-camX)*S*TS;mouse.y=(selTile.ty+.5-camY)*S*TS;mouse.l=true;return}}
-const cx=P.x+P.w/2,cy=P.y+P.h/2;let best=null,bd=4.8,bp=null;for(const m of mobs){const d=Math.hypot(m.x+m.w/2-cx,m.y+m.h/2-cy)-(Math.sign(m.x+m.w/2-cx)===P.face?.5:0);if(d<bd){bd=d;best=m;bp=null}if(m.seg)for(const q of m.seg){const d2=Math.hypot(q.x-cx,q.y-cy);if(d2<bd){bd=d2;best=m;bp=q}}}
- let wx,wy;if(best){wx=bp?bp.x:best.x+best.w/2;wy=bp?bp.y:best.y+best.h/2;if(best.boss||MOB[best.type].boss){const ws=bossWeak(best);if(ws&&ws.open){wx=ws.x;wy=ws.y}}}else{const fx=Math.floor(cx+P.face*.9),ys=[Math.floor(P.y+.5),Math.floor(P.y+P.h-.2),Math.floor(P.y+P.h+.2)];let ty=ys[0];for(const y of ys)if(tileAt(fx,y)!==T.AIR){ty=y;break}
-  if(tileAt(fx,ty)===T.AIR&&tileAt(Math.floor(cx),Math.floor(P.y+P.h+.2))!==T.AIR&&keys.KeyS){wx=cx;wy=P.y+P.h+.5}else{wx=fx+.5;wy=ty+.5}}
+let hitHeld=false,aimTimer=null,hitDir={x:1,y:0},hitStart=null,hitId=null;
+// Terraria-style directional hit: hold Hit and drag toward where you want to swing (any direction, incl. up/down).
+// Mobs along that line get hit; otherwise the first solid block along that line is mined while held.
+function aimHit(){const cx=P.x+P.w/2,cy=P.y+P.h*.4,reach=Math.min(meleeReach(),6.4);let r=reach;
+ for(let d=.3;d<=reach;d+=.15){const id=tileAt(Math.floor(cx+hitDir.x*d),Math.floor(cy+hitDir.y*d));if(id!==T.AIR&&id!==T.WATER&&id!==T.BED){r=d+.2;break}}
+ const wx=cx+hitDir.x*r,wy=cy+hitDir.y*r;if(Math.abs(hitDir.x)>.25)P.face=hitDir.x>0?1:-1;
  mouse.x=(wx-camX)*S*TS;mouse.y=(wy-camY)*S*TS;mouse.l=true}
-const th=document.getElementById('tHit');th.addEventListener('touchstart',e=>{e.preventDefault();hitHeld=true;aimHit();clearInterval(aimTimer);aimTimer=setInterval(()=>{if(hitHeld)aimHit()},50)},{passive:false});const thEnd=e=>{e.preventDefault();hitHeld=false;mouse.l=false;clearInterval(aimTimer)};th.addEventListener('touchend',thEnd,{passive:false});th.addEventListener('touchcancel',thEnd,{passive:false});addEventListener('touchend',e=>{if(!e.touches.length){hitHeld=false;mouse.l=false;clearInterval(aimTimer)}});
+function hitDrag(t){const dx=t.clientX-hitStart.x,dy=t.clientY-hitStart.y,l=Math.hypot(dx,dy);if(l>14){hitDir={x:dx/l,y:dy/l};hitAim.style.display='block';hitAim.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`}}
+const th=document.getElementById('tHit'),hitAim=document.createElement('div');hitAim.style.cssText='position:absolute;left:50%;top:50%;width:0;height:0;display:none;pointer-events:none';hitAim.innerHTML='<div style="position:absolute;left:0;top:-3px;width:62px;height:6px;border-radius:3px;background:rgba(255,200,150,.9)"></div>';th.appendChild(hitAim);
+th.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];hitId=t.identifier;hitStart={x:t.clientX,y:t.clientY};hitHeld=true;hitDir={x:P.face||1,y:0};hitAim.style.display='none';aimHit();clearInterval(aimTimer);aimTimer=setInterval(()=>{if(hitHeld)aimHit()},50)},{passive:false});
+th.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===hitId)hitDrag(t)},{passive:false});
+const thEnd=e=>{e.preventDefault();hitHeld=false;mouse.l=false;clearInterval(aimTimer);hitAim.style.display='none'};th.addEventListener('touchend',thEnd,{passive:false});th.addEventListener('touchcancel',thEnd,{passive:false});
 const tj=document.getElementById('tJump');tj.addEventListener('touchstart',e=>{e.preventDefault();tJumpHeld=true;touchJump=true;jumpQ=true;if(P&&P.hook)P.hook=null},{passive:false});tj.addEventListener('touchend',e=>{e.preventDefault();tJumpHeld=false;touchJump=false},{passive:false});
 document.getElementById('tInv').addEventListener('touchstart',e=>{e.preventDefault();if(P.hp>0){if(mapOpen)toggleMap(false);toggleInv()}},{passive:false});
 document.getElementById('tMap').addEventListener('touchstart',e=>{e.preventDefault();if(P.hp>0)toggleMap()},{passive:false});
@@ -29,7 +31,7 @@ cv.addEventListener('touchstart',e=>{e.preventDefault();if(!gameOn||paused)retur
  if(inv[sel]&&inv[sel].id==='bow'){startDraw();tTouch.bow=true;return}
  tTouch.timer=setTimeout(()=>{if(tTouch){mouse.l=true;tTouch.mined=true}},230)},{passive:false});
 cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(tTouch&&t.identifier===tTouch.id){mouse.x=t.clientX;mouse.y=t.clientY}},{passive:false});
-const tEnd=e=>{for(const t of e.changedTouches)if(tTouch&&t.identifier===tTouch.id){clearTimeout(tTouch.timer);mouse.l=false;if(tTouch.bow)releaseBow();else if(!tTouch.mined){{const c=cursorTile(),cid=tileAt(c.tx,c.ty);selTile=(cid!==T.AIR&&cid!==T.WATER&&!mobAtCursor())?c:null}const mb=mobAtCursor(),s0=inv[sel],it0=s0&&IT[s0.id];if(mb&&mb.type!=='villager'&&!(it0&&(it0.food||s0.id==='shears'||FOOD[mb.type]===s0.id))){const mt=meleeTarget();if(mt&&atkCd<=0){hitPt=mt.pt;hitFire=!!(s0&&s0.id==='spear_sun');hitMob(mt.m);atkCd=.35;swingT=.1}}else useAt()}tTouch=null}};
+const tEnd=e=>{for(const t of e.changedTouches)if(tTouch&&t.identifier===tTouch.id){clearTimeout(tTouch.timer);mouse.l=false;if(tTouch.bow)releaseBow();else if(!tTouch.mined){const mb=mobAtCursor(),s0=inv[sel],it0=s0&&IT[s0.id];if(mb&&mb.type!=='villager'&&!(it0&&(it0.food||s0.id==='shears'||FOOD[mb.type]===s0.id))){const mt=meleeTarget();if(mt&&atkCd<=0){hitPt=mt.pt;hitFire=!!(s0&&s0.id==='spear_sun');hitMob(mt.m);atkCd=.35;swingT=.1}}else useAt()}tTouch=null}};
 cv.addEventListener('touchend',tEnd);cv.addEventListener('touchcancel',tEnd);
 function readSlot(n){try{return JSON.parse(localStorage.getItem(slotKey(n)))}catch(e){return null}}
 let delArm=0;
