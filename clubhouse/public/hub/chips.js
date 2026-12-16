@@ -14,7 +14,7 @@ function renderWeek(){const el=$('weekList');if(!el)return;
   if($('weekMe'))$('weekMe').innerHTML=ME&&WEEK.me?`You: ${chipAmt(WEEK.me.week,1)} this week · balance ${chipAmt(WEEK.me.chips)}`:'Sign in to get chips and join the race.'}
 function renderEarn(){const el=$('earnList');if(!el)return;const c=CFG.chips;if(!c){el.innerHTML='';return}
   const r=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
-  el.innerHTML=r('Start and every Monday',chipAmt(c.ALLOWANCE))+r('Win vs a bot (Easy / Normal / Hard)',`${CHIP}${c.BOT_WIN.Easy} / ${c.BOT_WIN.Normal} / ${c.BOT_WIN.Hard}`)
+  el.innerHTML=r('Weekly allowance (every Monday)',chipAmt(c.ALLOWANCE))+r('Win vs a bot (Easy / Normal / Hard)',`${CHIP}${c.BOT_WIN.Easy} / ${c.BOT_WIN.Normal} / ${c.BOT_WIN.Hard}`)
    +r(`Live match: pay ${c.LIVE_ENTRY}, winner gets`,chipAmt(c.LIVE_PRIZE))+r('Frostbound: each new best day',chipAmt(c.FROST_DAY))
    +r('New badge',chipAmt(c.BADGE))+r("Beat a friend's challenge",chipAmt(c.CHALLENGE))
    +r('Weekly top 3',`${CHIP}${c.WEEKLY.map(fmt).join(' / ')}`)+r(`Broke? Once a day, under ${c.BROKE}`,chipAmt(c.BAILOUT))}
