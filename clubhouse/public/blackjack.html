@@ -9,8 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/games/casino/casino.css">
 <link rel="stylesheet" href="/games/casino/looks.css">
+<link rel="stylesheet" href="/games/blackjack/bj.css">
 </head>
-<body>
+<body class="bj">
 <div class="app">
   <header class="bar">
     <span class="title">Blackjack</span>
@@ -18,6 +19,7 @@
     <span class="bal" id="bal" title="Your chips"></span>
     <div class="tools">
       <button class="tbtn" type="button" id="inviteBtn" hidden>Invite friends</button>
+      <button class="tbtn" type="button" id="muteBtn" aria-pressed="false"></button>
       <button class="tbtn" type="button" id="rulesBtn">Rules</button>
       <button class="tbtn" type="button" id="leaveBtn" hidden>Leave table</button>
     </div>
@@ -45,6 +47,7 @@
 <script src="/heroes.js"></script>
 <script>const CASINO={api:'/api/bj',game:'blackjack'};</script>
 <script src="/games/casino/cards.js"></script>
+<script src="/games/blackjack/fx.js"></script>
 <script src="/games/blackjack/table.js"></script>
 <script src="/games/blackjack/lobby.js"></script>
 <script src="/games/blackjack/start.js"></script>

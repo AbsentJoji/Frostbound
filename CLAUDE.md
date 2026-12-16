@@ -184,6 +184,8 @@ Played for chips with friends against the dealer. The server deals and pays; the
 |---|---|
 | Table screen: dealer, seats, timer, bet and move buttons | `table.js` |
 | Lobby (open or join a table), invite friends, leave, rules | `lobby.js` |
+| Sounds (Web Audio), flying chips, card deal/flip tracking, mute | `fx.js` |
+| Blackjack-only styles: big colored chips, bigger cards, deal/flip/glow animations | `bj.css` |
 | Starts the page | `start.js` |
 | Rules engine (shoe, dealing, dealer play, payouts) | `lib/casino/blackjack.js` |
 | API: tables, bets, moves, invites | `routes/blackjack.js` |
