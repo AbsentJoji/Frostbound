@@ -95,6 +95,7 @@ To change how an animal looks, open only its file. Other animal facts:
 | Sound effects and music | `js/audio/sound-and-music.js` |
 | Page styles | `css/frostbound.css` |
 | Page layout (menus, panels) | `index.html` |
+| Chat (bottom-left): one script tag at the end of `index.html`, code lives in the Clubhouse (`clubhouse/public/chat/`) | `index.html` |
 
 | Core and online | File |
 |---|---|
