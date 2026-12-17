@@ -2,7 +2,7 @@
 /* ---------- friends inside a game ---------- */
 const GN=g=>(GAMES.find(x=>x.id===g)||{}).name||g;
 const metric=(g,v)=>v==null?'–':g==='broadside'?v+'%':g==='frostbound'?plural(v,'day'):String(v);
-const goalOf=(g,t)=>g==='golf'?`Finish Golf under ${t}`:g==='broadside'?`Win Battleships with over ${t}% accuracy`:`Survive more than ${plural(t,'day')} in Frostbound`;
+const goalOf=(g,t)=>g==='golf'?`Finish Golf under ${t}`:g==='broadside'?`Win Battleships with over ${t}% accuracy`:g==='tetris'?`Clear more than ${t} lines in Block Battle`:`Survive more than ${plural(t,'day')} in Frostbound`;
 function chalHTML(c,showGame){
   const left=Math.max(0,Math.ceil((new Date(c.expires)-Date.now())/864e5));
   const st=c.status==='open'?`<span class="st open">${left?left+'d left':'last day'}</span>`:`<span class="st ${c.status}">${c.status==='beaten'?'Beaten'+(c.result!=null?' · '+metric(c.game,c.result):''):c.status==='declined'?'Declined':'Expired'}</span>`;
@@ -17,7 +17,7 @@ async function loadSide(){const A=$('fside');if(!A||!cur)return;const game=cur;
   const inc=[...d.challenges.filter(c=>!c.mine),...INVITES.filter(x=>x.game===game)];
   $('fsDot').textContent=inc.length;$('fsDot').classList.toggle('hide',!inc.length);
   const sub=x=>game==='frostbound'?(x.best!=null?`${x.extra||0} m deep`:'not played yet'):`${plural(x.played,'game')} · ${x.wins} won`;
-  const lbl=game==='golf'?'Best total':game==='broadside'?'Best win acc.':'Most days';
+  const lbl=game==='golf'?'Best total':game==='broadside'?'Best win acc.':game==='tetris'?'Most lines':'Most days';
   const friends=d.rows.filter(x=>!x.me);
   const meRow=d.rows.find(x=>x.me);
   const sentTo=new Set(d.challenges.filter(c=>c.mine).map(c=>c.who.id));
@@ -34,7 +34,7 @@ async function loadSide(){const A=$('fside');if(!A||!cur)return;const game=cur;
      ${friends.map(x=>`<div class="fsrow"><span></span>${avatar(x)}<span><b>${esc(x.name)}</b><small>${Date.now()-new Date(x.seen)<5*60e3?'<span style="color:var(--cyan)">online now</span>':'seen '+ago(x.seen)}</small></span><button class="btn sm pri" type="button" ${game==='frostbound'?'data-coop':'data-live'}="${x.id}">Invite</button></div>`).join('')}<div style="height:8px"></div></div>`:''}
    ${d.recent.length?`<div class="fs-sec"><h4><span>Friends' recent games</span></h4><div class="hist">${d.recent.map(r=>`<div><span><b>${esc(r.name)}</b> ${r.win?'<span class="won">won</span>':'played'}${r.score!=null&&game==='golf'?' · '+r.score:''}${r.acc!=null&&game==='broadside'?' · '+r.acc+'%':''}</span><time>${ago(r.at)}</time></div>`).join('')}</div></div>`:''}`}
 const CH_DAYS_TXT='7 days';
-const LIVE_GAMES=['broadside','golf','frostbound'];
+const LIVE_GAMES=['broadside','golf','tetris','frostbound'];
 const invHref=x=>x.coop?`#fjoin-${x.id}`:`#match-${x.id}`;
 let INVITES=[];const SEEN_INV=new Set();let invFirst=true;
 async function loadInvites(quiet){if(!ME){INVITES=[];return}

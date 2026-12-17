@@ -24,6 +24,8 @@ const GAMES=[
   text:'Sit at a table with friends and play against the dealer for chips. Blackjack pays 3 to 2.',meta:['chips','with friends','cards']},
  {id:'poker',casino:1,name:'Poker',tag:"Texas Hold'em with your friends.",color:'#8a5cc9',img:'/img/poker-play.webp',title:'/img/poker-play.webp',
   text:'Buy in with your chips and play no-limit Hold\'em at a friend\'s table. No house cut: every chip stays between friends.',meta:['chips','with friends','cards']},
+ {id:'tetris',name:'Block Battle',tag:'Stack, clear and bury your rivals.',color:'var(--blue)',img:'/img/tetris-play.svg',title:'/img/tetris-play.svg',
+  text:'Rotate and drop falling blocks to clear lines and send garbage into rival grids. Face 1 to 3 bots or invite a friend to a live match.',meta:['bots or friends','5–10 min','puzzle']},
  {id:'golf',name:'Golf',tag:'The 9-card game. Lowest score wins.',color:'var(--golf)',img:'/img/golf-play.webp',title:'/img/golf-title.webp',
   text:'Flip, draw and swap across nine holes against computer players. Match a column to wipe it out.',meta:['vs bots','10–20 min','cards']},
 ];

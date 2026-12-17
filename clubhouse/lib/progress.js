@@ -26,7 +26,7 @@ const ACH = [
 ];
 const xpOf = (s) => {
   let x = 0;
-  for (const g of ['golf', 'broadside']) { const v = s.games[g]; if (v) x += v.played * 10 + v.wins * 25; }
+  for (const g of ['golf', 'broadside', 'tetris']) { const v = s.games[g]; if (v) x += v.played * 10 + v.wins * 25; }
   const f = s.frost; if (f) x += f.days * 10 + f.achievements * 15;
   return x;
 };
@@ -45,7 +45,7 @@ async function challengesFor(me) {
 async function statsFor(id) {
   const g = await pool.query(`SELECT game, count(*)::int played, count(*) FILTER (WHERE win)::int wins,
       min(score) FILTER (WHERE game='golf') best, round(avg(score) FILTER (WHERE game='golf'),1)::float avg,
-      max(acc) FILTER (WHERE win) best_acc, count(*) FILTER (WHERE win AND diff='Hard')::int hard_wins,
+      max(acc) FILTER (WHERE win) best_acc, max(score) FILTER (WHERE game='tetris') best_lines, count(*) FILTER (WHERE win AND diff='Hard')::int hard_wins,
       max(at) last FROM club_results WHERE player=$1 GROUP BY game`, [id]);
   const games = {};
   for (const r of g.rows) games[r.game] = r;

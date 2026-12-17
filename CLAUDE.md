@@ -224,6 +224,20 @@ One script tag per page: `<script src="/chat/chat.js" data-game="<id>" data-pos=
 | Chat panel styles | `public/chat/chat.css` |
 | API: `GET/POST /api/chat` | `routes/chat.js` |
 
+### Block Battle (`public/tetris.html`, code in `public/games/tetris/`)
+
+Falling-block duel: you vs 1 to 3 bots, or a live 1v1 match with a friend (invite from the Friends panel).
+
+| Part | File |
+|---|---|
+| Grid size, piece shapes, colors | `setup.js` |
+| Sound effects | `sound.js` |
+| One player's grid: moving, locking, line clears, garbage, drawing and animations | `board.js` |
+| Computer players | `bot.js` |
+| Live match with a friend (talks to the server) | `live.js` |
+| Menu, game loop, keys and touch buttons, result to the hub | `start.js` |
+| Styles | `tetris.css` |
+
 ### Server (`clubhouse/`)
 
 | Part | File |
@@ -240,6 +254,7 @@ One script tag per page: `<script src="/chat/chat.js" data-game="<id>" data-pos=
 | Live match bookkeeping, entry fees and prizes | `lib/live/matches.js` |
 | Live Battleships rules | `lib/live/broadside.js` |
 | Live Golf rules | `lib/live/golf.js` |
+| Live Block Battle rules | `lib/live/tetris.js` |
 | API: config, sign-in, my profile | `routes/account.js` |
 | API: game results, Frostbound progress | `routes/results.js` |
 | API: friends | `routes/friends.js` |

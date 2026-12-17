@@ -9,17 +9,17 @@ module.exports = async function (req, res, url, p, m, me) {
   if (p === '/api/result' && m === 'POST') {
     if (!me) return send(res, 401, { error: 'Sign in first' });
     const b = await readBody(req);
-    if (!['golf', 'broadside'].includes(b.game)) return send(res, 400, { error: 'bad game' });
+    if (!['golf', 'broadside', 'tetris'].includes(b.game)) return send(res, 400, { error: 'bad game' });
     const last = await pool.query(`SELECT 1 FROM club_results WHERE player=$1 AND at > now() - interval '20 seconds'`, [me]);
     if (last.rows.length) return send(res, 429, { error: 'Slow down' });
     const diff = ['Easy', 'Normal', 'Hard'].includes(b.diff) ? b.diff : null;
     const xpBefore = (await statsFor(me)).xp;
     await pool.query('INSERT INTO club_results(player, game, win, score, acc, diff) VALUES($1,$2,$3,$4,$5,$6)',
       [me, b.game, !!b.win, int(b.score, -200, 999), int(b.acc, 0, 100), diff]);
-    const val = b.game === 'golf' ? int(b.score, -200, 999) : (b.win ? int(b.acc, 0, 100) : null);
+    const val = b.game === 'golf' ? int(b.score, -200, 999) : b.game === 'tetris' ? int(b.score, 0, 999) : (b.win ? int(b.acc, 0, 100) : null);
     const beaten = await checkChallenges(me, b.game, val);
     // live matches pay through their entry fees and prize instead (see lib/live/matches.js)
-    const won = b.win && !b.live && b.diff !== 'Live' ? await chips.botWin(me, diff, b.game === 'golf' ? 'Golf' : 'Battleships') : 0;
+    const won = b.win && !b.live && b.diff !== 'Live' ? await chips.botWin(me, diff, b.game === 'golf' ? 'Golf' : b.game === 'tetris' ? 'Block Battle' : 'Battleships') : 0;
     return send(res, 200, { ...(await checkAch(me, xpBefore)), beaten, chips: won, wallet: await chips.wallet(me) });
   }
 

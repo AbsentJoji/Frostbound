@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Block Battle</title>
+<meta name="claude:search" content="Block Battle: a falling-block puzzle duel in a dark blue arcade style. Rotate and drop pieces to clear lines and send garbage rows into your rivals' grids. Play 1 to 3 computer opponents or a live match with a friend. Smooth falling, line-clear animations and sound effects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<!-- Block Battle: styles in games/tetris/tetris.css, code in games/tetris/*.js. See CLAUDE.md. -->
+<link rel="stylesheet" href="/games/tetris/tetris.css">
+</head>
+<body>
+<div id="top"><b>BLOCK BATTLE</b><span id="send" class="lbl"></span><span><button id="mute" aria-label="Sound on/off">🔊</button> <button id="restart">Menu</button></span></div>
+<div id="stage">
+ <div class="board me"><div class="lbl">You · lines <b id="ml">0</b></div><canvas id="cm" width="200" height="400"></canvas></div>
+ <div id="side"><div class="lbl">Next</div><canvas id="next" width="64" height="64"></canvas><div class="lbl">Hold (C)</div><canvas id="hold" width="64" height="64"></canvas></div>
+ <div id="bots"></div>
+</div>
+<div id="ctl"><button data-a="l" aria-label="Left">◀</button><button data-a="r" aria-label="Right">▶</button><button data-a="rot" aria-label="Rotate">⟳</button><button data-a="d" aria-label="Soft drop">▼</button><button data-a="drop" aria-label="Hard drop">⏬</button></div>
+<div id="menu" class="overlay"><h1>BLOCK BATTLE</h1>
+<p>Clear lines to send garbage rows into your rivals' grids. 2 lines = 1 garbage, 3 = 2, 4 = 4. Last grid standing wins. Want a live match? Invite a friend from the Friends panel.<br>Keys: ← → move, ↑ rotate, ↓ soft drop, Space drop, C hold. On a phone use the buttons.</p>
+<div class="row"><label>Opponents <select id="nopp"><option value="1">1 bot (1v1)</option><option value="2">2 bots</option><option value="3">3 bots</option></select></label>
+<label>Skill <select id="diff"><option value="900">Easy</option><option value="520" selected>Normal</option><option value="300">Hard</option></select></label></div>
+<button id="go" class="go">Play</button></div>
+<div id="msg" class="overlay hide"><h1 id="mt"></h1><p id="mb"></p></div>
+<script src="/games/tetris/setup.js"></script>
+<script src="/games/tetris/sound.js"></script>
+<script src="/games/tetris/board.js"></script>
+<script src="/games/tetris/bot.js"></script>
+<script src="/games/tetris/live.js"></script>
+<script src="/games/tetris/start.js"></script>
+</body>
+</html>

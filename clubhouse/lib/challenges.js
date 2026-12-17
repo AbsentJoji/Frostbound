@@ -7,6 +7,7 @@ const chips = require('./chips');
 const CH = {
   golf: { name: 'Golf', what: 'total', best: s => s.games.golf && s.games.golf.best, beats: (v, t) => v != null && v < t },
   broadside: { name: 'Battleships', what: '% accuracy win', best: s => s.games.broadside && s.games.broadside.best_acc, beats: (v, t) => v != null && v > t },
+  tetris: { name: 'Block Battle', what: 'lines cleared', best: s => s.games.tetris && s.games.tetris.best_lines, beats: (v, t) => v != null && v > t },
   frostbound: { name: 'Frostbound', what: 'days survived', best: s => s.frost && s.frost.days, beats: (v, t) => v != null && v > t },
 };
 const CH_DAYS = 7;

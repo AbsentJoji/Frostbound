@@ -61,3 +61,4 @@ module.exports = { MATCHES, COOPS, COOP_MS, LIVE, nextId, newMatch, finishMatch,
 // each game's live rules (loaded after the exports above, because they use them)
 LIVE.broadside = require('./broadside');
 LIVE.golf = require('./golf');
+LIVE.tetris = require('./tetris');
