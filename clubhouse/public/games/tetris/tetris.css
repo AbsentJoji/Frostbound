@@ -1,0 +1,46 @@
+/* Block Battle styles: the Clubhouse dark theme. */
+:root{color-scheme:dark;--bg:#0b0d11;--p1:#13161c;--p2:#191d24;--p3:#20252e;--line:#252a33;--line2:#323946;--ink:#e7eaf0;--mut:#8b94a3;--dim:#5d6573;--blue:#3d8bff;--cyan:#4cc9ff;
+ --red:var(--blue);--deep:#0b0d11;--y:var(--cyan);--card:var(--p1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:500 14px/1.35 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;align-items:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+h1,.bung{font-family:'Chakra Petch',system-ui,sans-serif;font-weight:700;letter-spacing:.01em}
+#top{display:flex;gap:8px;align-items:center;padding:6px 10px;width:100%;background:var(--p1);border-bottom:1px solid var(--line);justify-content:space-between}
+#top .bung{color:var(--ink);font-size:18px}
+button{font:600 14px Inter,system-ui,sans-serif;color:var(--ink);background:var(--p2);border:1px solid var(--line2);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--mut)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#stage{flex:1;min-height:0;width:100%;display:flex;gap:12px;align-items:center;justify-content:center;padding:6px}
+.board{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.lbl{font:400 12px 'JetBrains Mono',ui-monospace,monospace;color:var(--mut)}.lbl b{color:var(--ink);font-weight:700}
+canvas{background:#0d1015;border:1px solid var(--line2);border-radius:10px;display:block}
+.board.dead canvas{opacity:.35}
+.board.me canvas{height:var(--mh);width:calc(var(--mh)/2);border-color:var(--cyan);box-shadow:0 0 0 1px rgba(76,201,255,.25),0 0 22px rgba(76,201,255,.16)}
+.board.bot canvas{height:var(--bh);width:calc(var(--bh)/2)}
+#bots{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-content:center}
+#side{display:flex;flex-direction:column;gap:6px;align-items:center;background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:10px 8px}
+#side canvas{width:64px;height:64px;border-color:var(--line);box-shadow:none}
+#ctl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:560px;padding:6px 8px 10px}
+#ctl button{padding:16px 0;font-size:22px;background:var(--p2);border-color:var(--line2);touch-action:manipulation}
+#ctl button:active{background:var(--blue);border-color:var(--blue)}
+#lobby{position:fixed;inset:0;background:rgba(11,13,17,.96);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:20px}
+#lobby h1{margin:0;font-size:32px;color:var(--ink)}#lobby p{margin:0;color:var(--mut);font-weight:500}
+#lobby input{font:700 22px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:5px;width:120px;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink)}
+#lobby .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+#plist{display:flex;flex-direction:column;gap:6px;min-width:220px}#plist div{background:var(--p1);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+#msg{position:fixed;inset:0;background:rgba(11,13,17,.93);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:20px}
+#msg h1{margin:0;font-size:38px;color:var(--ink)}
+#msg p{margin:0;max-width:30em;color:var(--mut);font-weight:500}
+#msg .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+select{font:600 14px Inter,system-ui,sans-serif;color:var(--ink);background:var(--p1);border:1px solid var(--line2);border-radius:10px;padding:8px}
+#go,#startOnline{background:var(--blue);border-color:var(--blue);color:#fff;font-size:18px;padding:11px 30px}
+#go:hover,#startOnline:hover{background:#5599ff;border-color:#5599ff}
+.hide{display:none!important}
+:root{--mh:min(62vh,560px);--bh:min(46vh,380px)}
+body[data-n="2"]{--bh:min(34vh,290px)}body[data-n="3"]{--bh:min(30vh,250px)}
+@media (max-width:640px){
+ :root{--mh:min(56dvh,calc(100vw*.95),520px);--bh:min(34dvh,230px)}
+ body[data-n="2"]{--bh:min(24dvh,170px)}body[data-n="3"]{--bh:min(17dvh,130px)}
+ #stage{gap:6px;padding:4px}#bots{flex-direction:column;flex-wrap:nowrap;gap:4px}
+ .lbl{font-size:11px}#ctl button{padding:14px 0}}

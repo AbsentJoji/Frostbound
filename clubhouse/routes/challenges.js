@@ -20,7 +20,7 @@ module.exports = async function (req, res, url, p, m, me) {
     if (dup.rows.length) return send(res, 409, { error: 'You already have an open challenge with them for this game.' });
     await pool.query('INSERT INTO club_challenges(a, b, game, target) VALUES($1,$2,$3,$4)', [me, to, game, target]);
     const myName = await nameOf(me), friend = await nameOf(to);
-    const goal = game === 'golf' ? `finish Golf under ${target}` : game === 'broadside' ? `win Battleships with more than ${target}% accuracy` : `survive more than ${target} days in Frostbound`;
+    const goal = game === 'golf' ? `finish Golf under ${target}` : game === 'broadside' ? `win Battleships with more than ${target}% accuracy` : game === 'tetris' ? `clear more than ${target} lines in one Block Battle game` : `survive more than ${target} days in Frostbound`;
     await notify(to, 'challenge', `${myName} challenged you to ${goal}`, '#' + game);
     return send(res, 200, { ok: true, target, name: friend });
   }

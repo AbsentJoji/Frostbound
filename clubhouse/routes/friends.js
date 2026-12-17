@@ -65,7 +65,7 @@ module.exports = async function (req, res, url, p, m, me) {
   }
 
   /* ----- friends in each game ----- */
-  const fg = /^\/api\/friends\/game\/(golf|broadside|frostbound)$/.exec(p);
+  const fg = /^\/api\/friends\/game\/(golf|broadside|tetris|frostbound)$/.exec(p);
   if (fg && m === 'GET') {
     if (!me) return send(res, 200, { rows: [], challenges: [] });
     const game = fg[1];
@@ -77,7 +77,7 @@ module.exports = async function (req, res, url, p, m, me) {
       const last = game === 'frostbound' ? (f && f.updated) : (g && g.last);
       rows.push({ id: pl.id, name: pl.name, hero: pl.hero, seen: pl.seen, me: pl.id === me, best: CH[game].best(s) ?? null,
         played: game === 'frostbound' ? (f ? 1 : 0) : (g ? g.played : 0), wins: g ? g.wins : 0, last: last || null,
-        extra: game === 'golf' ? (g && g.avg) : game === 'broadside' ? (g && g.hard_wins) : (f && f.deepest) });
+        extra: game === 'tetris' ? null : game === 'golf' ? (g && g.avg) : game === 'broadside' ? (g && g.hard_wins) : (f && f.deepest) });
     }
     const rank = (x) => x.best == null ? Infinity : game === 'golf' ? x.best : -x.best;
     rows.sort((x, y) => rank(x) - rank(y) || y.wins - x.wins);

@@ -19,6 +19,7 @@ const ACH = [
   ['bs_win', 'Admiral', 'Win a game of Battleships'],
   ['bs_sharp', 'Sharpshooter', 'Win Battleships with 60% accuracy or better'],
   ['bs_hard', 'Ironclad', 'Beat the Hard admiral in Battleships'],
+  ['bb_win', 'Last grid standing', 'Win a game of Block Battle'],
   ['fr_5', 'Frostbitten', 'Survive 5 days in Frostbound'],
   ['fr_20', 'Ice veteran', 'Survive 20 days in Frostbound'],
   ['fr_deep', 'Deep diver', 'Dig 100 m deep in Frostbound'],
@@ -26,7 +27,7 @@ const ACH = [
 ];
 const xpOf = (s) => {
   let x = 0;
-  for (const g of ['golf', 'broadside']) { const v = s.games[g]; if (v) x += v.played * 10 + v.wins * 25; }
+  for (const g of ['golf', 'broadside', 'tetris']) { const v = s.games[g]; if (v) x += v.played * 10 + v.wins * 25; }
   const f = s.frost; if (f) x += f.days * 10 + f.achievements * 15;
   return x;
 };
@@ -45,7 +46,7 @@ async function challengesFor(me) {
 async function statsFor(id) {
   const g = await pool.query(`SELECT game, count(*)::int played, count(*) FILTER (WHERE win)::int wins,
       min(score) FILTER (WHERE game='golf') best, round(avg(score) FILTER (WHERE game='golf'),1)::float avg,
-      max(acc) FILTER (WHERE win) best_acc, count(*) FILTER (WHERE win AND diff='Hard')::int hard_wins,
+      max(score) FILTER (WHERE game='tetris') best_lines, max(acc) FILTER (WHERE win) best_acc, count(*) FILTER (WHERE win AND diff='Hard')::int hard_wins,
       max(at) last FROM club_results WHERE player=$1 GROUP BY game`, [id]);
   const games = {};
   for (const r of g.rows) games[r.game] = r;
@@ -77,6 +78,7 @@ async function checkAch(id, xpBefore) {
     bs_win: !!(bs && bs.wins),
     bs_sharp: !!(bs && bs.best_acc >= 60),
     bs_hard: !!(bs && bs.hard_wins),
+    bb_win: !!(G.tetris && G.tetris.wins),
     fr_5: !!(fr && fr.days >= 5),
     fr_20: !!(fr && fr.days >= 20),
     fr_deep: !!(fr && fr.deepest >= 100),

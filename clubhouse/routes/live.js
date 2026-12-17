@@ -1,4 +1,4 @@
-// Routes: live match invites and moves (Battleships, Golf) and Frostbound co-op invites.
+// Routes: live match invites and moves (Battleships, Golf) and Frostbound / Block Battle room invites.
 const { pool } = require('../lib/db');
 const { send, readBody } = require('../lib/http');
 const { notify } = require('../lib/progress');
@@ -21,14 +21,14 @@ module.exports = async function (req, res, url, p, m, me) {
   }
   if (p === '/api/coop' && m === 'POST') { // Frostbound: invite a friend into my open world
     if (!me) return send(res, 401, { error: 'Sign in first' });
-    const b = await readBody(req), to = +b.to, code = String(b.code || '');
-    if (!/^[A-Z0-9]{6}$/.test(code)) return send(res, 400, { error: 'bad code' });
+    const b = await readBody(req), to = +b.to, code = String(b.code || ''), game = b.game === 'tetris' ? 'tetris' : 'frostbound';
+    if (!(game === 'tetris' ? /^[A-Z]{4}$/ : /^[A-Z0-9]{6}$/).test(code)) return send(res, 400, { error: 'bad code' });
     if (!to || to === me || !(await isFriend(me, to))) return send(res, 400, { error: 'You can only invite friends.' });
     const from = (await pool.query('SELECT id, name, hero FROM club_players WHERE id=$1', [me])).rows[0];
     for (const [k, c] of COOPS) if (c.a === me && c.b === to) COOPS.delete(k);
-    const c = { id: nextId(), a: me, b: to, from, code, created: Date.now() };
+    const c = { id: nextId(), a: me, b: to, from, code, game, created: Date.now() };
     COOPS.set(c.id, c);
-    await notify(to, 'match', `${from.name} invited you to their Frostbound world`, '#fjoin-' + c.id);
+    await notify(to, 'match', game === 'tetris' ? `${from.name} invited you to a Block Battle room` : `${from.name} invited you to their Frostbound world`, (game === 'tetris' ? '#tjoin-' : '#fjoin-') + c.id);
     return send(res, 200, { id: c.id });
   }
   const cj = /^\/api\/coop\/(\d+)(\/decline)?$/.exec(p);
@@ -37,12 +37,12 @@ module.exports = async function (req, res, url, p, m, me) {
     const c = COOPS.get(+cj[1]);
     if (!c || c.b !== me || Date.now() - c.created > COOP_MS) return send(res, 404, { error: 'That invite has run out. Ask your friend to invite you again.' });
     if (cj[2] && m === 'POST') { COOPS.delete(c.id); return send(res, 200, { ok: true }); }
-    return send(res, 200, { code: c.code, from: c.from });
+    return send(res, 200, { code: c.code, from: c.from, game: c.game });
   }
   if (p === '/api/matches' && m === 'GET') {
     if (!me) return send(res, 200, { invites: [] });
     const out = [];
-    for (const c of COOPS.values()) if (c.b === me && Date.now() - c.created < COOP_MS) out.push({ id: c.id, game: 'frostbound', coop: true, from: c.from, at: c.created });
+    for (const c of COOPS.values()) if (c.b === me && Date.now() - c.created < COOP_MS) out.push({ id: c.id, game: c.game, coop: true, from: c.from, at: c.created });
     for (const mt of MATCHES.values()) { tickMatch(mt); if (mt.status === 'invited' && mt.b === me) out.push({ id: mt.id, game: mt.game, from: mt.pa, at: mt.created }); }
     return send(res, 200, { invites: out });
   }

@@ -1,6 +1,6 @@
 // Hub: loading my profile, badges and the scoreboard; boot().
 /* ---------- data ---------- */
-async function loadMe(){let gifts=[];try{const d=await j('/api/me');ME=d.me;gifts=d.gifts}catch(_){ME=null}giftToasts(gifts);loadWeek();await loadAch();renderAll();loadNotes();loadFriendCounts();loadInvites()}
+async function loadMe(){let gifts=[];try{const d=await j('/api/me');ME=d.me;gifts=d.gifts}catch(_){ME=null}giftToasts(gifts);loadWeek();await loadAch();renderAll();loadNotes();loadFriendCounts();loadInvites();if(TB.ready)tbHello()}
 async function loadAch(){if(!ME){myAch=[];return}try{myAch=(await j('/api/player/'+ME.id)).ach}catch(_){myAch=[]}renderAch()}
 async function loadBoard(){try{BOARD=await j('/api/board')}catch(_){BOARD={top:[],feed:[],games:0,players:0}}renderBoard()}
 async function boot(){renderAll();route();

@@ -1,4 +1,5 @@
 // Hub: page switching by #hash, opening a game or live match, and the Frostbound bridge (co-op host/join).
+// (Block Battle's room bridge is in blockbattle.js.)
 /* ---------- routing ---------- */
 let cur=null,curMatch=null;
 /* Frostbound bridge: the game says ready, then takes host/join commands */
@@ -30,16 +31,17 @@ function route(){
   const h=location.hash.slice(1),pm=/^player-(\d+)$/.exec(h),mm=/^match-(\d+)$/.exec(h);
   if(mm){openMatch(+mm[1]);return}
   const fj=/^fjoin-(\d+)$/.exec(h);if(fj){openFrostJoin(+fj[1]);return}
+  const tj=/^tjoin-(\d+)$/.exec(h);if(tj){openTetrisJoin(+tj[1]);return}
   // a casino table invite: #bj-ID (Blackjack) or #pk-ID (Poker) opens that game at that table
   const tb=/^(bj|pk)-(\d+)$/.exec(h),tg=tb&&(tb[1]==='bj'?'blackjack':'poker');
   if(tb){cur=tg;curMatch=null;$('frame').src=`/${tg}.html?table=${tb[2]}`;$('playName').textContent=GN(tg);history.replaceState(null,'','#'+tg)}
   const g=GAMES.find(g=>g.id===(tg||h));
-  if(g){if(cur!==g.id||curMatch){cur=g.id;curMatch=null;FB.ready=false;$('frame').src=g.url||('/'+g.id+'.html');$('playName').textContent=g.name}
+  if(g){if(cur!==g.id||curMatch){cur=g.id;curMatch=null;FB.ready=false;tbReset();$('frame').src=g.url||('/'+g.id+'.html');$('playName').textContent=g.name}
     $('playTip').textContent=g.casino?(ME?'Played for chips':'Sign in to play for chips'):ME?'Finish a game to bank XP':'Guest game: sign in to earn XP';
     $('fsBtn').classList.toggle('hide',!!(g.casino));if(g.casino)$('fside').classList.add('hide');
     $('play').classList.add('on');document.body.style.overflow='hidden';if(!g.casino)loadSide();return}
   $('play').classList.remove('on');document.body.style.overflow='';
-  if(cur){cur=null;curMatch=null;FB.ready=false;$('frame').src='about:blank';loadMe();loadBoard()}
+  if(cur){cur=null;curMatch=null;FB.ready=false;tbReset();$('frame').src='about:blank';loadMe();loadBoard()}
   const view=pm?'player':h==='hero'?'heroPage':h==='shop'?'shopPage':/^friends/.test(h)?'friendsPage':'home';
   for(const v of ['home','player','heroPage','friendsPage','shopPage'])$(v).classList.toggle('hide',v!==view);
   if(view!=='home')scrollTo(0,0);

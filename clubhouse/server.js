@@ -16,7 +16,8 @@ const ROUTES = [
   require('./routes/results'),       // game results, Frostbound progress
   require('./routes/friends'),       // friends, requests, search, per-game friends board
   require('./routes/challenges'),    // challenges
-  require('./routes/live'),          // live matches and Frostbound co-op invites
+  require('./routes/live'),          // live matches and Frostbound / Block Battle invites
+  require('./routes/rooms'),         // Block Battle friend rooms
   require('./routes/notifications'), // the bell
   require('./routes/players'),       // scoreboard, player pages
   require('./routes/chips'),         // chips wallet, history, weekly chips leaderboard
@@ -41,7 +42,8 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/healthz') return send(res, 200, { ok: true });
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   if (url.pathname.startsWith('/api/')) {
-    const poll = req.method === 'GET' && (/^\/api\/(match|bj|poker)\/\d+$/.test(url.pathname) || url.pathname === '/api/chat'); // live-match and table polling is cheap
+    const poll = req.method === 'GET' && (/^\/api\/(match|bj|poker)\/\d+$/.test(url.pathname) || /^\/api\/rooms\/[A-Z]{4}$/.test(url.pathname) || url.pathname === '/api/chat')
+      || (req.method === 'POST' && url.pathname === '/api/rooms'); // live-match and table polling is cheap
     if (!poll && limited(ip)) return send(res, 429, { error: 'Too many requests' });
     try { await api(req, res, url); } catch (e) { console.error(e); if (!res.headersSent) send(res, 500, { error: 'Server error' }); }
     return;

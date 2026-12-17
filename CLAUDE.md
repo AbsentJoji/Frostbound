@@ -213,6 +213,23 @@ Texas Hold'em for chips with friends. The server deals, runs the betting and pay
 | Shop looks: card backs and felts (also used by the hub shop page) | `looks.css` |
 | Chips on a table are held in `club_escrow` and refunded after a restart | `lib/chips.js` (`hold`, `release`) |
 
+### Block Battle (`public/tetris.html`, code in `public/games/tetris/`)
+
+Falling-blocks battle against bots or up to 4 friends in a room. Code name `tetris` (game id). Rooms live in server memory.
+
+| Part | File |
+|---|---|
+| Settings, colors, pieces | `setup.js` |
+| Boards and drawing | `board.js` |
+| Rooms and lobby (talks to the hub bridge) | `online.js` |
+| Computer players | `bots.js` |
+| Play loop, garbage, results | `play.js` |
+| Starts the game | `start.js` |
+| Styles | `tetris.css` |
+| Hub side of the bridge (invites, room polling, clock offset) | `public/hub/blockbattle.js` |
+| Room state (max 4 players) | `lib/rooms.js` |
+| API: `/api/rooms` | `routes/rooms.js` |
+
 ### Chat (shared by every game, `public/chat/`)
 
 One script tag per page: `<script src="/chat/chat.js" data-game="<id>" data-pos="right|bl|into:#selector">`
