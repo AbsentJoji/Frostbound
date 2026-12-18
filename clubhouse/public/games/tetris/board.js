@@ -2,7 +2,7 @@
 class P{
   constructor(cv,bot){this.cv=cv;this.cx=cv.getContext('2d');this.bag=mkBag();this.bot=bot;this.fx=[];this.reset()}
   reset(){this.g=Array.from({length:H},()=>Array(W).fill(null));this.lines=0;this.garb=0;this.dead=false;this.clearing=null;this.fx=[];this.next=this.bag();this.held=null;this.spawn();this.acc=0;this.botT=0}
-  spawn(k){this.k=k||this.next;if(!k)this.next=this.bag();this.r=0;this.x=3;this.y=0;this.vy=0;this.canHold=true;if(this.hit(this.x,this.y,this.r))this.dead=true}
+  spawn(k){this.k=k||this.next;if(!k)this.next=this.bag();this.pid=(this.pid||0)+1;this.r=0;this.x=3;this.y=0;this.vy=0;this.canHold=true;if(this.hit(this.x,this.y,this.r))this.dead=true}
   cells(x,y,r,k=this.k){return ROT[k][r].map(([a,b])=>[x+a,y+b])}
   hit(x,y,r,k=this.k){return this.cells(x,y,r,k).some(([a,b])=>a<0||a>=W||b>=H||(b>=0&&this.g[b][a]))}
   move(dx){if(this.busy())return false;if(!this.hit(this.x+dx,this.y,this.r)){this.x+=dx;return true}return false}

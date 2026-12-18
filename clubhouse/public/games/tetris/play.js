@@ -23,7 +23,7 @@ function tick(dt){
     if(me.dead&&!over){put();end(false)}else if(!me.dead&&remotes.every(r=>r.dead)&&!over){put();end(true)}return}
     for(const p of players){if(p.dead)continue;
       if(p===me){p.acc+=dt;const gi=Math.max(110,800-p.lines*25);if(p.acc>=gi){p.acc=0;p.down()}}
-      else{p.botT+=dt;if(p.botT>=+$('diff').value){p.botT=0;botMove(p)}}}
+      else botStep(p,dt,+$('diff').value)}
     players.forEach(p=>p.update(dt));upd();
     const alive=players.filter(p=>!p.dead);
     if(me.dead&&!over)end(false);else if(!me.dead&&alive.length===1)end(true)}

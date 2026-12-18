@@ -10,8 +10,6 @@ $('restart').onclick=()=>{if(NET.on)return leaveRoom();$('msg').classList.remove
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊'};
 if(inFrame){post({op:'hello'})}else{$('friends').disabled=true;$('fnote').textContent='Open Block Battle from the Clubhouse to play friends.'}
 $('friends').onclick=()=>{NET.seen.clear();lobbyShow()};
-$('create').onclick=()=>{const c=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');openRoom(c,true)};
-$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(c.length===4)openRoom(c,false)};
 $('leave').onclick=()=>{if(NET.on)leaveRoom();else{$('lobby').classList.add('hide');$('msg').classList.remove('hide')}};
 $('startOnline').onclick=()=>{const list=peers().slice(0,3);if(!list.length)return;NET.startAt=Date.now();NET.seen.clear();startOnline(NET.round+1,list)};
 setup();requestAnimationFrame(loop);

@@ -16,7 +16,7 @@ function boardStr(){let rows=me.g.map(r=>r.map(c=>c||'.').join(''));if(me.k&&!me
 function put(){if(!NET.on||!NET.uid)return;NET.lastPut=Date.now();post({op:'put',id:NET.code+'_'+NET.uid,data:{code:NET.code,uid:NET.uid,name:NET.name,host:NET.host,round:NET.round,startAt:NET.startAt,status:NET.status,t:Date.now(),board:me&&NET.status==='playing'?boardStr():'',lines:me?me.lines:0,dead:!!(me&&me.dead),sent:NET.sent}})}
 function lobbyShow(){$('msg').classList.add('hide');$('lobby').classList.remove('hide');renderLobby()}
 function renderLobby(){
-  const ps=peers();$('lcode').innerHTML=NET.on?`Room code: <b class="bung" style="color:var(--y);font-size:28px">${NET.code}</b><br>Friends join by typing this code.`:'Create a room, or enter a friend\'s code.';
+  const ps=peers();$('lcode').innerHTML='Invite friends from your Clubhouse Friends list: open the <b>Friends</b> panel next to the game and press <b>Invite</b> beside a name. Up to 4 players.';
   $('plist').innerHTML=NET.on?`<div>${NET.name} (you)${NET.host?' · host':''}</div>`+ps.map(d=>`<div>${String(d.name||'Friend').replace(/[<>&]/g,'')}${d.host?' · host':''}</div>`).join(''):'';
   $('startOnline').classList.toggle('hide',!(NET.on&&NET.host));$('startOnline').disabled=!ps.length;
   $('lnote').textContent=NET.on?(NET.host?(ps.length?'Up to 4 players. Press Start when everyone is in.':'Waiting for friends…'):'Waiting for the host to start…'):''}
