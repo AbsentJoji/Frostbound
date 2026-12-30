@@ -1,7 +1,7 @@
 // Hub: home page pieces (account chip, player card, game cards, scoreboard, badges, patch notes, trooper picker).
 /* ---------- renderers (each only if its spot exists on the page) ---------- */
 function renderAcct(){const a=$('acct');if(!a)return;
-  a.innerHTML=ME?`${ME.wallet?`<a class="cbal" href="#player-${ME.id}" title="Your chips">${chipAmt(ME.wallet.chips)}</a>`:''}<a class="chip" href="#player-${ME.id}">${avatar(ME)}<span>${esc(ME.name)}</span><span class="lv">${lvl(ME.xp).l}</span></a>`:gbtn('Sign in')}
+  a.innerHTML=ME?`${ME.wallet?`<a class="cbal" href="#player-${ME.id}" title="Your chips">${chipAmt(ME.wallet.chips)}</a>`:''}<a class="chip" href="#player-${ME.id}">${avatar(ME)}<span>${esc(ME.name)}</span><span class="lv">${lvl(ME.xp).l}</span></a><a class="cbal signout" href="#" data-logout title="Sign out" style="color:inherit">Sign out</a>`:gbtn('Sign in')}
 function renderCard(){const box=$('myCard');if(!box)return;
   const hero=heroOf(ME);
   const tile=tileHTML(hero,'<button data-hero type="button">Edit</button>');
