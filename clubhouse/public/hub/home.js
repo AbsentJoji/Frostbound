@@ -1,7 +1,7 @@
 // Hub: home page pieces (account chip, player card, game cards, scoreboard, badges, patch notes, trooper picker).
 /* ---------- renderers (each only if its spot exists on the page) ---------- */
 function renderAcct(){const a=$('acct');if(!a)return;
-  a.innerHTML=ME?`${ME.wallet?`<a class="cbal" href="#player-${ME.id}" title="Your chips">${chipAmt(ME.wallet.chips)}</a>`:''}<a class="chip" href="#player-${ME.id}">${avatar(ME)}<span>${esc(ME.name)}</span><span class="lv">${lvl(ME.xp).l}</span></a>`:gbtn('Sign in')}
+  a.innerHTML=ME?`${ME.wallet?`<a class="cbal" href="#player-${ME.id}" title="Your chips">${chipAmt(ME.wallet.chips)}</a>`:''}<a class="chip" href="#player-${ME.id}">${avatar(ME)}<span>${esc(ME.name)}</span><span class="lv">${lvl(ME.xp).l}</span></a><a class="cbal signout" href="#" data-logout title="Sign out" style="color:inherit">Sign out</a>`:gbtn('Sign in')}
 function renderCard(){const box=$('myCard');if(!box)return;
   const hero=heroOf(ME);
   const tile=tileHTML(hero,'<button data-hero type="button">Edit</button>');
@@ -10,7 +10,7 @@ function renderCard(){const box=$('myCard');if(!box)return;
   box.innerHTML=`${tile}<div class="who"><span>${esc(ME.name)}</span><span class="lv">${L.l}</span></div><div class="mono">${L.rank} · ${L.pct} / 100 XP</div><div class="xp"><i style="width:${L.pct}%"></i></div>${ME.wallet?`<div class="mono">${chipAmt(ME.wallet.chips)} chips · ${fmt(ME.wallet.earned)} earned all-time</div>`:''}
    <div class="mono" style="display:flex;gap:12px;flex-wrap:wrap"><a href="#player-${ME.id}">Stats</a><a href="#hero">Edit trooper</a><a href="#friends">Friends</a><a href="#" data-logout>Sign out</a></div>`}
 document.addEventListener('click',async e=>{
-  if(e.target.closest('[data-logout]')){e.preventDefault();await j('/api/logout',{method:'POST'}).catch(()=>{});ME=null;myAch=[];renderAll();loadNotes();setFriendBadge(0);if($('fBody'))$('fBody').dataset.ready='';route()}
+  if(e.target.closest('[data-logout]')){e.preventDefault();await j('/api/logout',{method:'POST'}).catch(()=>{});ME=null;myAch=[];renderAll();loadNotes();setFriendBadge(0);if($('fBody'))$('fBody').dataset.ready='';if(/^#player/.test(location.hash))location.hash='';else route()}
   if(e.target.closest('[data-rename]')){e.preventDefault();$('nameIn').value=ME.name;$('dlg').showModal()}
   if(e.target.closest('[data-hero]')){e.preventDefault();location.hash='hero'}
 });
